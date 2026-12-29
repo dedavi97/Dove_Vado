@@ -28,15 +28,15 @@ Aggiornato il 29 dicembre 2026.
 
 ## Treni (ramo `feature/treni`)
 
-Il sito pubblico non è toccato da questo lavoro.
+**Versione di prova:** 0.7.0-treni.1, solo sul ramo. Il sito pubblico non è toccato da questo lavoro.
 
 | Tappa | Stato |
 |---|---|
-| 1 · Test delle fonti dei treni | Fatta, verdetto "Va": aspetta le risposte di Davide |
-| 2 · Città | Da iniziare dopo il suo ok |
+| 1 · Test delle fonti dei treni | Fatta, verdetto "Va" |
+| 2 · Città | Fatta: 628 aeroporti in 607 città. Aspetta la prova di Davide |
 | 3 · Scanner treni | Da fare |
 | 4 · Selettore Aereo / Treno | Da fare |
 | 5 · Torna a casa | Da fare |
 | 6 · Rifiniture | Da fare |
 
-**Cosa serve da Davide:** rispondere alle domande in fondo a `docs/REPORT_FONTI_TRENI.md`.
+**Cosa serve da Davide:** provare il giro con `Apri_Sito.bat` e guardare i gruppi di aeroporti con `Rifai_Citta.bat`.

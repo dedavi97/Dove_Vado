@@ -16,6 +16,10 @@ def valida(dati):
     for sezione in ("aggiornato", "fonti", "compagnie", "aeroporti", "rotte"):
         if sezione not in dati:
             raise ValueError(f"Manca la sezione {sezione}")
+    if "citta" in dati:  # i file prima della 0.7.0 non l'hanno
+        messi = {a for c in dati["citta"].values() for a in c["aeroporti"]}
+        if messi != set(dati["aeroporti"]):
+            raise ValueError(f"Citta' e aeroporti non coincidono: {sorted(messi ^ set(dati['aeroporti']))[:5]}")
     for rotta in dati["rotte"]:
         nome = f"{rotta.get('da')}>{rotta.get('a')}"
         if rotta.get("da") not in dati["aeroporti"] or rotta.get("a") not in dati["aeroporti"]:
@@ -44,11 +48,13 @@ def _riga(valore):
 
 
 def in_testo(dati):
-    """Una riga per aeroporto e per rotta: gli aggiornamenti restano piccoli nella cronologia git."""
+    """Una riga per citta', aeroporto e rotta: gli aggiornamenti restano piccoli nella cronologia git."""
+    citta = ",\n".join(f"{_riga(c)}:{_riga(v)}" for c, v in dati.get("citta", {}).items())
+    citta = f'"citta":{{\n{citta}\n}},\n' if citta else ""
     aeroporti = ",\n".join(f"{_riga(c)}:{_riga(v)}" for c, v in dati["aeroporti"].items())
     rotte = ",\n".join(_riga(r) for r in dati["rotte"])
     testa = {k: dati[k] for k in ("tipo", "versione_formato", "aggiornato", "fonti", "compagnie")}
-    return f'{_riga(testa)[:-1]},\n"aeroporti":{{\n{aeroporti}\n}},\n"rotte":[\n{rotte}\n]}}\n'
+    return f'{_riga(testa)[:-1]},\n{citta}"aeroporti":{{\n{aeroporti}\n}},\n"rotte":[\n{rotte}\n]}}\n'
 
 
 def scrivi(dati, percorso):

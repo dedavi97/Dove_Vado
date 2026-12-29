@@ -1,0 +1,19 @@
+{
+  "tipo": "dove_volo_correzioni_citta",
+  "versione_formato": 1,
+  "come_funziona": "Per ogni aeroporto, le citta' per cui vale. Un elenco vuoto vuol dire che fa citta' da solo. Lo scanner legge questo file e non lo scrive mai. Dopo una modifica avvia Rifai_Citta.bat.",
+  "aeroporti": {
+    "BGY": ["Bergamo", "Milano"],
+    "TSF": ["Treviso", "Venezia"],
+    "BVA": ["Beauvais", "Parigi"],
+    "CRL": ["Charleroi", "Bruxelles"],
+    "LTN": ["Luton", "Londra"],
+    "LBC": ["Lubecca", "Amburgo"],
+    "RDO": ["Radom", "Varsavia"],
+    "VST": ["Västerås", "Stoccolma"],
+    "WMI": ["Varsavia"],
+    "ZIA": ["Mosca"],
+    "RLG": ["Rostock"],
+    "RMU": ["Murcia"]
+  }
+}

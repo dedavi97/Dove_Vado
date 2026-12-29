@@ -2,6 +2,16 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.1 · 29 dicembre 2026
+
+Versione di prova: le tappe ora sono città, non più singoli aeroporti. Prepara l'arrivo dei treni.
+
+- Scegliendo Milano vedi insieme i voli da Malpensa, Linate e Bergamo. Il riepilogo dice da quale aeroporto parte e in quale arriva ogni volo.
+- Alcuni aeroporti valgono per due città: Bergamo si trova come Bergamo e anche come Milano. Lo stesso per Treviso, Charleroi, Beauvais, Luton, Lubecca, Radom e Västerås.
+- Se atterri in un aeroporto e riparti da un altro della stessa città, il riepilogo te lo segnala.
+- Quando torni a casa, una città vicina conta solo con gli aeroporti dentro il raggio.
+- La catena del giro mostra i nomi delle città invece dei codici. Nella ricerca i codici funzionano ancora.
+
 ## 0.6.0 · 1° novembre 2026
 
 Le rotte stagionali e annunciate ora vengono anche da Wikipedia.

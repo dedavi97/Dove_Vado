@@ -2,7 +2,7 @@
 
 Ponte tra il PC di casa e quello di lavoro: qui c'è tutto ciò che serve per lavorare al progetto.
 
-**File solo sul PC di casa, mai nel repo (scelta di Davide):** `HANDOFF_Dove_Volo_v1.md`, `docs/REPORT_FONTI.md`, `tools/test_fonti/note_report.md`. Sono in `.gitignore`: non caricarli. Dove l'handoff non coincide con questo file, vale questo file.
+**File solo sul PC di casa, mai nel repo (scelta di Davide):** `HANDOFF_Dove_Volo_v1.md`, `docs/REPORT_FONTI.md`, `tools/test_fonti/note_report.md`, `docs/REPORT_FONTI_TRENI.md`, `tools/test_fonti_treni/note_report_treni.md`. Sono in `.gitignore`: non caricarli. Dove l'handoff non coincide con questo file, vale questo file.
 
 ## Regole di lavoro
 
@@ -52,6 +52,8 @@ Sito per costruire viaggi multi-tratta con voli diretti in Europa. Esempio: scel
 | `sito/vendor/leaflet/` | Leaflet 1.9.4, salvato nel sito con la sua licenza |
 | `tools/sito_locale.py` | Il server per provare il sito, usato da `Apri_Sito.bat` |
 | `dati/dove_volo.json` | Il file dati, creato alla prima pubblicazione. Il lato Python lo legge e scrive solo da `scanner/dati_file.py` |
+| `dati/correzioni_citta.json` | Scelte a mano sui gruppi di aeroporti. Lo scanner lo legge e non lo scrive mai |
+| `scanner/citta.py` | Raggruppa gli aeroporti per città |
 | `scanner/fonti.py` | Download e cache |
 | `scanner/area.py` | Aeroporti dell'area, eliporti, alias `MLH` |
 | `scanner/settimana.py` | Ricostruzione della settimana |
@@ -71,6 +73,7 @@ Sito per costruire viaggi multi-tratta con voli diretti in Europa. Esempio: scel
 - Aprire il sito: `Apri_Sito.bat`.
 - Sfondo della mappa: `tools\Prepara_Mappa.bat`, serve di rado.
 - Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze.
+- Rifare i gruppi di aeroporti dopo una modifica alle correzioni: `Rifai_Citta.bat`. Non scarica le rotte e non pubblica.
 - Test automatici: `Esegui_Test.bat`. Scanner e test Python usano solo la libreria standard; i test del sito richiedono Node e vengono saltati se manca.
 - Test delle fonti dei treni: `tools\test_fonti_treni\Test_Fonti_Treni.bat`, circa un minuto a file già scaricati. `--aggiorna` riscarica tutto. Le parole del report stanno in `note_report_treni.md`.
 - Test delle fonti: `tools\test_fonti\Test_Fonti.bat`. Aggiungi `--aggiorna` per riscaricare tutto. Usa solo la libreria standard di Python.
@@ -193,7 +196,7 @@ Come è stato realizzato, oltre il disegno:
 - **Schede:** Giro, Opzioni, Aiuto, Info. Usano l'indirizzo (`#aiuto`) così il tasto Indietro del telefono funziona. Le fonti con licenza stanno in Info; nel pannello restano la data e il rimando. Il testo di Novità viene da `CHANGELOG.md`: va scritto in parole semplici e ogni versione deve avere la sua voce, lo controlla un test.
 - **Impostazioni:** raggio predefinito e stagionali all'avvio, in `localStorage` di quel browser. Se la memoria non c'è, valgono i valori iniziali.
 - Toccare la riga di una meta la evidenzia; aggiungerla come tappa si fa col "+" o toccando il punto in mappa.
-- Il giro è `stato.tappe` in `sito/app.js`: la prima è la partenza, le mete si cercano dall'ultima. Si può ripassare da un aeroporto già visitato, purché non sia l'ultima tappa.
+- Il giro è `stato.tappe` in `sito/app.js` (sul ramo treni sono città, vedi sotto): la prima è la partenza, le mete si cercano dall'ultima. Si può ripassare da un aeroporto già visitato, purché non sia l'ultima tappa.
 - **Togliere una tappa:** resta un giro di soli voli diretti. Se le due tappe vicine non hanno un volo diretto, da lì in poi si tagliano e il sito lo scrive (`togliTappa` in `sito/logica.js`). Togliendo la partenza, la tappa dopo diventa partenza.
 - Scegliere un aeroporto dal campo Partenza inizia un giro nuovo. Ricomincia e la ✕ del campo azzerano tutto, senza chiedere conferma.
 - **Annulla il rientro** torna ad aggiungere tappe, da entrambe le fasi. Toglie il ritorno solo se era stato scelto con "Scegli" (`stato.ritornoAggiunto`); una tappa aggiunta col "+" resta. "Cambia il ritorno" invece torna alla scelta.
@@ -218,7 +221,20 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - Ritorno: volo diretto, treno diretto, volo verso un aeroporto vicino, volo con uno scalo.
 - Stessa area dei voli, accettando zone con pochi dati.
 - Fuori: prezzi, orari, proposte automatiche, treni con cambio in una tratta sola.
+- Si prova senza i centri sotto i 15.000 abitanti privi di aeroporto.
+- Durata: va bene quella del treno più veloce. Davide propone anche la moda, cioè la più frequente: da confrontare sui dati nella Tappa 3.
+- Si usano tutte le fonti usabili, anche con licenza non indicata o non commerciale, citandole e tenendole separate.
+- Serve un filtro sulla durata, per togliere le mete esagerate (Tappa 4).
+- Gli autobus a lunga percorrenza sono un'idea per dopo: una cosa alla volta.
 - File dati dei treni separato: se manca o è rotto, il sito funziona solo con gli aerei.
+
+**Città (dalla 0.7.0-treni.1):**
+- La sezione `citta` di `dati/dove_volo.json` ha per ogni città `nome`, `paese`, `lat`, `lon`, `aeroporti`. Il codice è `g` + numero GeoNames, oppure `a` + IATA per gli aeroporti senza una città da 15.000 abitanti con lo stesso nome. La sezione può mancare: il sito tratta ogni aeroporto come una città.
+- Si raggruppa per **nome** (`citta` di omaxim), mai per vicinanza: il centro più vicino a Kalymnos è in Turchia, quello più vicino all'Elba è Piombino.
+- **Un aeroporto può valere per due città.** Regola nata dal dubbio di Davide su Bergamo: se accanto all'aeroporto c'è una città vera vale per tutte e due (BGY, TSF, BVA, CRL, LTN, LBC, RDO, VST); Orly è solo Parigi. Le scelte stanno in `dati/correzioni_citta.json`.
+- Nel sito `stato.tappe` contiene codici di città. `creaRete` in `sito/logica.js` prepara città e rotte; una meta ha in `voli` le singole rotte tra aeroporti. Stato, km e durata sono del volo più frequente.
+- Nei ritorni la distanza va dal centro della città di partenza all'aeroporto d'arrivo, e valgono solo gli aeroporti nel raggio.
+- Riportando `main` nel ramo, un `dati/dove_volo.json` più nuovo non ha le città: si tiene quello di `main` e si avvia `Rifai_Citta.bat`.
 
 **Trappole dei dati ferroviari:**
 - **Treni spezzati al confine:** anche dentro la stessa fonte (ÖBB al Brennero e a Tarvisio, con lo stesso numero). Si uniscono con numero uguale, o con almeno tre fermate uguali al minuto. Nel dubbio no: un collegamento inventato è peggio di uno perso.

@@ -30,6 +30,16 @@ Serve solo Python, e finge le risposte di Wikipedia:
 | Senza Wikipedia | Si conserva ciò che si sapeva; gli annunci scaduti non restano |
 | Richieste | Percorso completo, rinvii, errori di rete, cache della giornata |
 
+## Città: `test_citta.py`
+
+Serve solo Python, con un file GeoNames finto:
+
+| Gruppo | Cosa controlla |
+|---|---|
+| Gruppi | Aeroporti con lo stesso nome insieme, un aeroporto per due città, isole da sole, omonimi lontani ignorati |
+| Correzioni | File sbagliato rifiutato, nome non trovato segnalato, il file vero si legge |
+| Aggiornamento | Le correzioni sopravvivono, senza GeoNames restano i gruppi di prima, un file senza città resta valido |
+
 ## Fonti dei treni: `test_fonti_treni.py`
 
 Serve solo Python, con file di orari finti creati al momento:
@@ -49,8 +59,9 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, senza brow
 - filtri, testi, linee curve e file dati sbagliato;
 - togliere una tappa: ultima, in mezzo con e senza volo diretto, partenza, A > B > A;
 - chiudere il giro: distanze, ritorni dentro e fuori dal raggio, limite esatto, rotte nascoste, riepilogo, km e tempi totali;
+- città con più aeroporti: voli sommati, solo gli aeroporti nel raggio, ritorno a casa da un altro aeroporto, avviso di cambio aeroporto;
 - changelog letto dal file vero, impostazioni salvate, rovinate o senza memoria;
-- il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio TRN > OTP > TBS che si chiude, e nessun nome doppio tra aeroporti.
+- il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessuna rotta persa nel raggruppamento e nessun nome doppio tra città.
 
 ## Cosa i test automatici non coprono
 

@@ -1,8 +1,9 @@
 // La pagina: legge i dati, disegna mappa, giro e lista, risponde ai tocchi.
 import {
-  cercaAeroporti, contaPartenze, controllaDati, filtraMete, leggiChangelog, leggiImpostazioni, meteDa, nomeCitta,
-  nomePaese, paesiDelleMete, puntiArco, riepilogoGiro, salvaImpostazioni, testoData, testoDurata, testoGiorni, testoKm,
-  testoMete, testoRitorni, testoStato, testoTappeTolte, testoTotale, testoTratte, testoVicino, togliTappa, trovaRitorni,
+  cercaCitta, controllaDati, creaRete, filtraMete, leggiChangelog, leggiImpostazioni, meteDa, nomeAeroporto,
+  nomePaese, paesiDelleMete, puntiArco, riepilogoGiro, salvaImpostazioni, testoCambio, testoCitta, testoData,
+  testoDurata, testoGiorni, testoKm, testoMete, testoRitorni, testoStato, testoTappeTolte, testoTotale, testoTratte,
+  testoVicino, togliTappa, trovaRitorni,
 } from "./logica.js";
 
 const L = window.L;
@@ -92,8 +93,8 @@ const pagina = {
 
 const stato = {
   dati: null,
-  partenze: {},
-  tappe: [], // il giro: la prima e' la partenza, le mete si cercano dall'ultima
+  rete: null, // le citta' con i loro aeroporti e le rotte in partenza
+  tappe: [], // il giro, come codici di citta': la prima e' la partenza, le mete si cercano dall'ultima
   fase: "tappe", // "tappe": si aggiungono tappe; "ritorno": si sceglie come tornare; "chiuso": giro finito
   raggio: impostazioni.raggio,
   ritornoAggiunto: false, // true se l'ultima tappa e' stata scelta come ritorno e non aggiunta col "+"
@@ -107,9 +108,9 @@ const stato = {
 const partenza = () => stato.tappe[0] || null;
 const ultimaTappa = () => stato.tappe[stato.tappe.length - 1] || null;
 
-function testoAeroporto(codice) {
-  return `${codice} · ${nomeCitta(stato.dati.aeroporti[codice], codice)}`;
-}
+const citta = (id) => stato.rete.citta[id];
+// Nel riepilogo di un ritorno scelto valgono solo gli aeroporti dentro il raggio.
+const riepilogoAttuale = () => riepilogoGiro(stato.rete, stato.tappe, stato.ritornoAggiunto ? stato.raggio : null);
 
 // ---------------------------------------------------------------- mappa
 
@@ -143,35 +144,35 @@ fetch(FILE_MAPPA)
 const livelloArchi = L.layerGroup().addTo(mappa);
 const livelloPunti = L.layerGroup().addTo(mappa);
 
-function puntoCliccabile(aeroporto, opzioni, azione) {
-  const punto = L.circleMarker([aeroporto.lat, aeroporto.lon], { renderer: disegno, ...opzioni });
+function puntoCliccabile(luogo, opzioni, azione) {
+  const punto = L.circleMarker([luogo.lat, luogo.lon], { renderer: disegno, ...opzioni });
   punto.on("click", azione);
   return punto;
 }
 
-function etichettaFissa(aeroporto, testo) {
+function etichettaFissa(luogo, testo) {
   return L.tooltip({ permanent: true, direction: "auto", offset: [6, 0], className: "etichetta" })
-    .setLatLng([aeroporto.lat, aeroporto.lon])
+    .setLatLng([luogo.lat, luogo.lon])
     .setContent(testo);
 }
 
-function disegnaTuttiGliAeroporti() {
+function disegnaTutteLeCitta() {
   livelloArchi.clearLayers();
   livelloPunti.clearLayers();
-  for (const [codice, aeroporto] of Object.entries(stato.dati.aeroporti)) {
-    if (!stato.partenze[codice]) continue;
-    puntoCliccabile(aeroporto, {
+  for (const luogo of Object.values(stato.rete.citta)) {
+    if (!luogo.partenze) continue;
+    puntoCliccabile(luogo, {
       radius: 3, stroke: false, fillColor: COLORI.punto, fillOpacity: 0.8,
-    }, () => iniziaGiro(codice)).bindTooltip(testoAeroporto(codice), { className: "etichetta" })
+    }, () => iniziaGiro(luogo.id)).bindTooltip(testoCitta(luogo), { className: "etichetta" })
       .addTo(livelloPunti);
   }
 }
 
 function disegnaMete(origine, visibili) {
   for (const meta of visibili) {
-    const scelta = meta.codice === stato.selezionata;
+    const scelta = meta.id === stato.selezionata;
     const stagionale = meta.stato !== "attiva";
-    L.polyline(puntiArco(origine, meta.aeroporto), {
+    L.polyline(puntiArco(origine, meta), {
       renderer: disegno,
       interactive: false,
       color: stagionale ? COLORI.stagionale : COLORI.attiva,
@@ -179,19 +180,19 @@ function disegnaMete(origine, visibili) {
       opacity: scelta ? 1 : 0.55,
       dashArray: stagionale ? "4 6" : null,
     }).addTo(livelloArchi);
-    puntoCliccabile(meta.aeroporto, {
+    puntoCliccabile(meta, {
       radius: scelta ? 6 : 4,
       stroke: false,
       fillColor: stagionale ? COLORI.stagionale : COLORI.attiva,
       fillOpacity: 1,
-    }, () => aggiungiTappa(meta.codice))
-      .bindTooltip(`${meta.codice} · ${meta.citta}`, { className: "etichetta" })
+    }, () => aggiungiTappa(meta.id))
+      .bindTooltip(meta.citta, { className: "etichetta" })
       .addTo(livelloPunti);
   }
 }
 
 function disegnaRitorni(origine, { dentro, fuori }) {
-  const partenzaGiro = stato.dati.aeroporti[partenza()];
+  const partenzaGiro = citta(partenza());
   if (stato.raggio > 0) {
     L.circle([partenzaGiro.lat, partenzaGiro.lon], {
       renderer: disegno, interactive: false, radius: stato.raggio * 1000,
@@ -199,47 +200,47 @@ function disegnaRitorni(origine, { dentro, fuori }) {
     }).addTo(livelloArchi);
   }
   for (const meta of fuori) {
-    L.polyline(puntiArco(origine, meta.aeroporto), {
+    L.polyline(puntiArco(origine, meta), {
       renderer: disegno, interactive: false, color: COLORI.punto, weight: 1, opacity: 0.3,
       dashArray: meta.stato === "attiva" ? null : "4 6",
     }).addTo(livelloArchi);
-    L.circleMarker([meta.aeroporto.lat, meta.aeroporto.lon], {
+    L.circleMarker([meta.lat, meta.lon], {
       renderer: disegno, radius: 3, stroke: false, fillColor: COLORI.punto, fillOpacity: 0.7,
-    }).bindTooltip(`${meta.codice} · ${meta.citta}`, { className: "etichetta" }).addTo(livelloPunti);
+    }).bindTooltip(meta.citta, { className: "etichetta" }).addTo(livelloPunti);
   }
   for (const meta of dentro) {
-    const scelta = meta.codice === stato.selezionata;
-    L.polyline(puntiArco(origine, meta.aeroporto), {
+    const scelta = meta.id === stato.selezionata;
+    L.polyline(puntiArco(origine, meta), {
       renderer: disegno, interactive: false, color: COLORI.ritorno, weight: scelta ? 3 : 2, opacity: 0.9,
       dashArray: meta.stato === "attiva" ? null : "4 6",
     }).addTo(livelloArchi);
-    puntoCliccabile(meta.aeroporto, {
+    puntoCliccabile(meta, {
       radius: scelta ? 7 : 5, stroke: false, fillColor: COLORI.ritorno, fillOpacity: 1,
-    }, () => scegliRitorno(meta.codice))
-      .bindTooltip(`${meta.codice} · ${meta.citta}`, { className: "etichetta" })
+    }, () => scegliRitorno(meta.id))
+      .bindTooltip(meta.citta, { className: "etichetta" })
       .addTo(livelloPunti);
   }
 }
 
 // Il giro va disegnato per ultimo: bianco e spesso, sopra agli archi delle mete.
 function disegnaGiro() {
-  const aeroporti = stato.tappe.map((codice) => stato.dati.aeroporti[codice]);
-  for (let i = 1; i < aeroporti.length; i++) {
-    L.polyline(puntiArco(aeroporti[i - 1], aeroporti[i]), {
+  const luoghi = stato.tappe.map(citta);
+  for (let i = 1; i < luoghi.length; i++) {
+    L.polyline(puntiArco(luoghi[i - 1], luoghi[i]), {
       renderer: disegno, interactive: false, color: COLORI.giro, weight: 3, opacity: 1,
     }).addTo(livelloArchi);
   }
   const visti = new Set();
-  stato.tappe.forEach((codice, i) => {
-    const ultima = i === stato.tappe.length - 1;
-    L.circleMarker([aeroporti[i].lat, aeroporti[i].lon], {
+  luoghi.forEach((luogo, i) => {
+    const ultima = i === luoghi.length - 1;
+    L.circleMarker([luogo.lat, luogo.lon], {
       renderer: disegno, interactive: false, radius: ultima ? 7 : 5, color: COLORI.sfondo, weight: 2,
       fillColor: COLORI.giro, fillOpacity: 1,
     }).addTo(livelloPunti);
-    if (!visti.has(codice) && stato.tappe.length > 1) {
-      etichettaFissa(aeroporti[i], codice).addTo(livelloPunti);
+    if (!visti.has(luogo.id) && luoghi.length > 1) {
+      etichettaFissa(luogo, luogo.nome).addTo(livelloPunti);
     }
-    visti.add(codice);
+    visti.add(luogo.id);
   });
 }
 
@@ -256,31 +257,31 @@ function marginiMappa() {
 function disegnaRotte(adatta) {
   livelloArchi.clearLayers();
   livelloPunti.clearLayers();
-  const origine = stato.dati.aeroporti[ultimaTappa()];
+  const origine = citta(ultimaTappa());
   let mostrate = [];
   if (stato.fase === "tappe") {
     mostrate = filtraMete(stato.mete, stato.filtri);
     disegnaMete(origine, mostrate);
   } else if (stato.fase === "ritorno") {
-    const ritorni = trovaRitorni(stato.dati, stato.tappe, stato.raggio);
+    const ritorni = trovaRitorni(stato.rete, stato.tappe, stato.raggio);
     mostrate = ritorni.dentro;
     disegnaRitorni(origine, ritorni);
   }
   disegnaGiro();
 
-  const scelta = mostrate.find((m) => m.codice === stato.selezionata);
-  if (scelta) etichettaFissa(scelta.aeroporto, `${scelta.codice} · ${scelta.citta}`).addTo(livelloPunti);
+  const scelta = mostrate.find((m) => m.id === stato.selezionata);
+  if (scelta) etichettaFissa(scelta, scelta.citta).addTo(livelloPunti);
 
   if (adatta) inquadra(mostrate);
 }
 
 function inquadra(mostrate) {
   const limiti = L.latLngBounds([
-    ...stato.tappe.map((codice) => stato.dati.aeroporti[codice]),
-    ...mostrate.map((m) => m.aeroporto),
+    ...stato.tappe.map(citta),
+    ...mostrate,
   ].map((a) => [a.lat, a.lon]));
   if (stato.fase === "ritorno" && stato.raggio > 0) {
-    const centro = stato.dati.aeroporti[partenza()];
+    const centro = citta(partenza());
     limiti.extend(L.latLng(centro.lat, centro.lon).toBounds(stato.raggio * 2000));
   }
   if (limiti.getNorthEast().equals(limiti.getSouthWest())) {
@@ -316,15 +317,15 @@ function disegnaCatena() {
   pagina.giroRiga.hidden = !giroVero;
   pagina.giroTotale.textContent = giroVero ? testoGiroInBreve() : "";
   disegnaLegenda();
-  const voci = stato.tappe.map((codice, i) => {
+  const voci = stato.tappe.map(citta).map((luogo, i) => {
     const voce = crea("li");
     const tappa = crea("span", "tappa");
-    tappa.title = testoAeroporto(codice);
+    tappa.title = testoCitta(luogo);
     const togli = crea("button", "tappa-togli", "×");
     togli.type = "button";
-    togli.setAttribute("aria-label", `Togli ${testoAeroporto(codice)} dal giro`);
+    togli.setAttribute("aria-label", `Togli ${luogo.nome} dal giro`);
     togli.addEventListener("click", () => rimuoviTappa(i));
-    tappa.append(crea("span", "codice", codice), togli);
+    tappa.append(crea("span", "tappa-nome", luogo.nome), togli);
     voce.append(tappa);
     return voce;
   });
@@ -339,7 +340,7 @@ function disegnaCatena() {
 }
 
 function testoGiroInBreve() {
-  const riepilogo = riepilogoGiro(stato.dati, stato.tappe);
+  const riepilogo = riepilogoAttuale();
   return `${testoTratte(riepilogo.tratte.length)} · ${testoTotale(riepilogo)}`;
 }
 
@@ -373,30 +374,43 @@ function testoCompagnie(meta) {
   return meta.compagnie.map((c) => (c.voli_sett ? `${c.nome} ${c.voli_sett}` : c.nome)).join(" · ");
 }
 
+// I codici degli aeroporti d'arrivo, uno sotto l'altro: tre al massimo, perche' Londra ne ha cinque.
+function codiciArrivo(meta) {
+  const gruppo = crea("span", "codici");
+  gruppo.append(...meta.arrivi.slice(0, 3).map((codice) => crea("span", "codice", codice)));
+  if (meta.arrivi.length > 3) gruppo.append(crea("span", "codici-altri", `+${meta.arrivi.length - 3}`));
+  return gruppo;
+}
+
+// Si dice da dove si parte solo se la citta' ha piu' aeroporti: altrimenti e' ovvio.
+function testoPartenze(meta) {
+  return citta(ultimaTappa()).aeroporti.length > 1 ? `da ${meta.partenze.join(", ")}` : "";
+}
+
 function rigaMeta(meta) {
   const riga = crea("button", meta.stato === "attiva" ? "meta" : "meta stagionale");
   riga.type = "button";
-  riga.dataset.codice = meta.codice;
-  riga.setAttribute("aria-pressed", String(meta.codice === stato.selezionata));
-  riga.addEventListener("click", () => selezionaMeta(meta.codice));
+  riga.dataset.citta = meta.id;
+  riga.setAttribute("aria-pressed", String(meta.id === stato.selezionata));
+  riga.addEventListener("click", () => selezionaMeta(meta.id));
 
   const centro = crea("span");
   const nome = crea("span", "meta-nome", meta.citta);
-  nome.append(crea("span", "meta-paese", ` · ${nomePaese(meta.aeroporto.paese)}`));
+  nome.append(crea("span", "meta-paese", ` · ${nomePaese(meta.paese)}`));
   centro.append(nome, crea("span", "meta-dettagli", testoCompagnie(meta)));
 
-  const dettagli = [testoKm(meta.km), testoDurata(meta.durata), testoStato(meta)].filter(Boolean);
+  const dettagli = [testoPartenze(meta), testoKm(meta.km), testoDurata(meta.durata), testoStato(meta)].filter(Boolean);
   centro.append(crea("span", "meta-dettagli", dettagli.join(" · ")));
 
   const destra = crea("span", "meta-destra");
   if (meta.voliSett) destra.append(crea("span", "meta-voli", `${meta.voliSett} voli/sett`));
   if (meta.giorni) destra.append(pallini(meta.giorni));
-  riga.append(crea("span", "codice", meta.codice), centro, destra);
+  riga.append(codiciArrivo(meta), centro, destra);
 
   const aggiungi = crea("button", "aggiungi", "+");
   aggiungi.type = "button";
   aggiungi.setAttribute("aria-label", `Aggiungi ${meta.citta} come tappa ${stato.tappe.length + 1}`);
-  aggiungi.addEventListener("click", () => aggiungiTappa(meta.codice));
+  aggiungi.addEventListener("click", () => aggiungiTappa(meta.id));
 
   const voce = crea("li", "riga-meta");
   voce.append(riga, aggiungi);
@@ -406,27 +420,27 @@ function rigaMeta(meta) {
 function rigaRitorno(meta, cittaPartenza) {
   const riga = crea("button", "meta ritorno-riga");
   riga.type = "button";
-  riga.dataset.codice = meta.codice;
-  riga.setAttribute("aria-pressed", String(meta.codice === stato.selezionata));
-  riga.addEventListener("click", () => selezionaMeta(meta.codice));
+  riga.dataset.citta = meta.id;
+  riga.setAttribute("aria-pressed", String(meta.id === stato.selezionata));
+  riga.addEventListener("click", () => selezionaMeta(meta.id));
 
   const centro = crea("span");
   const nome = crea("span", "meta-nome", meta.citta);
-  nome.append(crea("span", "meta-paese", ` · ${nomePaese(meta.aeroporto.paese)}`));
+  nome.append(crea("span", "meta-paese", ` · ${nomePaese(meta.paese)}`));
   centro.append(nome, crea("span", "meta-vicino", testoVicino(meta.distanza, cittaPartenza)));
   centro.append(crea("span", "meta-dettagli", testoCompagnie(meta)));
-  const dettagli = [testoKm(meta.km), testoDurata(meta.durata), testoStato(meta)].filter(Boolean);
+  const dettagli = [testoPartenze(meta), testoKm(meta.km), testoDurata(meta.durata), testoStato(meta)].filter(Boolean);
   centro.append(crea("span", "meta-dettagli", dettagli.join(" · ")));
 
   const destra = crea("span", "meta-destra");
   if (meta.voliSett) destra.append(crea("span", "meta-voli", `${meta.voliSett} voli/sett`));
   if (meta.giorni) destra.append(pallini(meta.giorni));
-  riga.append(crea("span", "codice", meta.codice), centro, destra);
+  riga.append(codiciArrivo(meta), centro, destra);
 
   const scegli = crea("button", "scegli", "Scegli");
   scegli.type = "button";
   scegli.setAttribute("aria-label", `Torna a ${meta.citta}`);
-  scegli.addEventListener("click", () => scegliRitorno(meta.codice));
+  scegli.addEventListener("click", () => scegliRitorno(meta.id));
 
   const voce = crea("li", "riga-meta");
   voce.append(riga, scegli);
@@ -439,18 +453,21 @@ function mostraVuoto(testo) {
 }
 
 function disegnaAvviso() {
-  const origine = stato.dati.aeroporti[ultimaTappa()];
-  const parziale = stato.fase !== "chiuso" && !origine.settimana_completa && stato.mete.some((m) => m.voliSett);
+  const origine = citta(ultimaTappa());
+  const usati = new Set(stato.mete.flatMap((m) => m.voli.filter((v) => v.voliSett).map((v) => v.da)));
+  const incompleti = [...usati].filter((codice) => !stato.dati.aeroporti[codice].settimana_completa);
+  const parziale = stato.fase !== "chiuso" && incompleti.length > 0;
+  const dove = origine.aeroporti.length > 1 ? incompleti.join(", ") : "questo aeroporto";
   pagina.avviso.hidden = !parziale;
   pagina.avviso.textContent = parziale
-    ? "Per questo aeroporto manca qualche giorno nei dati: voli e giorni possono essere più di così."
+    ? `Per ${dove} manca qualche giorno nei dati: voli e giorni possono essere più di così.`
     : "";
 }
 
 function disegnaLista() {
   const visibili = filtraMete(stato.mete, stato.filtri);
   const attive = stato.mete.filter((m) => m.stato === "attiva").length;
-  pagina.titolo.textContent = `${testoMete(visibili.length)} da ${ultimaTappa()}`;
+  pagina.titolo.textContent = `${testoMete(visibili.length)} da ${citta(ultimaTappa()).nome}`;
   pagina.filtroAttive.textContent = `Attive ${attive}`;
   pagina.filtroStagionali.textContent = `Stagionali ${stato.mete.length - attive}`;
   pagina.lista.replaceChildren(...visibili.map(rigaMeta));
@@ -466,8 +483,8 @@ function disegnaLista() {
 }
 
 function disegnaListaRitorni() {
-  const { dentro } = trovaRitorni(stato.dati, stato.tappe, stato.raggio);
-  const cittaPartenza = nomeCitta(stato.dati.aeroporti[partenza()], partenza());
+  const { dentro } = trovaRitorni(stato.rete, stato.tappe, stato.raggio);
+  const cittaPartenza = citta(partenza()).nome;
   pagina.titolo.textContent = testoRitorni(dentro.length, stato.raggio);
   pagina.raggioTesto.textContent = `Ritorno entro ${stato.raggio} km da ${cittaPartenza}`;
   pagina.raggio.value = stato.raggio;
@@ -475,32 +492,43 @@ function disegnaListaRitorni() {
   mostraVuoto(dentro.length ? "" : `Nessun ritorno entro ${stato.raggio} km: prova ad allargare il raggio.`);
 }
 
-function schedaTratta({ da, a, cittaDa, meta }) {
+const MASSIMO_VOLI = 4; // da Londra a Milano ce ne sono otto
+
+// Un volo tra due aeroporti precisi, dentro una tratta tra due citta'.
+function schedaVolo(volo) {
+  const scheda = crea("div", "volo");
+  const nomi = [volo.da, volo.a].map((codice) => nomeAeroporto(stato.dati.aeroporti[codice], codice));
+  scheda.append(crea("span", "volo-codici codice", `${volo.da} > ${volo.a}`), crea("span", "tratta-citta", nomi.join(" - ")));
+  const compagnie = crea("span", "tratta-dettagli", testoCompagnie(volo));
+  if (volo.voliSett) compagnie.append(` · ${volo.voliSett} voli/sett`);
+  if (testoStato(volo)) compagnie.append(crea("span", "tratta-stagionale", ` · ${testoStato(volo)}`));
+  scheda.append(compagnie);
+  if (volo.giorni) scheda.append(pallini(volo.giorni));
+  return scheda;
+}
+
+function schedaTratta({ da, a, meta, cambio }) {
   const voce = crea("li", "tratta");
+  if (cambio) voce.append(crea("p", "tratta-cambio", testoCambio(da, cambio)));
   const testa = crea("div", "tratta-testa");
-  const cittaA = meta ? meta.citta : a;
-  testa.append(crea("span", "tratta-nome codice", `${da} > ${a}`));
-  if (meta) {
-    const tempi = [testoKm(meta.km), testoDurata(meta.durata) || "durata non nota"].join(" · ");
-    testa.append(crea("span", "tratta-tempi", tempi));
-  }
-  voce.append(testa, crea("span", "tratta-citta", `${cittaDa} - ${cittaA}`));
+  testa.append(crea("span", "tratta-nome", `${da.nome} > ${a.nome}`));
+  voce.append(testa);
   if (!meta) {
     voce.append(crea("span", "tratta-dettagli", "Questa tratta non è più nei dati."));
     return voce;
   }
-  const compagnie = crea("span", "tratta-dettagli", testoCompagnie(meta));
-  if (meta.voliSett) compagnie.append(` · ${meta.voliSett} voli/sett`);
-  if (testoStato(meta)) compagnie.append(crea("span", "tratta-stagionale", ` · ${testoStato(meta)}`));
-  voce.append(compagnie);
-  if (meta.giorni) voce.append(pallini(meta.giorni));
+  const tempi = [testoKm(meta.km), testoDurata(meta.durata) || "durata non nota"].join(" · ");
+  testa.append(crea("span", "tratta-tempi", tempi));
+  voce.append(...meta.voli.slice(0, MASSIMO_VOLI).map(schedaVolo));
+  const altri = meta.voli.slice(MASSIMO_VOLI).map((v) => `${v.da} > ${v.a}`);
+  if (altri.length) voce.append(crea("p", "tratta-dettagli", `Anche ${altri.join(", ")}.`));
   return voce;
 }
 
 function disegnaRiepilogo() {
-  const riepilogo = riepilogoGiro(stato.dati, stato.tappe);
-  const cittaPartenza = nomeCitta(stato.dati.aeroporti[partenza()], partenza());
-  const cittaFine = nomeCitta(stato.dati.aeroporti[ultimaTappa()], ultimaTappa());
+  const riepilogo = riepilogoAttuale();
+  const cittaPartenza = citta(partenza()).nome;
+  const cittaFine = citta(ultimaTappa()).nome;
   const chiuso = stato.fase === "chiuso";
   pagina.riepilogoTitolo.textContent = chiuso ? "Il tuo giro" : "Il giro finora";
   pagina.riepilogoTratte.replaceChildren(...riepilogo.tratte.map(schedaTratta));
@@ -567,10 +595,11 @@ function disegnaFonti() {
 
 function disegnaInformazioni() {
   const { dati } = stato;
-  const partenzeContate = Object.keys(stato.partenze).length;
+  const conVoli = Object.values(stato.rete.citta).filter((c) => c.partenze);
+  const aeroporti = new Set(conVoli.flatMap((c) => c.aeroporti));
   const rotte = dati.rotte.filter((r) => r.stato !== "nascosta").length;
   pagina.infoStato.textContent = `Versione ${pagina.versione.textContent.replace("v", "") || "non nota"}. `
-    + `Dati aggiornati al ${testoData(dati.aggiornato)}: ${partenzeContate} aeroporti e ${rotte} rotte.`;
+    + `Dati aggiornati al ${testoData(dati.aggiornato)}: ${conVoli.length} città, ${aeroporti.size} aeroporti e ${rotte} rotte.`;
   const voce = (fonte, spiega) => {
     const riga = crea("li");
     riga.append(linkEsterno(fonte.nome, fonte.url), ` (${fonte.licenza}): ${spiega}`);
@@ -580,6 +609,7 @@ function disegnaInformazioni() {
     "omaxim/airline-route-data": "rotte, voli a settimana e giorni, ricavati dagli orari di flightsfrom.com",
     Wikipedia: "rotte stagionali e annunciate, dalle pagine degli aeroporti",
     OurAirports: "nomi, coordinate e paesi degli aeroporti",
+    GeoNames: "posizione delle città sulla mappa",
   };
   pagina.infoFonti.replaceChildren(
     ...dati.fonti.map((fonte) => voce(fonte, spiegazioni[fonte.nome] || "dati del sito")),
@@ -611,10 +641,10 @@ function caricaChangelog() {
 
 // Ridisegna tutto dopo un cambio del giro: le mete sono sempre quelle dell'ultima tappa.
 function aggiornaGiro() {
-  stato.mete = meteDa(stato.dati, ultimaTappa());
+  stato.mete = meteDa(stato.rete, ultimaTappa());
   stato.selezionata = null;
   stato.filtri.paese = "";
-  pagina.campo.value = testoAeroporto(partenza());
+  pagina.campo.value = testoCitta(citta(partenza()));
   chiudiSuggerimenti();
   aggiornaTogli();
   disegnaCatena();
@@ -626,22 +656,22 @@ function aggiornaGiro() {
 }
 
 // Una nuova partenza dal campo di ricerca inizia un giro nuovo.
-function iniziaGiro(codice) {
-  stato.tappe = [codice];
+function iniziaGiro(id) {
+  stato.tappe = [id];
   stato.fase = "tappe";
   stato.ritornoAggiunto = false;
   mostraMessaggioGiro("");
   aggiornaGiro();
 }
 
-function aggiungiTappa(codice) {
-  stato.tappe = [...stato.tappe, codice];
+function aggiungiTappa(id) {
+  stato.tappe = [...stato.tappe, id];
   mostraMessaggioGiro("");
   aggiornaGiro();
 }
 
 function rimuoviTappa(indice) {
-  const esito = togliTappa(stato.dati, stato.tappe, indice);
+  const esito = togliTappa(stato.rete, stato.tappe, indice);
   if (!esito.tappe.length) {
     ricomincia();
     return;
@@ -649,7 +679,7 @@ function rimuoviTappa(indice) {
   stato.tappe = esito.tappe;
   stato.ritornoAggiunto = false;
   if (stato.fase !== "tappe") stato.fase = faseDiChiusura();
-  mostraMessaggioGiro(testoTappeTolte(esito));
+  mostraMessaggioGiro(testoTappeTolte(stato.rete, esito));
   aggiornaGiro();
 }
 
@@ -666,8 +696,8 @@ function chiudiGiro() {
   aggiornaGiro();
 }
 
-function scegliRitorno(codice) {
-  stato.tappe = [...stato.tappe, codice];
+function scegliRitorno(id) {
+  stato.tappe = [...stato.tappe, id];
   stato.fase = "chiuso";
   stato.ritornoAggiunto = true;
   mostraMessaggioGiro("");
@@ -693,8 +723,8 @@ function annullaRientro() {
 
 function cambiaRaggio(adatta) {
   stato.raggio = Number(pagina.raggio.value);
-  const { dentro } = trovaRitorni(stato.dati, stato.tappe, stato.raggio);
-  if (!dentro.some((m) => m.codice === stato.selezionata)) stato.selezionata = null;
+  const { dentro } = trovaRitorni(stato.rete, stato.tappe, stato.raggio);
+  if (!dentro.some((m) => m.id === stato.selezionata)) stato.selezionata = null;
   disegnaPannello();
   disegnaRotte(adatta);
 }
@@ -704,7 +734,7 @@ function aggiornaTogli() {
 }
 
 function mostraInvito() {
-  pagina.titolo.textContent = "Scegli un aeroporto di partenza";
+  pagina.titolo.textContent = "Scegli una città di partenza";
   pagina.filtri.hidden = true;
   pagina.avviso.hidden = true;
   pagina.chiudiGiro.hidden = true;
@@ -732,21 +762,21 @@ function ricomincia() {
   aggiornaTogli();
   disegnaCatena();
   mostraInvito();
-  disegnaTuttiGliAeroporti();
+  disegnaTutteLeCitta();
   aggiornaMisureMappa();
   mappa.setView(CENTRO_EUROPA, 4);
   pagina.lista.parentElement.scrollTop = 0;
 }
 
-function selezionaMeta(codice) {
-  stato.selezionata = stato.selezionata === codice ? null : codice;
+function selezionaMeta(id) {
+  stato.selezionata = stato.selezionata === id ? null : id;
   disegnaPannello();
   disegnaRotte(false);
 }
 
 function aggiornaFiltri() {
   const visibili = filtraMete(stato.mete, stato.filtri);
-  if (!visibili.some((m) => m.codice === stato.selezionata)) stato.selezionata = null;
+  if (!visibili.some((m) => m.id === stato.selezionata)) stato.selezionata = null;
   disegnaLista();
   disegnaRotte(true);
 }
@@ -858,23 +888,27 @@ function chiudiSuggerimenti() {
 }
 
 function disegnaSuggerimenti() {
-  const voci = stato.trovati.map(({ codice, aeroporto }, i) => {
+  const voci = stato.trovati.map((luogo, i) => {
     const voce = crea("li", "suggerimento");
     voce.id = `suggerimento-${i}`;
     voce.setAttribute("role", "option");
     voce.setAttribute("aria-selected", String(i === stato.evidenziato));
-    const testo = crea("span", null, nomeCitta(aeroporto, codice));
-    testo.append(crea("small", null, `${aeroporto.nome} · ${nomePaese(aeroporto.paese)}`));
-    voce.append(crea("span", "codice", codice), testo);
+    const [primo] = luogo.aeroporti;
+    const testo = crea("span", null, luogo.nome);
+    const dettagli = luogo.aeroporti.length === 1
+      ? stato.dati.aeroporti[primo].nome
+      : `${luogo.aeroporti.length} aeroporti: ${luogo.aeroporti.join(", ")}`;
+    testo.append(crea("small", null, `${dettagli} · ${nomePaese(luogo.paese)}`));
+    voce.append(crea("span", "codice", luogo.aeroporti.length === 1 ? primo : ""), testo);
     // pointerdown arriva prima che il campo perda il fuoco e chiuda l'elenco
     voce.addEventListener("pointerdown", (evento) => {
       evento.preventDefault();
-      iniziaGiro(codice);
+      iniziaGiro(luogo.id);
     });
     return voce;
   });
   if (!voci.length) {
-    voci.push(crea("li", "suggerimento-vuoto", "Nessun aeroporto trovato nell'area."));
+    voci.push(crea("li", "suggerimento-vuoto", "Nessuna città trovata nell'area."));
   }
   pagina.suggerimenti.replaceChildren(...voci);
   pagina.suggerimenti.hidden = false;
@@ -900,7 +934,7 @@ pagina.campo.addEventListener("input", () => {
     chiudiSuggerimenti();
     return;
   }
-  stato.trovati = cercaAeroporti(stato.dati, pagina.campo.value, stato.partenze);
+  stato.trovati = cercaCitta(stato.rete, pagina.campo.value);
   stato.evidenziato = -1;
   disegnaSuggerimenti();
 });
@@ -920,14 +954,14 @@ pagina.campo.addEventListener("keydown", (evento) => {
     disegnaSuggerimenti();
   } else if (evento.key === "Enter") {
     evento.preventDefault();
-    iniziaGiro(stato.trovati[Math.max(stato.evidenziato, 0)].codice);
+    iniziaGiro(stato.trovati[Math.max(stato.evidenziato, 0)].id);
     pagina.campo.blur();
   }
 });
 
 pagina.campo.addEventListener("blur", () => {
   chiudiSuggerimenti();
-  if (partenza()) pagina.campo.value = testoAeroporto(partenza());
+  if (partenza()) pagina.campo.value = testoCitta(citta(partenza()));
   aggiornaTogli();
 });
 
@@ -1027,6 +1061,7 @@ async function avvia() {
     const risposta = await fetch(FILE_DATI, { cache: "no-cache" });
     if (!risposta.ok) throw new Error(`Risposta ${risposta.status}`);
     stato.dati = controllaDati(await risposta.json());
+    stato.rete = creaRete(stato.dati);
   } catch (errore) {
     const locale = window.location.protocol === "file:";
     mostraErrore(locale
@@ -1035,11 +1070,10 @@ async function avvia() {
     return;
   }
 
-  stato.partenze = contaPartenze(stato.dati);
   mostraInvito();
   disegnaFonti();
   disegnaInformazioni();
-  disegnaTuttiGliAeroporti();
+  disegnaTutteLeCitta();
 }
 
 avvia();

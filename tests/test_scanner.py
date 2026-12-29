@@ -325,7 +325,7 @@ class TestFormato(unittest.TestCase):
             self.assertEqual(leggi(percorso), dati)
 
     def test_versione_in_un_solo_punto(self):
-        self.assertRegex(versione(), r"^\d+\.\d+\.\d+$")
+        self.assertRegex(versione(), r"^\d+\.\d+\.\d+(-treni\.\d+)?$")
 
 
 class TestDifferenze(unittest.TestCase):
@@ -362,7 +362,8 @@ class TestScaricatore(unittest.TestCase):
             avvisi = []
             self.assertIsNone(s.giornate(avvisi))
             self.assertIsNone(s.storico(avvisi))
-            self.assertEqual(len(avvisi), 2)
+            self.assertIsNone(s.geonames(avvisi))
+            self.assertEqual(len(avvisi), 3)
 
     def test_aeroporti_senza_rete_ne_copia_danno_errore(self):
         with tempfile.TemporaryDirectory() as cartella:
@@ -388,6 +389,9 @@ class TestScaricatore(unittest.TestCase):
             def storico(self, avvisi):
                 return FILE_OTTOBRE
 
+            def geonames(self, avvisi):
+                return None
+
         dati, avvisi = principale.prepara(Finto(), None, OGGI, senza_wikipedia=True)
         valida(dati)
         self.assertIn("omaxim non disponibile", avvisi)
@@ -403,6 +407,9 @@ class TestScaricatore(unittest.TestCase):
                 return settimana_piena()
 
             def storico(self, avvisi):
+                return None
+
+            def geonames(self, avvisi):
                 return None
 
         _, avvisi = principale.prepara(Finto(), None, date(2026, 12, 15), senza_wikipedia=True)

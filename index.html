@@ -23,10 +23,10 @@
     <div id="ricerca" class="ricerca">
       <label for="partenza" class="nascosto">Partenza</label>
       <input id="partenza" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
-             placeholder="Partenza: città o codice"
+             placeholder="Partenza: città o aeroporto"
              role="combobox" aria-expanded="false" aria-controls="suggerimenti" aria-autocomplete="list">
       <button id="togli-partenza" class="togli-partenza" type="button" aria-label="Togli la partenza" title="Togli la partenza" hidden>&times;</button>
-      <ul id="suggerimenti" class="suggerimenti" role="listbox" aria-label="Aeroporti trovati" hidden></ul>
+      <ul id="suggerimenti" class="suggerimenti" role="listbox" aria-label="Città trovate" hidden></ul>
     </div>
 
     <nav id="giro" class="giro" aria-label="Il tuo giro" hidden>
@@ -90,7 +90,7 @@
           <ol id="riepilogo-tratte" class="tratte"></ol>
           <p id="riepilogo-totale" class="riepilogo-totale"></p>
           <p id="riepilogo-fine" class="riepilogo-fine"></p>
-          <p class="riepilogo-nota">Il tempo è solo quello in volo, senza soste. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare.</p>
+          <p class="riepilogo-nota">Il tempo è solo quello in volo, senza soste. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare. Se tra due città ci sono più aeroporti, chilometri e tempo sono quelli del collegamento con più voli.</p>
         </section>
         <footer id="fonti" class="fonti"></footer>
       </div>
@@ -126,11 +126,18 @@
 
       <h3>Come si costruisce un giro</h3>
       <ol class="passi">
-        <li><strong>Scegli la partenza</strong> scrivendo una città o un codice, oppure toccando un punto sulla mappa.</li>
+        <li><strong>Scegli la partenza</strong> scrivendo una città, un aeroporto o un codice, oppure toccando un punto sulla mappa.</li>
         <li><strong>Aggiungi le tappe</strong> con il pulsante "+" o toccando il punto della meta. Poi vedi le mete dirette da lì.</li>
         <li><strong>Chiudi il giro</strong>: scegli quanto lontano dalla partenza puoi atterrare e poi il volo di ritorno.</li>
         <li><strong>Leggi il riepilogo</strong>: ogni tratta con compagnie, giorni, chilometri e tempo in volo, più i totali.</li>
       </ol>
+
+      <h3>Città e aeroporti</h3>
+      <ul class="elenco">
+        <li><strong>Una tappa è una città</strong> con tutti i suoi aeroporti. Se scegli Milano vedi i voli da Malpensa, Linate e Bergamo insieme, e il riepilogo dice da quale parte ogni volo.</li>
+        <li><strong>Alcuni aeroporti valgono per due città.</strong> Bergamo è una città, ma il suo aeroporto serve anche Milano: la trovi in tutti e due i modi.</li>
+        <li><strong>Se atterri in un aeroporto e riparti da un altro</strong> della stessa città, il riepilogo te lo segnala.</li>
+      </ul>
 
       <h3>Cambiare idea</h3>
       <ul class="elenco">

@@ -55,7 +55,7 @@ a { color: var(--testo); }
   padding: env(safe-area-inset-top) 12px 8px;
   border-bottom: 1px solid var(--bordo);
 }
-.marchio { display: flex; flex: none; align-items: baseline; gap: 6px; order: 1; }
+.marchio { display: flex; flex: none; flex-direction: column; order: 1; line-height: 1.2; }
 .marchio h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
 .versione { color: var(--secondario); font: 500 11px var(--font-codice); }
 
@@ -162,6 +162,7 @@ a { color: var(--testo); }
   border: 1px solid var(--testo);
   border-radius: 22px;
 }
+.tappa-nome { overflow: hidden; max-width: 150px; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .tappa-togli {
   width: 30px;
   min-height: var(--tocco);
@@ -388,6 +389,8 @@ a { color: var(--testo); }
 .meta[aria-pressed="true"] { background: var(--bordo); }
 .meta .codice { color: var(--attiva); }
 .meta.stagionale .codice { color: var(--stagionale); }
+.codici { display: flex; flex-direction: column; }
+.codici-altri { color: var(--secondario); font-size: 12px; }
 .meta-nome { font-weight: 500; }
 .meta-paese { color: var(--secondario); font-weight: 400; }
 .meta-dettagli { display: block; margin-top: 2px; color: var(--secondario); font-size: 13px; }
@@ -419,8 +422,11 @@ a { color: var(--testo); }
 .tratta { padding: 8px 10px; border: 1px solid var(--bordo); border-radius: 10px; }
 .tratta + .tratta { margin-top: 6px; }
 .tratta-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.tratta-nome { font-weight: 500; }
+.tratta-nome { min-width: 0; font-weight: 600; }
 .tratta-tempi { flex: none; font-size: 13px; font-weight: 600; text-align: right; white-space: nowrap; }
+.volo { margin-top: 6px; }
+.volo + .volo { padding-top: 6px; border-top: 1px solid var(--bordo); }
+.tratta-cambio { margin: 0 0 6px; color: var(--testo); font-size: 13px; }
 .tratta-citta { display: block; margin-top: 1px; color: var(--secondario); font-size: 13px; }
 .tratta-stagionale { color: var(--stagionale); }
 .tratta .giorni { margin-top: 6px; }
@@ -474,6 +480,7 @@ a { color: var(--testo); }
 /* Schermi larghi: tutto su una riga in alto, il pannello diventa una colonna a sinistra */
 @media (min-width: 900px) {
   .testata { flex-wrap: nowrap; padding-top: 6px; padding-bottom: 6px; }
+  .marchio { flex-direction: row; align-items: baseline; gap: 6px; }
   .ricerca { flex: 0 1 380px; order: 2; }
   .giro { flex: 1 1 auto; order: 2; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
   .giro-riga { flex: 1 1 auto; min-width: 0; }

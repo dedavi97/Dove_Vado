@@ -109,6 +109,10 @@ def _stesso_treno(a, b, i, spost):
     return "orario" if uguali >= 2 else None
 
 
+SOSTA = 30  # minuti al confine
+SOSTA_STESSO_TRENO = 60  # stessa fonte e stesso numero: a Tarvisio alcuni Venezia-Vienna fermano 36 minuti
+
+
 def ricuci(corse, giri=3):
     """Unisce i treni spezzati al confine. Restituisce le corse intere in più, a catena fino a tre volte."""
     passaggi = defaultdict(list)
@@ -127,11 +131,12 @@ def ricuci(corse, giri=3):
                 continue
             citta_a = {f[0] for f in a["fermate"]}
             casella = fine[1] % 1440 // 30
-            for b, i in passaggi.get((fine[0], casella), []) + passaggi.get((fine[0], (casella + 1) % 48), []):
+            for b, i in [x for k in range(3) for x in passaggi.get((fine[0], (casella + k) % 48), ())]:
                 f = b["fermate"][i]
                 giorni = round((fine[1] - f[2]) / 1440)
                 spost = giorni * 1440
-                if not 0 <= f[2] + spost - fine[1] <= 30 or b is a:
+                sosta = SOSTA_STESSO_TRENO if a["fonte"] == b["fonte"] and a["num"] == b["num"] else SOSTA
+                if not 0 <= f[2] + spost - fine[1] <= sosta or b is a:
                     continue
                 resto = b["fermate"][i + 1:]
                 if any(x[0] in citta_a for x in resto) and a["fonte"] == b["fonte"] or all(x[0] in citta_a for x in resto):

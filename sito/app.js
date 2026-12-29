@@ -115,7 +115,7 @@ const pagina = {
   infoChangelog: document.getElementById("info-changelog"),
 };
 
-const DURATA_INIZIALE = 6; // ore di treno oltre le quali una meta non si mostra, finche' non lo si chiede
+const DURATA_INIZIALE = 0; // nessun limite: con 6 ore Venezia-Salisburgo si vedeva e il ritorno, di 6 h 20, no
 
 const stato = {
   dati: null,
@@ -447,11 +447,15 @@ function testoCompagnie(meta) {
   return meta.compagnie.map((c) => (c.voli_sett ? `${c.nome} ${c.voli_sett}` : c.nome)).join(" · ");
 }
 
+function testoSoloAndata(meta) {
+  return meta.soloAndata ? "solo andata nei dati" : "";
+}
+
 // Chilometri, tempo e avvertenze. Dei treni si dice "circa": cambiano da una corsa all'altra.
 function testoDettagli(meta) {
-  if (meta.mezzo === "aereo") return [testoKm(meta.km), testoDurata(meta.durata), testoStato(meta)].filter(Boolean).join(" · ");
+  if (meta.mezzo === "aereo") return [testoKm(meta.km), testoDurata(meta.durata), testoStato(meta), testoSoloAndata(meta)].filter(Boolean).join(" · ");
   const veloce = veloceDaDire(meta);
-  return [meta.km ? `circa ${testoKm(meta.km)}` : "", veloce ? `il più veloce ${testoDurata(veloce)}` : "", testoGiorniTreno(meta)].filter(Boolean).join(" · ");
+  return [meta.km ? `circa ${testoKm(meta.km)}` : "", veloce ? `il più veloce ${testoDurata(veloce)}` : "", testoGiorniTreno(meta), testoSoloAndata(meta)].filter(Boolean).join(" · ");
 }
 
 function segnoMeta(meta) {

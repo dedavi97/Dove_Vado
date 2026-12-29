@@ -97,15 +97,18 @@ def _senza_frequenze(compagnie):
     return [{**c, "voli_sett": None, "giorni": None} for c in compagnie]
 
 
-def _wikipedia_basta(settimana, origine):
+def _wikipedia_basta(settimana, origine, meta):
     """Una rotta "normale" solo su Wikipedia e' attiva se omaxim manca, o se all'aeroporto mancano dei giorni.
 
     Se omaxim ha la settimana completa la rotta non vola. Se non ha mai visto l'aeroporto non c'e' conferma:
-    le pagine possono elencare rotte ferme da anni.
+    le pagine possono elencare rotte ferme da anni. Conta anche l'altro capo: Groningen-Guernsey risultava attiva,
+    ma Guernsey ha la settimana completa e verso Groningen non parte niente.
     """
     if not settimana:
         return True
-    copertura = settimana["copertura"].get(origine)
+    copertura, arrivo = (settimana["copertura"].get(c) for c in (origine, meta))
+    if arrivo and arrivo["completa"] and (meta, origine) not in settimana["rotte"]:
+        return False
     return bool(copertura) and not copertura["completa"]
 
 
@@ -114,7 +117,7 @@ def _stato_senza_voli(voce, vecchia, wiki, settimana, oggi):
     if wiki:
         if wiki["annunciata"]:
             return "annunciata"
-        if wiki["normale"] and _wikipedia_basta(settimana, voce["da"]):
+        if wiki["normale"] and _wikipedia_basta(settimana, voce["da"], voce["a"]):
             return "attiva"
     stato = _stato_assente(voce, oggi)
     if vecchia and not settimana and not wiki and stato == "stagionale" and vecchia["stato"] != "nascosta":
@@ -161,7 +164,7 @@ def costruisci(area, conosciuti, giornate, precedente, storico, oggi, rotte_wiki
     chiavi = set(vecchie) | set(correnti)
     for chiave, wiki in da_wiki.items():
         # Una rotta nuova entra solo se dice qualcosa che omaxim non puo' sapere.
-        if wiki["annunciata"] or wiki["stagionale"] or _wikipedia_basta(settimana, chiave[0]):
+        if wiki["annunciata"] or wiki["stagionale"] or _wikipedia_basta(settimana, *chiave):
             chiavi.add(chiave)
     for chiave in sorted(chiavi):
         vecchia, attuale, wiki = vecchie.get(chiave), correnti.get(chiave), da_wiki.get(chiave)

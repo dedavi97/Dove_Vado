@@ -9,9 +9,10 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 | 32 | 2026-12-29 | Sito | Funzione | In discussione | G | Sito centrato sul viaggio e non sull'aereo, con un'interfaccia più leggera. Richiesta di Davide: l'attuale è "bella piena" e a volte difficile da interpretare. Comprende in parte il 26. |
 | 33 | 2026-12-29 | Sito | Funzione | In discussione | M | Statistiche del viaggio più ricche. Richiesta di Davide: oggi sono scarne. |
 | 34 | 2026-12-29 | Treni | Verifica | Aperto | P | Vienna-Milano non c'è in nessuna delle fonti controllate (Austria, Trenitalia, Trenord, Svizzera, DELFI, Italo). Non confermato se nel 2027 il notturno circoli: da riguardare al prossimo aggiornamento. |
+| 36 | 2026-12-29 | Dati | Verifica | Aperto | M | Collegamenti in un verso solo, segnalati da Davide: 503 voli su 18.601 (34 attivi, gli altri quasi tutti stagionali) e 2.310 treni su 55.628. Il sito li segnala. Da capire a campione quanti sono errori. |
 | 21 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 5, "Torna a casa" con quattro gruppi. Il volo con uno scalo si sovrappone al punto 17: da fare insieme. |
 | 22 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 6, rifiniture, prova su telefono e merge. |
-| 23 | 2026-12-29 | Treni | Miglioria | Aperto | M | Treni spezzati al confine: restano pezzi non ricuciti (Venezia-Vienna risulta 17 giorni su 28) e treni contati due volte quando le fonti hanno orari diversi. |
+| 23 | 2026-12-29 | Treni | Miglioria | Aperto | M | Treni spezzati al confine: restano pezzi non ricuciti (Venezia-Vienna è salita da 17 a 26 giorni su 28 nella 0.7.0-treni.5) e treni contati due volte quando le fonti hanno orari diversi. |
 | 24 | 2026-12-29 | Progetto | Decisione | In discussione | - | Rapporto con Dove_Arrivo. |
 | 25 | 2026-12-29 | Progetto | Decisione | In discussione | - | Nome del progetto. |
 | 28 | 2026-12-29 | Progetto | Decisione | In discussione | G | Autobus a lunga percorrenza. Idea di Davide, da valutare dopo i treni. |

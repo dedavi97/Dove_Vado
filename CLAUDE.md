@@ -98,7 +98,7 @@ Sito per costruire viaggi multi-tratta con voli diretti in Europa. Esempio: scel
 
 Per una rotta **che non vola** nella settimana ricostruita:
 - `begins` o `resumes` con data futura, nessuna compagnia normale o stagionale: `annunciata`.
-- "Normale" su Wikipedia: `attiva` senza frequenze, ma solo se omaxim manca del tutto o se a quell'aeroporto mancano dei giorni. Con la settimana completa la rotta non vola. Se omaxim non ha mai visto l'aeroporto non c'è conferma, quindi non entra: è una scelta prudente.
+- "Normale" su Wikipedia: `attiva` senza frequenze, ma solo se omaxim manca del tutto o se a quell'aeroporto mancano dei giorni. Con la settimana completa la rotta non vola. Vale anche per l'aeroporto d'arrivo: se ha la settimana completa e verso l'origine non parte niente, la rotta non è attiva (era il caso Groningen-Guernsey). Se omaxim non ha mai visto l'aeroporto non c'è conferma, quindi non entra: è una scelta prudente.
 - Seasonal su Wikipedia, o vista negli ultimi 12 mesi: `stagionale`. Altrimenti `nascosta`.
 
 Una rotta **che vola** è sempre `attiva`; se è Seasonal ha anche `stagionale_wiki: true`. Una compagnia che vola tutto l'anno batte la stagione delle altre. I charter non contano.
@@ -228,7 +228,7 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - Si prova senza i centri sotto i 15.000 abitanti privi di aeroporto.
 - Durata: si mostra la più frequente; "il più veloce" solo se la differenza supera mezz'ora.
 - Si usano tutte le fonti usabili, anche con licenza non indicata o non commerciale, citandole e tenendole separate.
-- Filtro sulla durata, per togliere le mete esagerate. Il valore iniziale di 6 ore è una mia proposta.
+- Filtro sulla durata, per togliere le mete esagerate. Di partenza nessun limite: con 6 ore un verso si vedeva e l'altro no.
 - Gli autobus a lunga percorrenza sono un'idea per dopo: una cosa alla volta.
 - File dati dei treni separato: se manca o è rotto, il sito funziona solo con gli aerei.
 
@@ -262,7 +262,7 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - **Un raggio fisso intorno agli aeroporti non funziona** (misurato su 290 aeroporti): a 20 km trova la città giusta senza altre in 163 casi. Malpensa è a 40 km da Milano ma a 6 da Gallarate.
 
 **Trappole dei dati ferroviari:**
-- **Treni spezzati al confine:** anche dentro la stessa fonte (ÖBB al Brennero e a Tarvisio, con lo stesso numero). Si uniscono con numero uguale, o con almeno tre fermate uguali al minuto. Nel dubbio no: un collegamento inventato è peggio di uno perso.
+- **Treni spezzati al confine:** anche dentro la stessa fonte (ÖBB al Brennero e a Tarvisio, con lo stesso numero). Si uniscono con numero uguale, o con almeno tre fermate uguali al minuto. Sosta massima 30 minuti, 60 se fonte e numero sono gli stessi (a Tarvisio alcuni fermano 36). Nel dubbio no: un collegamento inventato è peggio di uno perso.
 - **Numero del treno:** serve per unire i pezzi. gtfs.de non ce l'ha, DELFI sì.
 - **File pubblico di ÖBB:** non ha la parte italiana del diurno Vienna-Venezia. Il file con tutti gli operatori (copia Transitous) sì.
 - **SNCF:** gli autobus "Car TER" sono segnati come treni.

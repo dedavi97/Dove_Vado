@@ -91,6 +91,15 @@ class Confini(unittest.TestCase):
         intere = analisi.ricuci(self.due(self.PEZZO_A, self.PEZZO_B))
         self.assertEqual({(a, b): d for a, b, _, d, _ in analisi.coppie_di(intere[0])}["Torino", "Bruxelles"], 450)
 
+    def test_sosta_lunga_al_confine_solo_per_lo_stesso_treno(self):
+        def corsa(fonte, passi):
+            return {"fonte": fonte, "num": "RJ 134", "sigla": "RJ", "azienda": "", "maschera": 1, "lunga": True, "km": 0,
+                    "fermate": [[c, m, m, 1, 1, 0, 0] for c, m in passi]}
+        prima = corsa("at", [("Venezia", 600), ("Tarvisio", 861)])
+        dopo = [("Tarvisio", 897), ("Vienna", 1200)]
+        self.assertEqual(len(analisi.ricuci([prima, corsa("at", dopo)])), 1)
+        self.assertEqual(analisi.ricuci([prima, corsa("altra", dopo)]), [])
+
     def test_numeri_diversi_non_si_ricuciono(self):
         self.assertEqual(analisi.ricuci(self.due(self.PEZZO_A, self.PEZZO_B, nb="77")), [])
 

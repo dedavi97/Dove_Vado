@@ -79,7 +79,10 @@ export function creaRete(dati, treni = null) {
     const regolari = righe.filter((riga) => riga[6] >= MINIMO_GIORNI);
     if (regolari.length) treniDa[luogoDi[codice]] = regolari;
   }
-  return { dati, treni, treniDa, luoghi, luogoDi, trenoDi, venduto, mete: new Map() };
+  // Quasi tutto va e torna: chi non lo fa va detto, prima che qualcuno ci costruisca un viaggio.
+  const versi = new Set(dati.rotte.filter((x) => x.stato !== "nascosta").map((x) => `aereo ${x.da} ${x.a}`));
+  for (const [da, righe] of Object.entries(treniDa)) righe.forEach((riga) => versi.add(`treno ${da} ${luogoDi[riga[0]]}`));
+  return { dati, treni, treniDa, versi, luoghi, luogoDi, trenoDi, venduto, mete: new Map() };
 }
 
 // Torino e la stazione del suo aeroporto sono due posti diversi: senza dirlo, in lista si leggerebbe "Torino" due volte.
@@ -106,7 +109,8 @@ function meteInTreno(rete, id) {
 export function meteDaLuogo(rete, id, mezzo) {
   const chiave = `${mezzo} ${id}`;
   if (!rete.mete.has(chiave)) {
-    rete.mete.set(chiave, mezzo === "treno" ? meteInTreno(rete, id) : meteDa(rete.dati, id));
+    rete.mete.set(chiave, (mezzo === "treno" ? meteInTreno(rete, id) : meteDa(rete.dati, id))
+      .map((m) => ({ ...m, soloAndata: !rete.versi.has(`${mezzo} ${m.id} ${id}`) })));
   }
   return rete.mete.get(chiave);
 }

@@ -609,6 +609,14 @@ test("giro misto: tolta una tappa il treno e' da scegliere, e si vedono tutti i 
   assert.deepEqual(modiDiretti(RETE, "MXP", "g4").map((m) => [m.mezzo, m.da.id]), [["treno", "g1"]]);
 });
 
+test("solo andata: si segnala, per aerei e treni", () => {
+  const verso = (id, mezzo, a) => meteDaLuogo(RETE, id, mezzo).find((m) => m.id === a).soloAndata;
+  assert.equal(verso("OTP", "aereo", "TRN"), false);
+  assert.equal(verso("OTP", "aereo", "BGY"), true);
+  assert.equal(verso("g1", "treno", "g4"), false);
+  assert.equal(verso("g4", "treno", "g3"), true);
+});
+
 test("treni sotto un giorno a settimana: non si vedono; gli altri dicono quanto spesso", () => {
   const con = (giorni) => creaRete(MISTI, { ...TRENI, mete: { g1: [["g4", 198, 258, 280, [0], [0], giorni]] } });
   assert.equal(meteDaLuogo(con(3), "g1", "treno").length, 0);
@@ -647,6 +655,15 @@ test("dati veri: treni collegati agli aeroporti", () => {
   const vienna = cercaLuoghi(rete, "Vienna").find((l) => l.tipo === "citta");
   const daVienna = meteDaLuogo(rete, vienna.id, "treno").map((m) => m.citta);
   assert.ok(["Venezia", "Udine", "Roma"].every((c) => daVienna.includes(c)));
+  // I casi segnalati da Davide
+  const id = (nome) => cercaLuoghi(rete, nome).find((l) => l.tipo === "citta").id;
+  for (const [a, b] of [["Vienna", "Venezia"], ["Salisburgo", "Venezia"]]) {
+    for (const [da, verso] of [[a, b], [b, a]]) {
+      const meta = trattaDiretta(rete, id(da), id(verso), "treno");
+      assert.ok(meta && !meta.soloAndata && meta.giorniSu28 >= 26, `${da}-${verso}`);
+    }
+  }
+  assert.equal(trattaDiretta(rete, "GRQ", "GCI", "aereo"), null);
   assert.equal(perCheNulla(rete, "TIA", "treno", 50), "Dati dei treni non disponibili per questo paese.");
   assert.equal(perCheNulla(rete, "KEF", "treno", 50), "Qui non ci sono ferrovie.");
   // Nessun nome doppio tra le mete in treno di una stessa citta'

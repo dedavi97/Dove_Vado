@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.5 · 29 dicembre 2026
+
+Versione di prova: collegamenti che sparivano, o che c'erano per sbaglio.
+
+- All'inizio non c'è più il limite delle 6 ore: nascondeva Vienna-Venezia (7 h 24) e Salisburgo-Venezia (6 h 20), ma non il ritorno, che dura 5 h 50.
+- Tolte 79 rotte aeree che risultavano attive solo secondo Wikipedia, mentre dall'aeroporto d'arrivo non volano. Per esempio Groningen-Guernsey.
+- Venezia-Vienna in treno ora risulta quasi tutti i giorni: prima alcuni treni si perdevano al confine.
+- Se un collegamento esiste in un verso solo, il sito scrive "solo andata nei dati".
+
 ## 0.7.0-treni.4 · 29 dicembre 2026
 
 Versione di prova: il sito non sceglie più al posto tuo.

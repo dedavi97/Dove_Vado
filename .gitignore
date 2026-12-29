@@ -27,3 +27,6 @@ Desktop.ini
 
 # Cache dello scanner: file scaricati, riscaricabili
 cache/
+
+# Dati scaricati dal test delle fonti dei treni: pesanti e riscaricabili
+tools/test_fonti_treni/dati_scaricati/

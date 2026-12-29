@@ -30,6 +30,15 @@ Serve solo Python, e finge le risposte di Wikipedia:
 | Senza Wikipedia | Si conserva ciò che si sapeva; gli annunci scaduti non restano |
 | Richieste | Percorso completo, rinvii, errori di rete, cache della giornata |
 
+## Fonti dei treni: `test_fonti_treni.py`
+
+Serve solo Python, con file di orari finti creati al momento:
+
+| Gruppo | Cosa controlla |
+|---|---|
+| Lettura | Notturni oltre le 24, fermate dove si può solo scendere, orario mancante vuoto e mai zero, autobus esclusi |
+| Confini | Un treno spezzato si ricuce, due treni diversi no, lo stesso treno in due fonti conta una volta anche con fusi diversi |
+
 ## Sito: `sito.test.mjs`
 
 Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, senza browser:

@@ -1,6 +1,8 @@
 # Status report · Dove_Volo
 
-Aggiornato il 1° novembre 2026.
+Aggiornato il 29 dicembre 2026.
+
+## Sito pubblico (ramo `main`)
 
 **Versione:** 0.6.0. Si costruisce un giro in più tappe e lo si chiude con un ritorno alla partenza o vicino, con chilometri e tempi nel riepilogo. Ci sono le schede Opzioni, Aiuto e Info, e le stagionali e annunciate vengono anche da Wikipedia. Le versioni previste dal progetto sono tutte fatte. Il sito è online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/).
 
@@ -22,4 +24,19 @@ Aggiornato il 1° novembre 2026.
 - controllare le rotte di Torino (BACKLOG #1), che non blocca nulla;
 - aggiornare i dati quando serve con `Aggiorna_Dati.bat`: non si aggiornano da soli.
 
-**Rischio principale:** i dati di omaxim possono fermarsi all'improvviso. Scanner e sito reggono già il caso senza frequenze.
+**Rischio principale del sito pubblico:** i dati di omaxim possono fermarsi all'improvviso. Scanner e sito reggono già il caso senza frequenze.
+
+## Treni (ramo `feature/treni`)
+
+Il sito pubblico non è toccato da questo lavoro.
+
+| Tappa | Stato |
+|---|---|
+| 1 · Test delle fonti dei treni | Fatta, verdetto "Va": aspetta le risposte di Davide |
+| 2 · Città | Da iniziare dopo il suo ok |
+| 3 · Scanner treni | Da fare |
+| 4 · Selettore Aereo / Treno | Da fare |
+| 5 · Torna a casa | Da fare |
+| 6 · Rifiniture | Da fare |
+
+**Cosa serve da Davide:** rispondere alle domande in fondo a `docs/REPORT_FONTI_TRENI.md`.

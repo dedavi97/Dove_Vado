@@ -63,6 +63,7 @@ Sito per costruire viaggi multi-tratta con voli diretti in Europa. Esempio: scel
 | `cache/` | File scaricati dallo scanner, ignorati da git |
 | `tools/test_fonti/` | Test delle fonti della Tappa 1: `test_fonti.py`, `Test_Fonti.bat` |
 | `tools/test_fonti/dati_scaricati/` | File scaricati (156 MB), ignorati da git, riscaricabili |
+| `tools/test_fonti_treni/` | Treni, Tappa 1: `fonti.json` (elenco delle fonti), `scarica.py`, `leggi_gtfs.py`, `citta.py`, `analisi.py`, `test_fonti_treni.py`. I file scaricati (1,7 GB) sono in `dati_scaricati/`, ignorati da git |
 | `tests/` | Test del progetto, vedi `tests/README.md` |
 
 ## Comandi
@@ -71,6 +72,7 @@ Sito per costruire viaggi multi-tratta con voli diretti in Europa. Esempio: scel
 - Sfondo della mappa: `tools\Prepara_Mappa.bat`, serve di rado.
 - Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze.
 - Test automatici: `Esegui_Test.bat`. Scanner e test Python usano solo la libreria standard; i test del sito richiedono Node e vengono saltati se manca.
+- Test delle fonti dei treni: `tools\test_fonti_treni\Test_Fonti_Treni.bat`, circa un minuto a file già scaricati. `--aggiorna` riscarica tutto. Le parole del report stanno in `note_report_treni.md`.
 - Test delle fonti: `tools\test_fonti\Test_Fonti.bat`. Aggiungi `--aggiorna` per riscaricare tutto. Usa solo la libreria standard di Python.
 - Per la parte a parole del report si cambia `note_report.md`, non `docs/REPORT_FONTI.md`, che viene riscritto a ogni esecuzione. Senza `note_report.md` (PC di lavoro) lo script scrive solo le tabelle.
 
@@ -205,6 +207,30 @@ Come è stato realizzato, oltre il disegno:
 - Il riepilogo non confronta i giorni delle tratte: è rimandato alla v2 e il sito lo scrive.
 
 Sempre raggiungibili: Impostazioni (raggio predefinito, ecc.), Aiuto, Informazioni (versione, changelog in parole semplici, fonti e licenze, data dei dati). Stati vuoti che spiegano il perché: "Da qui nessun volo diretto nell'area", "Nessun ritorno entro 150 km: prova ad allargare il raggio".
+
+## Treni (ramo `feature/treni`)
+
+Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main` nel ramo. Merge in `main` solo dopo la prova di Davide su PC e telefono. Versioni proposte sul ramo: suffisso `-treni.N`.
+
+**Decisioni di Davide (dicembre 2026):**
+- Costruzione tutta manuale, tappa per tappa. Una tappa è una **città**, con i suoi aeroporti e le sue stazioni.
+- Solo treni **diretti**. Orari mai mostrati. Durata e km sì, se i dati lo permettono.
+- Ritorno: volo diretto, treno diretto, volo verso un aeroporto vicino, volo con uno scalo.
+- Stessa area dei voli, accettando zone con pochi dati.
+- Fuori: prezzi, orari, proposte automatiche, treni con cambio in una tratta sola.
+- File dati dei treni separato: se manca o è rotto, il sito funziona solo con gli aerei.
+
+**Trappole dei dati ferroviari:**
+- **Treni spezzati al confine:** anche dentro la stessa fonte (ÖBB al Brennero e a Tarvisio, con lo stesso numero). Si uniscono con numero uguale, o con almeno tre fermate uguali al minuto. Nel dubbio no: un collegamento inventato è peggio di uno perso.
+- **Numero del treno:** serve per unire i pezzi. gtfs.de non ce l'ha, DELFI sì.
+- **File pubblico di ÖBB:** non ha la parte italiana del diurno Vienna-Venezia. Il file con tutti gli operatori (copia Transitous) sì.
+- **SNCF:** gli autobus "Car TER" sono segnati come treni.
+- **Orari GTFS:** superano le 24:00 e usano il fuso dell'azienda, non della stazione.
+- **Fermate a senso unico:** `pickup_type` e `drop_off_type`.
+- **Stazioni negli aeroporti:** contano come la città, ma la durata si misura dalla stazione più centrale.
+- **Elron (Estonia):** gli identificativi contengono virgole, quindi le righe non si possono tagliare alla prima virgola.
+- **Finlandia:** Digitraffic risponde solo se si accettano risposte compresse.
+- **Transitous:** scaricare i file da `api.transitous.org/gtfs/`, non interrogare l'API.
 
 ## Trappole
 

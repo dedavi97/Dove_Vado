@@ -6,6 +6,15 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 18 | 2026-12-29 | Treni | Funzione | Aperto, aspetta Davide | G | Tappa 2, città: aeroporti raggruppati per città, correzioni manuali, tappe per città. Ancora solo aerei. |
+| 19 | 2026-12-29 | Treni | Funzione | Aperto | G | Tappa 3, scanner treni: fonti approvate, file dati separato, riepilogo delle differenze, `Aggiorna_Dati.bat` esteso. |
+| 20 | 2026-12-29 | Treni | Funzione | Aperto | G | Tappa 4, selettore Aereo / Treno e percorso misto. |
+| 21 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 5, "Torna a casa" con quattro gruppi. Il volo con uno scalo si sovrappone al punto 17: da fare insieme. |
+| 22 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 6, rifiniture, prova su telefono e merge. |
+| 23 | 2026-12-29 | Treni | Miglioria | Aperto | M | Treni spezzati al confine: restano pezzi non ricuciti (Venezia-Vienna risulta 17 giorni su 28) e treni contati due volte quando le fonti hanno orari diversi. |
+| 24 | 2026-12-29 | Progetto | Decisione | In discussione | - | Rapporto con Dove_Arrivo. |
+| 25 | 2026-12-29 | Progetto | Decisione | In discussione | - | Nome del progetto. |
+| 26 | 2026-12-29 | Sito | Decisione | In discussione | G | Revamp grafico, a parte e dopo i treni. |
 | 17 | 2026-11-01 | Sito | Funzione | Aperto | M | Chiudere il giro con una tappa intermedia: quando scegli il rientro, mostrare anche gli aeroporti raggiungibili dall'ultima tappa che hanno un volo diretto verso la base (la partenza o un aeroporto nel raggio). Richiesta di Davide. |
 | 1 | 2026-11-01 | Dati | Verifica | Aperto, tocca a Davide | P | Controllare le rotte di Torino nell'allegato del report sul PC di casa. Non blocca la 0.1.0. |
 | 15 | 2026-11-01 | Dati | Miglioria | Aperto | P | Rotte normali su Wikipedia da aeroporti che omaxim non vede mai (circa 340 nell'ultima prova): oggi sono escluse, perché senza conferma possono essere vecchie. Si perdono alcune rotte vere di aeroporti piccoli. |

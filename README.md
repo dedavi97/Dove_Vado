@@ -4,7 +4,7 @@ Un sito per costruire viaggi in più tappe con **voli diretti in Europa**: parti
 
 **Il sito:** [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/)
 
-**Stato:** sito pubblico alla versione 0.6.0. Sul ramo `feature/treni` c'è la 0.7.0-treni.2, di prova: le tappe sono città e ci sono i dati dei treni, che il sito non mostra ancora. Si sceglie una partenza, si aggiungono tappe e si chiude il giro con un ritorno alla partenza o vicino, con chilometri e tempi nel riepilogo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
+**Stato:** sito pubblico alla versione 0.6.0. Sul ramo `feature/treni` c'è la 0.7.0-treni.3, di prova: ogni tappa si può raggiungere in aereo o in treno diretto. Si sceglie una partenza, si aggiungono tappe e si chiude il giro con un ritorno alla partenza o vicino, con chilometri e tempi nel riepilogo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
 
 ## Come funziona
 
@@ -20,7 +20,7 @@ Serve Python 3, senza installare altro. Avvia `Apri_Sito.bat`: il sito si apre n
 |---|---|---|
 | Rotte, voli a settimana, giorni | File giornalieri di [omaxim/airline-route-data](https://github.com/omaxim/airline-route-data), ricavati da flightsfrom.com | Nessuna licenza indicata |
 | Aeroporti | [OurAirports](https://ourairports.com/data/) | Pubblico dominio |
-| Treni | 46 orari pubblici, elencati con licenza in `scanner/treni/fonti.json`; molti attraverso [Transitous](https://transitous.org/sources/) | Diversa per ogni fonte |
+| Treni | 47 orari pubblici, elencati con licenza in `scanner/treni/fonti.json`; molti attraverso [Transitous](https://transitous.org/sources/) | Diversa per ogni fonte |
 | Posizione delle città | [GeoNames](https://www.geonames.org/) | CC BY 4.0 |
 | Sfondo della mappa | [Natural Earth](https://www.naturalearthdata.com/), disegnato con [Leaflet](https://leafletjs.com/) | Pubblico dominio; Leaflet BSD-2 |
 | Rotte stagionali e annunciate | Pagine degli aeroporti su [Wikipedia](https://en.wikipedia.org/) | CC BY-SA |
@@ -31,7 +31,7 @@ Dove_Volo è un progetto personale, aperto e gratuito. Scarica solo file pubblic
 
 Serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Prima chiede anche se aggiornare i treni: la prima volta scarica circa 1,3 GB, poi solo i file cambiati. Se rispondi `S` pubblica solo `dati/dove_volo.json` e, se li hai aggiornati, i treni in `dati/treni.json`; con qualsiasi altra risposta non cambia nulla.
 
-Gli aeroporti sono raggruppati per città. Per cambiare un gruppo, per esempio dire che un aeroporto vale per due città, modifica `dati/correzioni_citta.json` e avvia `Rifai_Citta.bat`: ci mette pochi secondi, mostra i gruppi e non pubblica nulla.
+Ogni aeroporto è legato alla sua città, anche se è lontana: Beauvais è Parigi. Per cambiare un legame, per esempio dire che un aeroporto vale per due città, modifica `dati/correzioni_citta.json` e avvia `Rifai_Citta.bat`: ci mette pochi secondi, mostra i legami e non pubblica nulla.
 
 Per i test automatici avvia `Esegui_Test.bat`. I test del sito richiedono Node; senza Node vengono saltati e te lo dice.
 

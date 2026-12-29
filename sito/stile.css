@@ -134,6 +134,7 @@ a { color: var(--testo); }
 .suggerimento-vuoto { padding: 12px 8px; color: var(--secondario); }
 
 .codice { font: 600 14px var(--font-codice); }
+.icona { flex: none; width: 18px; height: 18px; fill: currentColor; }
 .nascosta-in-pagina { display: none !important; }
 
 /* Il giro: catena delle tappe e totali */
@@ -153,7 +154,7 @@ a { color: var(--testo); }
 }
 .catena::-webkit-scrollbar { display: none; }
 .catena li { display: flex; flex: none; align-items: center; gap: 3px; }
-.catena li + li::before { content: ">"; color: var(--secondario); }
+.catena-mezzo { display: flex; color: var(--secondario); }
 .tappa {
   display: flex;
   align-items: center;
@@ -226,6 +227,15 @@ a { color: var(--testo); }
   font: 500 12px var(--font);
 }
 .leaflet-tooltip.etichetta::before { display: none; }
+.icona-mappa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--testo);
+  color: var(--sfondo);
+}
+.icona-mappa .icona { width: 14px; height: 14px; }
 
 .legenda {
   position: absolute;
@@ -309,6 +319,26 @@ a { color: var(--testo); }
 .azioni-rientro { display: flex; flex: none; gap: 8px; padding: 0 12px 8px; }
 .azioni-rientro .azione { flex: 1; min-width: 0; padding: 0 8px; }
 
+/* Con cosa si prosegue, e da dove. Bianco come il giro: il blu vuol dire "attiva". */
+.mezzi { display: flex; flex: none; gap: 6px; padding: 0 12px 8px; }
+.mezzo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--tocco);
+  padding: 0 11px;
+  border: 1px solid var(--bordo);
+  border-radius: 22px;
+  background: none;
+  color: var(--secondario);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mezzo[aria-pressed="true"] { border-color: var(--testo); color: var(--testo); }
+.mezzo .icona { width: 16px; height: 16px; }
+
 .filtri { display: flex; flex: none; gap: 6px; padding: 0 12px 8px; }
 .pillola {
   display: inline-flex;
@@ -327,8 +357,8 @@ a { color: var(--testo); }
 }
 .pillola-attive[aria-pressed="true"] { border-color: var(--attiva); color: var(--attiva); }
 .pillola-stagionali[aria-pressed="true"] { border-color: var(--stagionale); color: var(--stagionale); }
-.pillola-paese { flex: 1; min-width: 0; padding: 0; }
-.pillola-paese select {
+.pillola-scelta { flex: 1; min-width: 0; padding: 0; }
+.pillola-scelta select {
   width: 100%;
   min-height: 42px;
   padding: 0 8px;
@@ -354,6 +384,8 @@ a { color: var(--testo); }
 
 .scorrimento { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .vuoto { margin: 0; padding: 12px 12px 20px; color: var(--secondario); }
+
+.vuoto-azioni { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 20px; }
 
 .lista { margin: 0; padding: 0; list-style: none; }
 .riga-meta { display: flex; align-items: stretch; border-top: 1px solid var(--bordo); }
@@ -389,8 +421,6 @@ a { color: var(--testo); }
 .meta[aria-pressed="true"] { background: var(--bordo); }
 .meta .codice { color: var(--attiva); }
 .meta.stagionale .codice { color: var(--stagionale); }
-.codici { display: flex; flex-direction: column; }
-.codici-altri { color: var(--secondario); font-size: 12px; }
 .meta-nome { font-weight: 500; }
 .meta-paese { color: var(--secondario); font-weight: 400; }
 .meta-dettagli { display: block; margin-top: 2px; color: var(--secondario); font-size: 13px; }
@@ -424,8 +454,7 @@ a { color: var(--testo); }
 .tratta-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .tratta-nome { min-width: 0; font-weight: 600; }
 .tratta-tempi { flex: none; font-size: 13px; font-weight: 600; text-align: right; white-space: nowrap; }
-.volo { margin-top: 6px; }
-.volo + .volo { padding-top: 6px; border-top: 1px solid var(--bordo); }
+.tratta-nome .icona { vertical-align: -4px; }
 .tratta-cambio { margin: 0 0 6px; color: var(--testo); font-size: 13px; }
 .tratta-citta { display: block; margin-top: 1px; color: var(--secondario); font-size: 13px; }
 .tratta-stagionale { color: var(--stagionale); }
@@ -466,6 +495,9 @@ a { color: var(--testo); }
 .elenco-colori .linea { position: relative; top: -4px; }
 .domande dt { margin-top: 12px; font-weight: 600; }
 .domande dd { margin: 2px 0 0; color: var(--secondario); }
+
+.dettagli { margin-top: 12px; }
+.dettagli summary { min-height: var(--tocco); font-weight: 600; line-height: var(--tocco); cursor: pointer; }
 
 .opzione { display: block; margin-top: 16px; padding: 12px; border: 1px solid var(--bordo); border-radius: 10px; cursor: pointer; }
 .opzione-nome { display: block; font-weight: 500; }

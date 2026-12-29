@@ -6,12 +6,8 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
-| 20 | 2026-12-29 | Treni | Funzione | Aperto | G | Tappa 4, selettore Aereo / Treno e percorso misto. |
 | 21 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 5, "Torna a casa" con quattro gruppi. Il volo con uno scalo si sovrappone al punto 17: da fare insieme. |
 | 22 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 6, rifiniture, prova su telefono e merge. |
-| 30 | 2026-12-29 | Treni | Decisione | In discussione | M | Aeroporti raggruppati o sdoppiati non convincono Davide. Un raggio fisso intorno all'aeroporto non basta: il migliore, 20 km, va bene per 163 aeroporti su 290. Proposta: tappa = aeroporto o città singola, e i luoghi vicini in elenco con la distanza. Da decidere prima della Tappa 4. |
-| 31 | 2026-12-29 | Treni | Miglioria | Aperto | P | Nomi italiani per le città solo di treno (Padua, Antwerp, Wrocław) in `sito/logica.js`. Con la Tappa 4. |
-| 27 | 2026-12-29 | Treni | Funzione | Aperto | P | Filtro sulla durata del treno, per togliere le mete esagerate come Torino-Lecce in 14 ore. Con la Tappa 4. Richiesta di Davide. |
 | 23 | 2026-12-29 | Treni | Miglioria | Aperto | M | Treni spezzati al confine: restano pezzi non ricuciti (Venezia-Vienna risulta 17 giorni su 28) e treni contati due volte quando le fonti hanno orari diversi. |
 | 24 | 2026-12-29 | Progetto | Decisione | In discussione | - | Rapporto con Dove_Arrivo. |
 | 25 | 2026-12-29 | Progetto | Decisione | In discussione | - | Nome del progetto. |
@@ -30,6 +26,10 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 20 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.3 | G | Tappa 4, selettore Aereo / Treno e percorso misto. |
+| 30 | 2026-12-29 | Treni | Decisione | Chiuso in 0.7.0-treni.3 | M | Aeroporti singoli, e luoghi vicini in elenco con la distanza: 50 km, allargabile. La città con cui l'aeroporto è venduto c'è sempre. |
+| 27 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.3 | P | Filtro sulla durata del treno, all'inizio fino a 6 ore. |
+| 31 | 2026-12-29 | Treni | Miglioria | Chiuso in 0.7.0-treni.3 | P | Nomi italiani per le città solo di treno. Le meno note restano come nei dati, vedi 13. |
 | 19 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.2 | G | Tappa 3, scanner treni: tutte le fonti usabili e citate, file dati separato, riepilogo delle differenze, `Aggiorna_Dati.bat` esteso. |
 | 18 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.1 | G | Tappa 2, città: aeroporti raggruppati per città, correzioni manuali, tappe per città. Ancora solo aerei. |
 | 8 | 2026-11-01 | Scanner e sito | Funzione | Chiuso in 0.6.0 | G | Stagionali: Wikipedia + storico nello scanner, stato `annunciata`, prova del file con OurAirports + Wikipedia. |

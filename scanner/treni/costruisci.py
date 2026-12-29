@@ -6,6 +6,7 @@ from concurrent.futures import ProcessPoolExecutor
 from datetime import date, timedelta
 from pathlib import Path
 
+from ..area import nell_area
 from . import analisi, leggi_gtfs
 from .file_treni import TIPO, VERSIONE_FORMATO
 from .luoghi import Luoghi, km
@@ -20,6 +21,7 @@ MASSIMA_VELOCITA = 330  # km/h tra due fermate, in linea d'aria: oltre, l'orario
 MINIMO_GIORNI = 4  # il treno piu' veloce deve passare almeno una volta a settimana
 PASSO_FREQUENTE = 10
 MASSIMO_AZIENDE = 3
+VICINO_AEROPORTO = 15  # km
 GIORNI_PREAVVISO = 21
 
 
@@ -124,7 +126,13 @@ def costruisci(estratti, fonti, geonames, dati_voli, inizio, oggi, scaricato, av
     corse = [c for e in estratti.values() for c in analisi.corse_pronte(e, citta_di, centro_di) if c]
     # Lunga percorrenza sempre; regionali solo tra citta' che sono gia' sulla mappa.
     sulla_mappa = set(luoghi.con_aeroporto) | {c for c in luoghi.voci if c[0] == "x"} | {f[0] for c in corse if c["lunga"] for f in c["fermate"] if f[0] and luoghi.da_mostrare(f[0])}
+    # Le citta' accanto a un aeroporto contano anche se hanno solo regionali: da Malpensa si va in treno pure da Gallarate.
+    sulla_mappa |= {v["id"] for a in dati_voli["aeroporti"].values()
+                    for _, v in luoghi.griglia.vicini(a["lat"], a["lon"], VICINO_AEROPORTO)}
     coppie = analisi.raccogli(corse + analisi.ricuci(corse), sulla_mappa)
+
+    # I treni turchi arrivano fino a Teheran: fuori area. Monaco non e' tra i paesi dei voli, ma ha la sua stazione.
+    sulla_mappa = {c for c in sulla_mappa if luoghi.voci[c]["paese"] == "MC" or nell_area(luoghi.voci[c]["paese"], luoghi.voci[c]["lon"])}
 
     aziende, mete, usate = {}, defaultdict(list), set()
     for (da, a), treni in sorted(coppie.items()):

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0E1116">
-  <meta name="description" content="Costruisci viaggi in più tappe con voli diretti in Europa.">
+  <meta name="description" content="Costruisci viaggi in più tappe con voli e treni diretti in Europa.">
   <title>Dove_Volo</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1116'/%3E%3Cpath d='M7 23C11 11 21 9 25 9' fill='none' stroke='%234FA3FF' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='23' r='3.5' fill='%23E6EDF3'/%3E%3Ccircle cx='25' cy='9' r='3' fill='%234FA3FF'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
              placeholder="Partenza: città o aeroporto"
              role="combobox" aria-expanded="false" aria-controls="suggerimenti" aria-autocomplete="list">
       <button id="togli-partenza" class="togli-partenza" type="button" aria-label="Togli la partenza" title="Togli la partenza" hidden>&times;</button>
-      <ul id="suggerimenti" class="suggerimenti" role="listbox" aria-label="Città trovate" hidden></ul>
+      <ul id="suggerimenti" class="suggerimenti" role="listbox" aria-label="Aeroporti e città trovati" hidden></ul>
     </div>
 
     <nav id="giro" class="giro" aria-label="Il tuo giro" hidden>
@@ -65,10 +65,28 @@
         </button>
         <button id="chiudi-giro" class="azione azione-testa" type="button" hidden>Chiudi il giro</button>
       </div>
+      <div id="mezzi" class="mezzi" role="group" aria-label="Con cosa prosegui" hidden>
+        <button id="mezzo-aereo" class="mezzo" type="button" aria-pressed="true"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Aereo</button>
+        <button id="mezzo-treno" class="mezzo" type="button" aria-pressed="false"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treno</button>
+        <label class="pillola pillola-scelta">
+          <span class="nascosto">Da dove parti</span>
+          <select id="punto-da"></select>
+        </label>
+      </div>
       <div id="filtri" class="filtri" hidden>
         <button id="filtro-attive" class="pillola pillola-attive" type="button" aria-pressed="true">Attive</button>
         <button id="filtro-stagionali" class="pillola pillola-stagionali" type="button" aria-pressed="true">Stagionali</button>
-        <label class="pillola pillola-paese">
+        <label id="pillola-durata" class="pillola pillola-scelta" hidden>
+          <span class="nascosto">Durata del treno</span>
+          <select id="filtro-durata">
+            <option value="2">Fino a 2 ore</option>
+            <option value="4">Fino a 4 ore</option>
+            <option value="6" selected>Fino a 6 ore</option>
+            <option value="10">Fino a 10 ore</option>
+            <option value="0">Qualsiasi durata</option>
+          </select>
+        </label>
+        <label class="pillola pillola-scelta">
           <span class="nascosto">Paese</span>
           <select id="filtro-paese"></select>
         </label>
@@ -84,13 +102,14 @@
       </div>
       <div class="scorrimento">
         <p id="vuoto" class="vuoto" hidden></p>
+        <div id="vuoto-azioni" class="vuoto-azioni" hidden></div>
         <ul id="lista" class="lista"></ul>
         <section id="riepilogo" class="riepilogo" aria-label="Riepilogo del giro" hidden>
           <h2 id="riepilogo-titolo"></h2>
           <ol id="riepilogo-tratte" class="tratte"></ol>
           <p id="riepilogo-totale" class="riepilogo-totale"></p>
           <p id="riepilogo-fine" class="riepilogo-fine"></p>
-          <p class="riepilogo-nota">Il tempo è solo quello in volo, senza soste. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare. Se tra due città ci sono più aeroporti, chilometri e tempo sono quelli del collegamento con più voli.</p>
+          <p class="riepilogo-nota">Il tempo è solo quello a bordo, senza soste né spostamenti tra stazione e aeroporto. Quello dei treni è il più frequente. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare.</p>
         </section>
         <footer id="fonti" class="fonti"></footer>
       </div>
@@ -104,7 +123,7 @@
 
       <label class="opzione" for="opzione-raggio">
         <span class="opzione-nome" id="opzione-raggio-testo"></span>
-        <span class="opzione-spiega">Quanto lontano dalla partenza puoi atterrare quando chiudi il giro. Puoi sempre cambiarlo sul momento.</span>
+        <span class="opzione-spiega">Quanto lontano dalla partenza puoi arrivare quando chiudi il giro. Puoi sempre cambiarlo sul momento.</span>
         <input id="opzione-raggio" class="raggio" type="range" min="0" max="400" step="10">
       </label>
 
@@ -127,33 +146,35 @@
       <h3>Come si costruisce un giro</h3>
       <ol class="passi">
         <li><strong>Scegli la partenza</strong> scrivendo una città, un aeroporto o un codice, oppure toccando un punto sulla mappa.</li>
-        <li><strong>Aggiungi le tappe</strong> con il pulsante "+" o toccando il punto della meta. Poi vedi le mete dirette da lì.</li>
-        <li><strong>Chiudi il giro</strong>: scegli quanto lontano dalla partenza puoi atterrare e poi il volo di ritorno.</li>
-        <li><strong>Leggi il riepilogo</strong>: ogni tratta con compagnie, giorni, chilometri e tempo in volo, più i totali.</li>
+        <li><strong>Aggiungi le tappe</strong> con il pulsante "+" o toccando il punto della meta. Sopra la lista scegli se proseguire in aereo o in treno.</li>
+        <li><strong>Chiudi il giro</strong>: scegli quanto lontano dalla partenza puoi arrivare e poi il volo o il treno di ritorno.</li>
+        <li><strong>Leggi il riepilogo</strong>: ogni tratta con compagnie, giorni, chilometri e tempo di viaggio, più i totali.</li>
       </ol>
 
-      <h3>Città e aeroporti</h3>
+      <h3>Aerei e treni insieme</h3>
       <ul class="elenco">
-        <li><strong>Una tappa è una città</strong> con tutti i suoi aeroporti. Se scegli Milano vedi i voli da Malpensa, Linate e Bergamo insieme, e il riepilogo dice da quale parte ogni volo.</li>
-        <li><strong>Alcuni aeroporti valgono per due città.</strong> Bergamo è una città, ma il suo aeroporto serve anche Milano: la trovi in tutti e due i modi.</li>
-        <li><strong>Se atterri in un aeroporto e riparti da un altro</strong> della stessa città, il riepilogo te lo segnala.</li>
+        <li><strong>Atterri e prosegui in treno:</strong> tocca "Treno". Il sito propone la città dell'aeroporto e nell'elenco "Da..." trovi le altre vicine, con la distanza. Da Malpensa, per esempio, Milano a 40 km o Gallarate a 6.</li>
+        <li><strong>Arrivi in treno e prosegui in aereo:</strong> tocca "Aereo" e scegli l'aeroporto. Da Milano trovi Malpensa, Linate e Bergamo.</li>
+        <li><strong>Se non c'è quello che cerchi,</strong> in fondo allo stesso elenco puoi cercare più lontano.</li>
+        <li><strong>Il tratto tra aeroporto e stazione</strong> è per conto tuo: il sito ti dice i chilometri, ma non come farlo, e non lo conta nei totali.</li>
+        <li><strong>Solo treni diretti.</strong> La durata è quella più frequente; se un treno è più veloce di oltre mezz'ora, lo trovi scritto. Gli orari non ci sono. All'inizio vedi le mete fino a 6 ore: puoi cambiarlo sopra la lista.</li>
       </ul>
 
       <h3>Cambiare idea</h3>
       <ul class="elenco">
-        <li><strong>Togliere una tappa:</strong> tocca la × sulla tappa. Se tra le due vicine non c'è un volo diretto, il giro si taglia da lì in poi e il sito te lo scrive.</li>
-        <li><strong>Annullare il rientro:</strong> "Annulla il rientro" toglie il volo di ritorno e ti riporta ad aggiungere tappe.</li>
+        <li><strong>Togliere una tappa:</strong> tocca la × sulla tappa. Se tra le due vicine non c'è un collegamento diretto, il giro si taglia da lì in poi e il sito te lo scrive.</li>
+        <li><strong>Annullare il rientro:</strong> "Annulla il rientro" toglie il ritorno e ti riporta ad aggiungere tappe.</li>
         <li><strong>Cambiare solo il ritorno:</strong> "Cambia il ritorno", nel riepilogo.</li>
         <li><strong>Ricominciare:</strong> "Ricomincia" cancella tutto il giro, senza chiedere conferma.</li>
       </ul>
 
       <h3>Cosa vogliono dire i colori</h3>
       <ul class="elenco elenco-colori">
-        <li><i class="linea linea-attiva"></i><span><strong>Blu:</strong> rotta attiva, vista nei voli di questa settimana.</span></li>
+        <li><i class="linea linea-attiva"></i><span><strong>Blu:</strong> collegamento attivo. Gli aerei sono curvi, i treni dritti.</span></li>
         <li><i class="linea linea-stagionale"></i><span><strong>Arancione tratteggiato:</strong> rotta stagionale, cioè segnata così su Wikipedia o vista negli ultimi 12 mesi ma non adesso, oppure annunciata per il futuro. Se è noto, trovi il periodo. Potrebbe non volare quando vuoi partire tu.</span></li>
-        <li><i class="linea linea-giro"></i><span><strong>Bianco:</strong> le tratte del tuo giro.</span></li>
-        <li><i class="linea linea-dentro"></i><span><strong>Verde:</strong> voli di ritorno dentro il raggio che hai scelto.</span></li>
-        <li><i class="linea linea-fuori"></i><span><strong>Grigio:</strong> voli possibili, ma fuori dal raggio.</span></li>
+        <li><i class="linea linea-giro"></i><span><strong>Bianco:</strong> le tratte del tuo giro. La linea sottile è lo spostamento tra aeroporto e stazione.</span></li>
+        <li><i class="linea linea-dentro"></i><span><strong>Verde:</strong> ritorni dentro il raggio che hai scelto.</span></li>
+        <li><i class="linea linea-fuori"></i><span><strong>Grigio:</strong> collegamenti possibili, ma fuori dal raggio.</span></li>
       </ul>
 
       <h3>Domande</h3>
@@ -170,6 +191,8 @@
         <dd>Da Wikipedia, dove è segnata con la data di inizio. Le date possono cambiare.</dd>
         <dt>Perché una rotta attiva può non avere il numero di voli?</dt>
         <dd>Succede dove i dati coprono solo una parte della settimana: Wikipedia dice che la rotta esiste, ma i voli non si possono contare.</dd>
+        <dt>Perché in certi paesi non ci sono treni?</dt>
+        <dd>Perché non esiste un orario aperto da usare, non perché i treni manchino. In quel caso il sito lo scrive.</dd>
         <dt>Posso fidarmi dei dati?</dt>
         <dd>Sono una buona base per farsi un'idea, ma possono non essere aggiornati, soprattutto per gli aeroporti piccoli. Controlla sempre con la compagnia prima di prenotare.</dd>
       </dl>
@@ -179,11 +202,17 @@
   <section id="vista-informazioni" class="pagina" role="tabpanel" aria-labelledby="scheda-informazioni" tabindex="-1" hidden>
     <div class="pagina-corpo">
       <h2>Informazioni</h2>
-      <p>Dove_Volo serve a costruire viaggi in più tappe con voli diretti in Europa. È un progetto personale, aperto e gratuito: <a href="https://github.com/dedavi97/Dove_Volo" target="_blank" rel="noopener noreferrer">il codice è su GitHub</a>.</p>
+      <p>Dove_Volo serve a costruire viaggi in più tappe con voli e treni diretti in Europa. È un progetto personale, aperto e gratuito: <a href="https://github.com/dedavi97/Dove_Volo" target="_blank" rel="noopener noreferrer">il codice è su GitHub</a>.</p>
       <p id="info-stato" class="pagina-nota"></p>
 
       <h3>Fonti e licenze</h3>
       <ul id="info-fonti" class="elenco"></ul>
+
+      <details id="info-treni" class="dettagli" hidden>
+        <summary>Fonti e licenze dei treni</summary>
+        <p class="pagina-nota">Orari pubblicati da ferrovie, paesi e comunità, usati qui senza scopo commerciale.</p>
+        <ul id="info-fonti-treni" class="elenco"></ul>
+      </details>
 
       <h3>Novità</h3>
       <div id="info-changelog" class="changelog"></div>

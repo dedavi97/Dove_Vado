@@ -46,6 +46,7 @@ Sito per costruire viaggi multi-tratta con voli diretti in Europa. Esempio: scel
 | `VERSIONE` | L'unico punto in cui è scritta la versione: la leggono scanner e sito |
 | `index.html` | La pagina del sito |
 | `sito/logica.js` | Ricerca, mete, filtri, testi e nomi italiani, senza mappa né pagina: è la parte testata |
+| `sito/rete.js` | Aerei e treni insieme: luoghi, da dove si riparte, mete, giro misto, ritorni e riepilogo. Testato |
 | `sito/app.js` | Mappa, lista, ricerca, pannello |
 | `sito/stile.css` | Stile: i colori stanno solo qui, come variabili |
 | `sito/mondo.json` | Sfondo della mappa, il mondo intero, creato da `tools/prepara_mappa.py` |
@@ -198,8 +199,8 @@ Come è stato realizzato, oltre il disegno:
 - **Schede:** Giro, Opzioni, Aiuto, Info. Usano l'indirizzo (`#aiuto`) così il tasto Indietro del telefono funziona. Le fonti con licenza stanno in Info; nel pannello restano la data e il rimando. Il testo di Novità viene da `CHANGELOG.md`: va scritto in parole semplici e ogni versione deve avere la sua voce, lo controlla un test.
 - **Impostazioni:** raggio predefinito e stagionali all'avvio, in `localStorage` di quel browser. Se la memoria non c'è, valgono i valori iniziali.
 - Toccare la riga di una meta la evidenzia; aggiungerla come tappa si fa col "+" o toccando il punto in mappa.
-- Il giro è `stato.tappe` in `sito/app.js` (sul ramo treni sono città, vedi sotto): la prima è la partenza, le mete si cercano dall'ultima. Si può ripassare da un aeroporto già visitato, purché non sia l'ultima tappa.
-- **Togliere una tappa:** resta un giro di soli voli diretti. Se le due tappe vicine non hanno un volo diretto, da lì in poi si tagliano e il sito lo scrive (`togliTappa` in `sito/logica.js`). Togliendo la partenza, la tappa dopo diventa partenza.
+- Il giro è `stato.tappe` in `sito/app.js` (sul ramo treni ogni tappa ha anche il mezzo, vedi sotto): la prima è la partenza, le mete si cercano dall'ultima. Si può ripassare da un aeroporto già visitato, purché non sia l'ultima tappa.
+- **Togliere una tappa:** resta un giro di soli voli diretti. Se le due tappe vicine non hanno un volo diretto, da lì in poi si tagliano e il sito lo scrive (`togliTappa` in `sito/rete.js`). Togliendo la partenza, la tappa dopo diventa partenza.
 - Scegliere un aeroporto dal campo Partenza inizia un giro nuovo. Ricomincia e la ✕ del campo azzerano tutto, senza chiedere conferma.
 - **Annulla il rientro** torna ad aggiungere tappe, da entrambe le fasi. Toglie il ritorno solo se era stato scelto con "Scegli" (`stato.ritornoAggiunto`); una tappa aggiunta col "+" resta. "Cambia il ritorno" invece torna alla scelta.
 - Con il dito niente pulsanti + e − sulla mappa: si ingrandisce con due dita.
@@ -218,33 +219,42 @@ Sempre raggiungibili: Impostazioni (raggio predefinito, ecc.), Aiuto, Informazio
 Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main` nel ramo. Merge in `main` solo dopo la prova di Davide su PC e telefono. Versioni proposte sul ramo: suffisso `-treni.N`.
 
 **Decisioni di Davide (dicembre 2026):**
-- Costruzione tutta manuale, tappa per tappa. Una tappa è una **città**, con i suoi aeroporti e le sue stazioni.
+- Costruzione tutta manuale, tappa per tappa. Una tappa è un **aeroporto** o una **città con treni**, mai un gruppo: raggruppati o sdoppiati a Davide non piacciono.
+- Passando da un mezzo all'altro si sceglie tra i luoghi vicini in elenco con la distanza: 50 km, allargabile. La città con cui l'aeroporto è venduto c'è sempre (Parigi per Beauvais, 69 km).
 - Solo treni **diretti**. Orari mai mostrati. Durata e km sì, se i dati lo permettono.
 - Ritorno: volo diretto, treno diretto, volo verso un aeroporto vicino, volo con uno scalo.
 - Stessa area dei voli, accettando zone con pochi dati.
 - Fuori: prezzi, orari, proposte automatiche, treni con cambio in una tratta sola.
 - Si prova senza i centri sotto i 15.000 abitanti privi di aeroporto.
-- Durata: va bene quella del treno più veloce. Davide propone anche la moda, cioè la più frequente: da confrontare sui dati nella Tappa 3.
+- Durata: si mostra la più frequente; "il più veloce" solo se la differenza supera mezz'ora.
 - Si usano tutte le fonti usabili, anche con licenza non indicata o non commerciale, citandole e tenendole separate.
-- Serve un filtro sulla durata, per togliere le mete esagerate (Tappa 4).
+- Filtro sulla durata, per togliere le mete esagerate. Il valore iniziale di 6 ore è una mia proposta.
 - Gli autobus a lunga percorrenza sono un'idea per dopo: una cosa alla volta.
 - File dati dei treni separato: se manca o è rotto, il sito funziona solo con gli aerei.
 
 **Città (dalla 0.7.0-treni.1):**
-- La sezione `citta` di `dati/dove_volo.json` ha per ogni città `nome`, `paese`, `lat`, `lon`, `aeroporti`. Il codice è `g` + numero GeoNames, oppure `a` + IATA per gli aeroporti senza una città da 15.000 abitanti con lo stesso nome. La sezione può mancare: il sito tratta ogni aeroporto come una città.
+- La sezione `citta` di `dati/dove_volo.json` ha per ogni città `nome`, `paese`, `lat`, `lon`, `aeroporti`. Il codice è `g` + numero GeoNames, oppure `a` + IATA per gli aeroporti senza una città da 15.000 abitanti con lo stesso nome. Nel sito serve solo a sapere con quale città è venduto un aeroporto, e può mancare.
 - Si raggruppa per **nome** (`citta` di omaxim), mai per vicinanza: il centro più vicino a Kalymnos è in Turchia, quello più vicino all'Elba è Piombino.
 - **Un aeroporto può valere per due città.** Regola nata dal dubbio di Davide su Bergamo: se accanto all'aeroporto c'è una città vera vale per tutte e due (BGY, TSF, BVA, CRL, LTN, LBC, RDO, VST); Orly è solo Parigi. Le scelte stanno in `dati/correzioni_citta.json`.
-- Nel sito `stato.tappe` contiene codici di città. `creaRete` in `sito/logica.js` prepara città e rotte; una meta ha in `voli` le singole rotte tra aeroporti. Stato, km e durata sono del volo più frequente.
-- Nei ritorni la distanza va dal centro della città di partenza all'aeroporto d'arrivo, e valgono solo gli aeroporti nel raggio.
 - Riportando `main` nel ramo, un `dati/dove_volo.json` più nuovo non ha le città: si tiene quello di `main` e si avvia `Rifai_Citta.bat`.
 
+**Sito con i treni (dalla 0.7.0-treni.3):**
+- Una tappa è `{ id, mezzo, da }`: dove arrivo, con cosa, da dove parto. `da` può essere diverso dalla tappa prima (atterro a MXP, il treno parte da Milano): in mezzo c'è uno spostamento, che si mostra ma non si conta nei totali.
+- `id` è un codice IATA o un codice del file dei treni. La stazione di un aeroporto (`xCDG`) è lo stesso luogo dell'aeroporto (`CDG`).
+- Partendo da un aeroporto e prendendo subito il treno altrove, la partenza del giro diventa quella città (`accoda` in `sito/app.js`). Partendo da una città e volando, la partenza resta la città.
+- Si propone la città di vendita con più treni, non la più vicina: la stazione dentro l'aeroporto ha pochi treni e resta in elenco.
+- Togliendo una tappa, `togliTappa` prova prima lo stesso mezzo, poi l'altro (e lo dice), poi taglia.
+- Il file dei treni si carica dopo quello dei voli: se manca, il selettore non compare e resta il sito con i soli aerei.
+- Il ritorno per ora usa il mezzo scelto nel selettore: i quattro gruppi sono la Tappa 5.
+
 **File dei treni (dalla 0.7.0-treni.2):**
-- Si è scelta la strada A, le coppie già pronte, e non la B proposta nel report: servono la durata più veloce e quella più frequente di ogni coppia, che le linee non danno. Pesa 0,5 MB compressi.
+- Si è scelta la strada A, le coppie già pronte, e non la B proposta nel report: servono la durata più veloce e quella più frequente di ogni coppia, che le linee non danno. Pesa 0,6 MB compressi.
 - `mete[da]` è un elenco di `[a, più veloce, più frequente, km, [aziende], [fonti], giorni con treno su 28]`. Aziende e fonti sono posizioni negli elenchi in cima. Niente orari.
 - **Più veloce o più frequente:** coincidono o quasi (entro 10 minuti) nell'86% dei casi, e differiscono di oltre mezz'ora nel 3%. Nel file ci sono tutte e due. La più frequente è a caselle di 10 minuti, pesata sui giorni.
 - **La stazione di un aeroporto fuori città è un luogo a parte** (`x` + IATA, campo `aeroporto`). Contandola come la città, Parigi-Lilla dava 53 minuti invece di 65: era il treno da Charles de Gaulle.
+- I treni regionali contano solo tra luoghi già sulla mappa: città con un treno a lunga percorrenza, con un aeroporto, o entro 15 km da un aeroporto (Gallarate). Senza l'ultima regola Malpensa perdeva le sue stazioni più vicine.
 - `copertura` dice per ogni paese `buona`, `parziale`, `assente` o `senza ferrovie`: con `assente` il sito scrive "Dati dei treni non disponibili per questo paese".
-- I codici delle città sono gli stessi dei voli, ma il file non dipende da come si raggruppano gli aeroporti: il legame si decide nel sito.
+- I codici delle città sono gli stessi dei voli, e il legame con gli aeroporti si decide nel sito.
 - Il periodo è di quattro settimane e salta il Natale. Le fonti troppo corte usano le loro ultime quattro settimane.
 - **Un raggio fisso intorno agli aeroporti non funziona** (misurato su 290 aeroporti): a 20 km trova la città giusta senza altre in 163 casi. Malpensa è a 40 km da Milano ma a 6 da Gallarate.
 

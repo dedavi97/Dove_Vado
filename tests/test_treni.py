@@ -218,6 +218,12 @@ class TestFileVero(unittest.TestCase):
         self.assertGreater(len(comuni), 250)
         self.assertTrue(all(voli[c]["nome"] == self.dati["citta"][c]["nome"] for c in comuni))
 
+    def test_citta_accanto_a_un_aeroporto_anche_con_soli_regionali(self):
+        self.assertTrue(self.meta("Gallarate", "Milan") and self.meta("Milan", "Gallarate"))
+
+    def test_solo_citta_dell_area(self):
+        self.assertFalse({c["nome"] for c in self.dati["citta"].values()} & {"Tehran", "Tabriz"})
+
     def test_mai_piu_frequente_sotto_la_piu_veloce(self):
         self.assertTrue(all(r[1] <= r[2] for m in self.dati["mete"].values() for r in m if r[1]))
 

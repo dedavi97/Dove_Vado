@@ -2,6 +2,20 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.3 · 29 dicembre 2026
+
+Versione di prova: ora si prosegue anche in treno.
+
+- Sopra la lista scegli se proseguire in aereo o in treno. Le mete in treno hanno durata e chilometri indicativi e le aziende, senza orari.
+- Ogni aeroporto torna a essere una tappa singola. Quando passi al treno il sito propone la città dell'aeroporto, e in elenco trovi le altre città vicine con la distanza. Vale anche al contrario: da Milano scegli tra Malpensa, Linate e Bergamo.
+- Se da lì non si parte con quel mezzo, il sito dice perché e propone l'altro. Dove mancano i dati lo scrive, invece di dire che non ci sono treni.
+- La durata è quella più frequente. Se un treno è più veloce di oltre mezz'ora, lo trovi scritto.
+- All'inizio vedi le mete in treno fino a 6 ore: puoi cambiarlo sopra la lista.
+- Sulla mappa gli aerei sono curvi e i treni dritti, con un'icona. La linea sottile è il tratto tra aeroporto e stazione, da fare per conto tuo.
+- Nella ricerca trovi anche le città con i treni, non solo gli aeroporti.
+- In Info ci sono tutte le fonti dei treni con le loro licenze.
+- Se i dati dei treni mancano, il sito funziona con i soli aerei.
+
 ## 0.7.0-treni.2 · 29 dicembre 2026
 
 Versione di prova: ci sono i dati dei treni, ma il sito non li mostra ancora.

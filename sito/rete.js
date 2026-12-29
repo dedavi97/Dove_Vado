@@ -1,7 +1,8 @@
 // Aerei e treni insieme: i luoghi, da dove si riparte, le mete, il giro. Senza mappa e senza pagina.
 //
 // Un luogo e' un aeroporto (codice IATA) o una citta' con treni (codice del file dei treni). Una tappa del giro e'
-//   { id: dove arrivo, mezzo: "aereo" | "treno" | null per la partenza, da: da dove parto per arrivarci }
+//   { id: dove arrivo, mezzo: "aereo" | "treno" | null, da: da dove parto per arrivarci }
+// La partenza ha mezzo null. Se ce l'ha una tappa successiva, la tratta e' da scegliere: il sito non la inventa mai.
 // `da` puo' essere diverso dalla tappa prima: atterro a Malpensa e prendo il treno a Milano. In mezzo c'e' uno spostamento.
 import { cercaAeroporti, contaPartenze, distanzaKm, meteDa, NOMI_ITALIANI, nomeCitta, nomePaese, normalizza, puntiArco } from "./logica.js";
 
@@ -10,6 +11,8 @@ export const VERSIONE_TRENI = 1;
 export const VICINO_KM = 50; // quanto lontano cercare stazioni e aeroporti
 export const VICINO_PASSO = 50;
 export const VICINO_MASSIMO = 200;
+// Sotto un giorno a settimana (4 su 28) sono deviazioni e corse speciali: Ulm-Udine due volte in un mese non e' un collegamento.
+const MINIMO_GIORNI = 4;
 
 // Nomi doppi nati da un aeroporto condiviso: per la stazione conta la citta' vera.
 const NOMI_STAZIONI = {
@@ -71,7 +74,12 @@ export function creaRete(dati, treni = null) {
       (venduto[codice] ||= []).push(a);
     }
   }
-  return { dati, treni, luoghi, luogoDi, trenoDi, venduto, mete: new Map() };
+  const treniDa = {};
+  for (const [codice, righe] of Object.entries(treni?.mete || {})) {
+    const regolari = righe.filter((riga) => riga[6] >= MINIMO_GIORNI);
+    if (regolari.length) treniDa[luogoDi[codice]] = regolari;
+  }
+  return { dati, treni, treniDa, luoghi, luogoDi, trenoDi, venduto, mete: new Map() };
 }
 
 // Torino e la stazione del suo aeroporto sono due posti diversi: senza dirlo, in lista si leggerebbe "Torino" due volte.
@@ -82,13 +90,13 @@ export function nomeFermata(rete, id) {
 
 function meteInTreno(rete, id) {
   const { treni, luoghi } = rete;
-  return (treni?.mete[rete.trenoDi[id]] || []).map(([codice, veloce, frequente, km, aziende]) => {
+  return (rete.treniDa[id] || []).map(([codice, veloce, frequente, km, aziende, , giorniSu28]) => {
     const luogo = luoghi[rete.luogoDi[codice]];
     const nomi = [...new Set(aziende.map((i) => nomeAzienda(treni.aziende[i])))];
     return {
       id: luogo.id, mezzo: "treno", citta: nomeFermata(rete, luogo.id), paese: luogo.paese, lat: luogo.lat, lon: luogo.lon,
       stato: "attiva", km, durata: frequente, veloce, compagnie: nomi.map((nome) => ({ nome })),
-      voliSett: null, giorni: null, periodo: null, stagionaleWiki: false, abitanti: luogo.abitanti || 0,
+      voliSett: null, giorni: null, periodo: null, stagionaleWiki: false, giorniSu28, abitanti: luogo.abitanti || 0,
     };
   }).filter((m) => m.id !== id)
     .sort((a, b) => b.abitanti - a.abitanti || (a.durata || Infinity) - (b.durata || Infinity) || a.citta.localeCompare(b.citta, "it"));
@@ -104,7 +112,7 @@ export function meteDaLuogo(rete, id, mezzo) {
 }
 
 function quanteMete(rete, id, mezzo) {
-  return mezzo === "treno" ? (rete.treni?.mete[rete.trenoDi[id]] || []).length : rete.luoghi[id].partenze;
+  return mezzo === "treno" ? (rete.treniDa[id] || []).length : rete.luoghi[id].partenze;
 }
 
 // Da dove posso ripartire con un mezzo: il luogo stesso, le citta' o gli aeroporti venduti insieme anche se lontani,
@@ -145,49 +153,29 @@ export function trattaDiretta(rete, da, a, mezzo) {
   return meteDaLuogo(rete, da, mezzo).find((m) => m.id === a) || null;
 }
 
-// Come arrivare da una tappa alla successiva: prima come era stato scelto, poi da un altro punto vicino, poi con l'altro mezzo.
-function ricollega(rete, prima, dopo, raggio) {
-  for (const mezzo of [dopo.mezzo, dopo.mezzo === "treno" ? "aereo" : "treno"]) {
-    if (mezzo === "treno" && !rete.treni) continue;
-    const { punti, scelto } = puntiDiPartenza(rete, prima.id, mezzo, raggio);
-    const ordine = [...punti].sort((a, b) => (b.luogo.id === dopo.da) - (a.luogo.id === dopo.da) || (b === scelto) - (a === scelto));
-    const punto = ordine.find((p) => p.luogo.id !== dopo.id && trattaDiretta(rete, p.luogo.id, dopo.id, mezzo));
-    if (punto) return { id: dopo.id, mezzo, da: punto.luogo.id };
-  }
-  return null;
+// Tutti i modi diretti per andare da un posto a un altro, anche partendo da un aeroporto o una stazione vicini.
+// `vicino`: si parte proprio da li' o dalla sua citta' (Milano per Malpensa), e va proposto per primo.
+export function modiDiretti(rete, da, a, raggio = VICINO_KM) {
+  return ["aereo", "treno"].flatMap((mezzo) => puntiDiPartenza(rete, da, mezzo, raggio).punti
+    .map((p) => ({ mezzo, da: p.luogo, distanza: p.distanza, vicino: p.luogo.id === da || p.venduto, meta: trattaDiretta(rete, p.luogo.id, a, mezzo) }))
+    .filter((m) => m.meta && m.da.id !== a));
 }
 
-// Toglie una tappa. Le altre restano se si possono ancora raggiungere senza cambi; altrimenti il giro si taglia li'.
-export function togliTappa(rete, tappe, indice, raggio = VICINO_KM) {
+export function trattaDaScegliere(tappe) {
+  return tappe.findIndex((t, i) => i > 0 && !t.mezzo);
+}
+
+// Toglie una tappa e tiene tutte le altre. Dove si e' aperto un buco la tratta resta da scegliere.
+export function togliTappa(tappe, indice) {
   const giro = [];
-  const cambiate = [];
   for (let i = 0; i < tappe.length; i++) {
     if (i === indice) continue;
     const precedente = giro[giro.length - 1];
-    if (!precedente) {
-      giro.push({ id: tappe[i].id, mezzo: null, da: null });
-    } else if (tappe[i].id === precedente.id) {
-      continue; // A > B > A senza B: resta una A sola
-    } else if (tappe[i - 1].id === precedente.id) {
-      giro.push(tappe[i]); // la tratta non e' cambiata, anche se era partita da lontano
-    } else {
-      const nuova = ricollega(rete, precedente, tappe[i], raggio);
-      if (!nuova) {
-        const tolte = tappe.slice(i).filter((_, k) => i + k !== indice).map((t) => t.id);
-        return { tappe: giro, tolte, cambiate, da: precedente.id, a: tappe[i].id };
-      }
-      if (nuova.mezzo !== tappe[i].mezzo) cambiate.push(nuova);
-      giro.push(nuova);
-    }
+    if (precedente && tappe[i].id === precedente.id) continue; // A > B > A senza B: resta una A sola
+    const uguale = precedente && tappe[i - 1].id === precedente.id;
+    giro.push(uguale ? tappe[i] : { id: tappe[i].id, mezzo: null, da: null });
   }
-  return { tappe: giro, tolte: [], cambiate, da: null, a: null };
-}
-
-export function testoTappeTolte(rete, { tolte, cambiate, da, a }) {
-  const nome = (id) => rete.luoghi[id].nome;
-  const frasi = cambiate.map((t) => `Ora a ${nome(t.id)} si arriva in ${t.mezzo}.`);
-  if (tolte.length) frasi.push(`Ho tolto anche ${tolte.map(nome).join(", ")}: da ${nome(da)} a ${nome(a)} non c'è un collegamento diretto.`);
-  return frasi.join(" ");
+  return giro;
 }
 
 // Le mete che riportano vicino alla partenza, divise tra dentro e fuori dal raggio.
@@ -203,6 +191,7 @@ export function trovaRitorni(rete, partenza, mete, raggio) {
 export function riepilogoGiro(rete, tappe) {
   const tratte = tappe.slice(1).map((tappa, i) => {
     const prima = rete.luoghi[tappe[i].id];
+    if (!tappa.mezzo) return { da: prima, a: rete.luoghi[tappa.id], mezzo: null, meta: null, spostamento: null };
     const da = rete.luoghi[tappa.da];
     return {
       da, a: rete.luoghi[tappa.id], mezzo: tappa.mezzo, meta: trattaDiretta(rete, tappa.da, tappa.id, tappa.mezzo),
@@ -227,8 +216,8 @@ function punteggioCitta(richiesta, luogo) {
   return nomi.some((n) => n.includes(richiesta)) ? 5 : null;
 }
 
-// Aeroporti e citta' con treni, insieme. A parita' vengono prima gli aeroporti.
-export function cercaLuoghi(rete, testo, limite = 8) {
+// Aeroporti e citta' con treni, insieme. A parita' vengono prima gli aeroporti, o le citta' se si parte in treno.
+export function cercaLuoghi(rete, testo, limite = 8, primaCitta = false) {
   const richiesta = normalizza(testo);
   if (!richiesta) return [];
   const partenze = Object.fromEntries(Object.values(rete.luoghi).map((l) => [l.id, l.partenze]));
@@ -238,7 +227,8 @@ export function cercaLuoghi(rete, testo, limite = 8) {
     .filter(({ punteggio }) => punteggio !== null)
     .sort((a, b) => a.punteggio - b.punteggio || b.luogo.abitanti - a.luogo.abitanti)
     .slice(0, limite);
-  return [...aeroporti, ...citta].sort((a, b) => a.punteggio - b.punteggio).slice(0, limite).map(({ luogo }) => luogo);
+  const insieme = primaCitta ? [...citta, ...aeroporti] : [...aeroporti, ...citta];
+  return insieme.sort((a, b) => a.punteggio - b.punteggio).slice(0, limite).map(({ luogo }) => luogo);
 }
 
 // "MXP · Milano Malpensa" per un aeroporto, "Milano" per una citta'.
@@ -255,6 +245,13 @@ export function testoSpostamento({ da, a, km }, mezzo, prima = false) {
 // Gli aerei vanno ad arco, i treni dritti: si distinguono anche senza colori.
 export function puntiTratta(da, a, mezzo) {
   return mezzo === "treno" ? [[da.lat, da.lon], [a.lat, a.lon]] : puntiArco(da, a);
+}
+
+// "3 giorni su 7": quanto spesso c'e' un treno. Vuoto se c'e' quasi ogni giorno.
+export function testoGiorniTreno(meta) {
+  if (meta.mezzo !== "treno" || meta.giorniSu28 >= 26) return "";
+  const giorni = Math.min(6, Math.round(meta.giorniSu28 / 4));
+  return giorni === 1 ? "circa 1 giorno a settimana" : `circa ${giorni} giorni a settimana`;
 }
 
 // Il treno piu' veloce, da dire solo se differisce di oltre mezz'ora da quelli piu' frequenti.

@@ -10,19 +10,13 @@ import {
 } from "../sito/logica.js";
 import {
   cercaLuoghi, controllaTreni, creaRete, meteDaLuogo, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete,
-  testoLuogo, testoSpostamento, testoTappeTolte, togliTappa as togliDallaRete, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
+  modiDiretti, testoGiorniTreno, testoLuogo, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 
 // I giri di soli aerei si scrivono come elenco di codici: ogni volo parte dalla tappa prima.
 const giro = (codici) => codici.map((id, i) => (i ? { id, mezzo: "aereo", da: codici[i - 1] } : { id, mezzo: null, da: null }));
 const riepilogoGiro = (dati, tappe) => riepilogoRete(creaRete(dati), giro(tappe));
 const trovaRitorni = (dati, tappe, raggio) => ritorniRete(creaRete(dati), tappe[0], meteDaLuogo(creaRete(dati), tappe.at(-1), "aereo"), raggio);
-// Raggio zero: niente aeroporti vicini.
-function togliTappa(dati, tappe, indice) {
-  const esito = togliDallaRete(creaRete(dati), giro(tappe), indice, 0);
-  return { ...esito, tappe: esito.tappe.map((t) => t.id), testo: testoTappeTolte(creaRete(dati), esito) };
-}
-
 function aeroporto(citta, paese, nome = `${citta} Airport`, lat = 45, lon = 9) {
   return { nome, citta, paese, lat, lon, settimana_dal: "2026-11-02", settimana_completa: true };
 }
@@ -211,52 +205,30 @@ test("tratta diretta: attive e stagionali si', nascoste e inesistenti no", () =>
   assert.ok(!trattaDiretta(rete, "KEF", "TRN", "aereo"));
 });
 
-test("togliere l'ultima tappa", () => {
-  const esito = togliTappa(GIRO, ["TRN", "OTP", "MAD"], 2);
-  assert.deepEqual(esito.tappe, ["TRN", "OTP"]);
-  assert.deepEqual(esito.tolte, []);
-  assert.equal(esito.testo, "");
+const buchi = (tappe) => tappe.map((t, i) => (i && !t.mezzo ? `? ${t.id}` : t.id));
+
+test("togliere l'ultima tappa, la partenza o l'unica: nessun buco", () => {
+  const tappe = giro(["TRN", "OTP", "MAD"]);
+  assert.deepEqual(buchi(togliTappa(tappe, 2)), ["TRN", "OTP"]);
+  assert.deepEqual(togliTappa(tappe, 0), [{ id: "OTP", mezzo: null, da: null }, tappe[2]]);
+  assert.deepEqual(togliTappa(giro(["TRN"]), 0), []);
+  assert.equal(trattaDaScegliere(tappe), -1);
 });
 
-test("togliere una tappa in mezzo, se il volo diretto c'e'", () => {
-  const esito = togliTappa(GIRO, ["TRN", "OTP", "MAD"], 1);
-  assert.deepEqual(esito.tappe, ["TRN", "MAD"]);
-  assert.deepEqual(esito.tolte, []);
+test("togliere una tappa in mezzo: le altre restano e il sito non inventa la tratta, nemmeno se c'e' un volo diretto", () => {
+  const tappe = giro(["TRN", "OTP", "MAD", "KEF"]);
+  const dopo = togliTappa(tappe, 1);
+  assert.deepEqual(buchi(dopo), ["TRN", "? MAD", "KEF"]);
+  assert.equal(trattaDaScegliere(dopo), 1);
+  assert.equal(dopo[2], tappe[3]);
+  assert.deepEqual(tappe, giro(["TRN", "OTP", "MAD", "KEF"]));
+  assert.deepEqual(modiDiretti(creaRete(GIRO), "TRN", "MAD", 0).map((m) => [m.mezzo, m.da.id]), [["aereo", "TRN"]]);
+  assert.deepEqual(modiDiretti(creaRete(GIRO), "TRN", "KEF", 0), []);
 });
 
-test("togliere una tappa in mezzo, senza volo diretto: il giro si taglia e lo dice", () => {
-  const esito = togliTappa(GIRO, ["TRN", "OTP", "MAD", "KEF"], 2);
-  assert.deepEqual(esito.tappe, ["TRN", "OTP"]);
-  assert.deepEqual(esito.tolte, ["KEF"]);
-  assert.equal(esito.testo, "Ho tolto anche Reykjavik Keflavik: da Bucarest Otopeni a Reykjavik Keflavik non c'è un collegamento diretto.");
-});
-
-test("una rotta nascosta non tiene insieme il giro", () => {
-  const esito = togliTappa(GIRO, ["TRN", "MAD", "KEF"], 1);
-  assert.deepEqual(esito.tappe, ["TRN"]);
-  assert.deepEqual(esito.tolte, ["KEF"]);
-});
-
-test("togliere la partenza: la tappa dopo diventa la partenza", () => {
-  const esito = togliTappa(GIRO, ["TRN", "OTP", "MAD"], 0);
-  assert.deepEqual(esito.tappe, ["OTP", "MAD"]);
-  assert.deepEqual(esito.tolte, []);
-});
-
-test("A > B > A senza B: resta una A sola, senza allarmi", () => {
-  const esito = togliTappa(GIRO, ["TRN", "OTP", "TRN"], 1);
-  assert.deepEqual(esito.tappe, ["TRN"]);
-  assert.deepEqual(esito.tolte, []);
-});
-
-test("togliere l'unica tappa lascia il giro vuoto", () => {
-  assert.deepEqual(togliTappa(GIRO, ["TRN"], 0).tappe, []);
-});
-
-test("il giro originale non viene toccato", () => {
-  const tappe = ["TRN", "OTP", "MAD"];
-  togliTappa(GIRO, tappe, 1);
-  assert.deepEqual(tappe, ["TRN", "OTP", "MAD"]);
+test("A > B > A senza B: resta una A sola, senza buchi", () => {
+  assert.deepEqual(buchi(togliTappa(giro(["TRN", "OTP", "TRN"]), 1)), ["TRN"]);
+  assert.deepEqual(buchi(togliTappa(giro(["TRN", "OTP", "TRN", "MAD"]), 1)), ["TRN", "MAD"]);
 });
 
 const CHIUSURA = {
@@ -559,7 +531,7 @@ test("treni: un file mancante o rotto vuol dire solo aerei", () => {
   assert.equal(Object.values(rete.luoghi).filter((l) => l.tipo === "citta").length, 0);
   assert.deepEqual(meteDaLuogo(rete, "TRN", "aereo").map((m) => m.id), ["OTP"]);
   assert.deepEqual(meteDaLuogo(rete, "TRN", "treno"), []);
-  assert.equal(togliDallaRete(rete, giro(["TRN", "OTP", "BGY"]), 1).tappe.length, 1);
+  assert.deepEqual(modiDiretti(rete, "TRN", "OTP").map((m) => m.mezzo), ["aereo"]);
 });
 
 test("da dove parte il treno: si propone la citta' dell'aeroporto, le altre sono in elenco coi km", () => {
@@ -626,31 +598,31 @@ test("giro misto: riepilogo con spostamento, totali e durata del treno", () => {
   assert.match(testoSpostamento(r.tratte[2].spostamento, "treno"), /^Arrivi a BGY · Milano Bergamo, il treno parte da Milano: \d+ km/);
 });
 
-test("giro misto: togliere una tappa in mezzo tiene il treno se si puo' ancora prendere", () => {
-  const esito = togliDallaRete(RETE, [...giro(["OTP", "BGY"]), { id: "g3", mezzo: "treno", da: "g1" }, { id: "g1", mezzo: "treno", da: "g3" }, { id: "g4", mezzo: "treno", da: "g1" }], 2);
-  assert.deepEqual(esito.tappe.map((t) => t.id), ["OTP", "BGY", "g1", "g4"]);
-  assert.equal(esito.tappe[2].da, "g2");
-  assert.equal(testoTappeTolte(RETE, esito), "");
+test("giro misto: tolta una tappa il treno e' da scegliere, e si vedono tutti i modi veri", () => {
+  const dopo = togliTappa(MISTO, 1); // Torino, buco, Bergamo, treno per Zurigo intatto
+  assert.deepEqual(buchi(dopo), ["TRN", "? BGY", "g4"]);
+  assert.equal(dopo[2], MISTO[3]);
+  const riepilogo = riepilogoRete(RETE, dopo);
+  assert.deepEqual(riepilogo.tratte.map((t) => t.mezzo), [null, "treno"]);
+  assert.equal(riepilogo.durataCompleta, false);
+  assert.match(testoTotale(riepilogo), /almeno 4 h 18 min/);
+  assert.deepEqual(modiDiretti(RETE, "MXP", "g4").map((m) => [m.mezzo, m.da.id]), [["treno", "g1"]]);
 });
 
-test("giro misto: se cambia mezzo lo dice, se non si arriva taglia", () => {
-  const dati = { ...MISTI, rotte: [...MISTI.rotte, rotta("MXP", "OTP", "attiva", VOLO)] };
-  const rete = creaRete(dati, { ...TRENI, citta: { ...TRENI.citta, g9: { nome: "Nowhere", paese: "RO", lat: 44.4, lon: 26.1, abitanti: 20000 } }, mete: { ...TRENI.mete, g9: [["MXPx", 1, 1, 1, [0], [0], 1]].slice(1) } });
-  const taglio = togliDallaRete(rete, MISTO, 2);
-  assert.deepEqual(taglio.tappe.map((t) => t.id), ["TRN", "OTP"]);
-  assert.match(testoTappeTolte(rete, taglio), /da Bucarest Otopeni a Zurigo non c'è un collegamento diretto/);
-  const cambio = togliDallaRete(creaRete(dati, { ...TRENI, mete: { ...TRENI.mete, g3: [["xMXP", 60, 60, 100, [0], [0], 28]] } }), giro(["TRN", "OTP", "MXP"]), 1);
-  assert.deepEqual(cambio.tappe[1], { id: "MXP", mezzo: "treno", da: "g3" });
-  assert.equal(testoTappeTolte(RETE, cambio), "Ora a Milano Malpensa si arriva in treno.");
-});
-
-test("giro misto: una tratta partita da lontano resta com'era se non le si tocca la tappa prima", () => {
-  const lontano = [{ id: "OTP", mezzo: null, da: null }, { id: "TRN", mezzo: "aereo", da: "OTP" }, { id: "g4", mezzo: "treno", da: "g1" }];
-  assert.deepEqual(togliDallaRete(RETE, lontano, 0).tappe[1], lontano[2]);
+test("treni sotto un giorno a settimana: non si vedono; gli altri dicono quanto spesso", () => {
+  const con = (giorni) => creaRete(MISTI, { ...TRENI, mete: { g1: [["g4", 198, 258, 280, [0], [0], giorni]] } });
+  assert.equal(meteDaLuogo(con(3), "g1", "treno").length, 0);
+  assert.equal(puntiDiPartenza(con(3), "MXP", "treno").scelto, null);
+  const testo = (giorni) => testoGiorniTreno(meteDaLuogo(con(giorni), "g1", "treno")[0]);
+  assert.equal(testo(4), "circa 1 giorno a settimana");
+  assert.equal(testo(13), "circa 3 giorni a settimana");
+  assert.equal(testo(25), "circa 6 giorni a settimana");
+  assert.equal(testo(28), "");
 });
 
 test("ricerca: aeroporti e citta' insieme, il codice esatto resta primo", () => {
   assert.deepEqual(cercaLuoghi(RETE, "Torino").map(testoLuogo), ["TRN · Torino", "Torino"]);
+  assert.equal(cercaLuoghi(RETE, "Torino", 8, true)[0].id, "g3");
   assert.equal(cercaLuoghi(RETE, "Zurigo")[0].id, "g4");
   assert.equal(cercaLuoghi(RETE, "mxp")[0].id, "MXP");
   assert.deepEqual(cercaLuoghi(RETE, "  "), []);
@@ -672,6 +644,9 @@ test("dati veri: treni collegati agli aeroporti", () => {
   const milano = cercaLuoghi(rete, "Milano").find((l) => l.tipo === "citta");
   assert.deepEqual(luoghi(puntiDiPartenza(rete, milano.id, "aereo")).slice(0, 3).sort(), ["BGY", "LIN", "MXP"]);
   assert.ok(meteDaLuogo(rete, milano.id, "treno").some((m) => m.citta === "Zurigo"));
+  const vienna = cercaLuoghi(rete, "Vienna").find((l) => l.tipo === "citta");
+  const daVienna = meteDaLuogo(rete, vienna.id, "treno").map((m) => m.citta);
+  assert.ok(["Venezia", "Udine", "Roma"].every((c) => daVienna.includes(c)));
   assert.equal(perCheNulla(rete, "TIA", "treno", 50), "Dati dei treni non disponibili per questo paese.");
   assert.equal(perCheNulla(rete, "KEF", "treno", 50), "Qui non ci sono ferrovie.");
   // Nessun nome doppio tra le mete in treno di una stessa citta'

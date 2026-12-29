@@ -189,12 +189,13 @@ a { color: var(--testo); }
 .ricomincia {
   flex: none;
   min-height: var(--tocco);
-  padding: 0 4px 0 8px;
-  border: 0;
+  padding: 0 12px;
+  border: 1px solid var(--secondario);
+  border-radius: 22px;
   background: none;
-  color: var(--secondario);
+  color: var(--testo);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
 }
 .ricomincia:hover { color: var(--testo); }
@@ -320,6 +321,13 @@ a { color: var(--testo); }
 .azioni-rientro .azione { flex: 1; min-width: 0; padding: 0 8px; }
 
 /* Con cosa si prosegue, e da dove. Bianco come il giro: il blu vuol dire "attiva". */
+.buco { flex: none; margin: 0 12px 8px; padding: 10px; border: 1px dashed var(--testo); border-radius: 10px; }
+.buco p { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.buco-scelte { display: flex; flex-wrap: wrap; gap: 6px; }
+.buco-scelte .azione { padding: 0 12px; font-size: 13px; }
+.buco-scelta { display: inline-flex; align-items: center; gap: 6px; }
+.catena-buco { padding: 0 4px; color: var(--testo); font-weight: 700; }
+.nuovo-viaggio { width: 100%; margin-top: 12px; }
 .mezzi { display: flex; flex: none; gap: 6px; padding: 0 12px 8px; }
 .mezzo {
   display: inline-flex;

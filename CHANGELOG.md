@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.4 · 29 dicembre 2026
+
+Versione di prova: il sito non sceglie più al posto tuo.
+
+- Se togli una tappa in mezzo, le altre restano e il sito ti chiede come andare tra le due rimaste vicine. Prima metteva da solo un treno, o tagliava il giro.
+- All'inizio scegli se partire in aereo o in treno. Con il treno la mappa mostra le città con una stazione.
+- "Ricomincia" è un pulsante ben visibile, e nel riepilogo c'è "Nuovo viaggio".
+- Spariscono i treni che passano meno di una volta a settimana. Se un treno non c'è tutti i giorni, il sito dice quanto spesso.
+
 ## 0.7.0-treni.3 · 29 dicembre 2026
 
 Versione di prova: ora si prosegue anche in treno.

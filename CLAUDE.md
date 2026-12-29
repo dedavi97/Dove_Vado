@@ -200,7 +200,7 @@ Come è stato realizzato, oltre il disegno:
 - **Impostazioni:** raggio predefinito e stagionali all'avvio, in `localStorage` di quel browser. Se la memoria non c'è, valgono i valori iniziali.
 - Toccare la riga di una meta la evidenzia; aggiungerla come tappa si fa col "+" o toccando il punto in mappa.
 - Il giro è `stato.tappe` in `sito/app.js` (sul ramo treni ogni tappa ha anche il mezzo, vedi sotto): la prima è la partenza, le mete si cercano dall'ultima. Si può ripassare da un aeroporto già visitato, purché non sia l'ultima tappa.
-- **Togliere una tappa:** resta un giro di soli voli diretti. Se le due tappe vicine non hanno un volo diretto, da lì in poi si tagliano e il sito lo scrive (`togliTappa` in `sito/rete.js`). Togliendo la partenza, la tappa dopo diventa partenza.
+- **Togliere una tappa:** su `main` resta un giro di soli voli diretti e, se manca, si taglia. Sul ramo treni il sito non sceglie mai una tratta: le altre tappe restano e quella mancante è da scegliere (vedi sotto). Togliendo la partenza, la tappa dopo diventa partenza.
 - Scegliere un aeroporto dal campo Partenza inizia un giro nuovo. Ricomincia e la ✕ del campo azzerano tutto, senza chiedere conferma.
 - **Annulla il rientro** torna ad aggiungere tappe, da entrambe le fasi. Toglie il ritorno solo se era stato scelto con "Scegli" (`stato.ritornoAggiunto`); una tappa aggiunta col "+" resta. "Cambia il ritorno" invece torna alla scelta.
 - Con il dito niente pulsanti + e − sulla mappa: si ingrandisce con due dita.
@@ -243,7 +243,10 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - `id` è un codice IATA o un codice del file dei treni. La stazione di un aeroporto (`xCDG`) è lo stesso luogo dell'aeroporto (`CDG`).
 - Partendo da un aeroporto e prendendo subito il treno altrove, la partenza del giro diventa quella città (`accoda` in `sito/app.js`). Partendo da una città e volando, la partenza resta la città.
 - Si propone la città di vendita con più treni, non la più vicina: la stazione dentro l'aeroporto ha pochi treni e resta in elenco.
-- Togliendo una tappa, `togliTappa` prova prima lo stesso mezzo, poi l'altro (e lo dice), poi taglia.
+- **Il sito non inventa tratte** (segnalato da Davide): `togliTappa` lascia `mezzo: null`, `modiDiretti` elenca i collegamenti veri e sceglie l'utente. Finché c'è un buco il pannello mostra solo quella domanda.
+- Prima della partenza il selettore sceglie se partire da un aeroporto o da una stazione. Il mezzo scelto resta anche dopo Ricomincia.
+- I treni sotto i 4 giorni su 28 stanno nel file ma il sito non li mostra (`MINIMO_GIORNI` in `sito/rete.js`): sono circa il 3%, per esempio Ulm-Udine 2 giorni su 28.
+- Vienna-Udine è vero (Vienna-Venezia di giorno). Vienna-Milano non è in nessuna delle fonti controllate.
 - Il file dei treni si carica dopo quello dei voli: se manca, il selettore non compare e resta il sito con i soli aerei.
 - Il ritorno per ora usa il mezzo scelto nel selettore: i quattro gruppi sono la Tappa 5.
 

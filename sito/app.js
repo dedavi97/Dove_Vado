@@ -241,7 +241,7 @@ function disegnaPartenze() {
     if (inTreno ? !stato.rete.treniDa[posto.id] || !(posto.abitanti >= 50000) : !posto.partenze) continue;
     puntoCliccabile(posto, stato.mezzo, {
       radius: 3, stroke: false, fillColor: COLORI.punto, fillOpacity: 0.8,
-    }, () => iniziaGiro(posto.id)).bindTooltip(testoLuogo(posto), { className: "etichetta" })
+    }, () => iniziaGiro(posto.id, false)).bindTooltip(testoLuogo(posto), { className: "etichetta" })
       .addTo(livelloPunti);
   }
 }
@@ -379,6 +379,14 @@ function inquadra(mostrate) {
   } else {
     mappa.fitBounds(limiti, marginiMappa());
   }
+}
+
+// Se il posto e' fuori vista o sotto al pannello lo mette al centro, cosi' si vede cosa c'e' intorno. Lo zoom non cambia.
+function portaInVista(posto) {
+  const { paddingTopLeft, paddingBottomRight } = marginiMappa();
+  const libero = L.bounds(paddingTopLeft, mappa.getSize().subtract(paddingBottomRight));
+  const punto = mappa.latLngToContainerPoint([posto.lat, posto.lon]);
+  if (!libero.contains(punto)) mappa.panBy(punto.subtract(libero.getCenter()));
 }
 
 function spazioOccupatoDalPannello() {
@@ -873,7 +881,8 @@ function aggiornaPartenza(preferiti = {}) {
 }
 
 // Ridisegna tutto dopo un cambio del giro: le mete sono sempre quelle dell'ultima tappa.
-function aggiornaGiro() {
+// Aggiungendo una tappa lo zoom resta quello scelto da chi guarda (`inquadraTutto` false).
+function aggiornaGiro(inquadraTutto = true) {
   stato.raggioVicino = VICINO_KM;
   stato.filtriAperti = false;
   stato.filtri.testo = "";
@@ -883,20 +892,21 @@ function aggiornaGiro() {
   pagina.campo.value = testoLuogo(luogo(partenza()));
   chiudiSuggerimenti();
   aggiornaTogli();
-  ridisegna();
+  ridisegna(inquadraTutto);
   // In vista l'ultima tappa e la domanda; scorrendo in su si rilegge il viaggio.
   const ultima = pagina.itinerario.lastElementChild;
   pagina.scorrimento.scrollTop = stato.fase === "chiuso" || stato.tappe.length < 2 ? 0 : ultima.offsetTop;
 }
 
-function ridisegna() {
+function ridisegna(inquadraTutto = true) {
   stato.selezionata = null;
   stato.filtri.paese = "";
   disegnaTestata();
   disegnaFiltroPaese();
   disegnaPannello();
   aggiornaMisureMappa();
-  disegnaRotte(true);
+  disegnaRotte(inquadraTutto);
+  if (!inquadraTutto) portaInVista(luogo(ultimaTappa()));
 }
 
 function scegliPartenzaIn(mezzo) {
@@ -912,11 +922,11 @@ function cercaPiuLontano() {
 }
 
 // Una nuova partenza dal campo di ricerca inizia un giro nuovo.
-function iniziaGiro(id) {
+function iniziaGiro(id, inquadraTutto = true) {
   stato.tappe = [{ id, mezzo: null, da: null }];
   stato.fase = "tappe";
   stato.ritornoAggiunto = false;
-  aggiornaGiro();
+  aggiornaGiro(inquadraTutto);
 }
 
 // Se la partenza era un aeroporto e la prima tratta parte da un altro posto, il giro parte da li':
@@ -929,7 +939,7 @@ function accoda(meta) {
 
 function aggiungiTappa(meta) {
   accoda(meta);
-  aggiornaGiro();
+  aggiornaGiro(false);
 }
 
 function rimuoviTappa(indice) {

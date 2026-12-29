@@ -2,6 +2,12 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.8 · 29 dicembre 2026
+
+Versione di prova: la mappa non cambia più zoom da sola.
+
+- Quando aggiungi una tappa, o tocchi la partenza sulla mappa, lo zoom resta quello che avevi. Se la nuova tappa è fuori vista, la mappa si sposta e la mette al centro.
+
 ## 0.7.0-treni.7 · 29 dicembre 2026
 
 Versione di prova: aerei e treni si riconoscono a colpo d'occhio.

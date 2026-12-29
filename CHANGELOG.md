@@ -2,6 +2,13 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.2 · 29 dicembre 2026
+
+Versione di prova: ci sono i dati dei treni, ma il sito non li mostra ancora.
+
+- `Aggiorna_Dati.bat` può scaricare anche gli orari dei treni e ricavarne i collegamenti diretti tra città, con durata e chilometri.
+- Prima di pubblicare mostra cosa è cambiato, le fonti che non rispondono e gli orari che stanno per scadere.
+
 ## 0.7.0-treni.1 · 29 dicembre 2026
 
 Versione di prova: le tappe ora sono città, non più singoli aeroporti. Prepara l'arrivo dei treni.

@@ -18,15 +18,13 @@ from datetime import date
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-sys.path.insert(0, str(BASE))  # serve con python -I
-
-import analisi  # noqa: E402
-import leggi_gtfs  # noqa: E402
-import scarica  # noqa: E402
-from citta import Citta, km  # noqa: E402
-
 RADICE = BASE.parent.parent
-DATI = BASE / "dati_scaricati"
+sys.path[:0] = [str(BASE), str(RADICE)]  # serve con python -I
+
+from citta import Citta, km  # noqa: E402
+from scanner.treni import analisi, leggi_gtfs, scarica  # noqa: E402
+
+DATI = RADICE / "cache" / "treni"  # la stessa cache dello scanner
 ESTRATTI = DATI / "estratti"
 REPORT = RADICE / "docs" / "REPORT_FONTI_TRENI.md"
 INIZIO = date(2027, 1, 11)  # quattro settimane intere, dopo le feste e prima della chiusura dell'8 febbraio
@@ -121,8 +119,11 @@ def principale():
     def passo(testo):
         print(f"[{time.time() - inizio:4.0f} s] {testo}", flush=True)
 
-    fonti = json.loads((BASE / "fonti.json").read_text(encoding="utf-8"))
-    scarica.scarica_tutto(fonti, "--aggiorna" in sys.argv)
+    fonti = json.loads((RADICE / "scanner" / "treni" / "fonti.json").read_text(encoding="utf-8"))
+    avvisi = []
+    scarica.scarica_tutto([f for f in fonti if "--aggiorna" in sys.argv or not (DATI / f"{f['id']}.zip").exists()],
+                          DATI, date.today(), avvisi)
+    print("\n".join(avvisi))
     ESTRATTI.mkdir(parents=True, exist_ok=True)
     presenti = [f for f in fonti if (DATI / f"{f['id']}.zip").exists()]
     con_peso = sorted((f["id"] for f in presenti), key=lambda i: -(DATI / f"{i}.zip").stat().st_size)
@@ -131,7 +132,7 @@ def principale():
             if esito:
                 passo(esito)
 
-    citta = Citta(DATI / "geonames.zip", RADICE / "dati" / "dove_volo.json", RADICE / "sito" / "logica.js")
+    citta = Citta(RADICE / "cache" / "cities15000.zip", RADICE / "dati" / "dove_volo.json", RADICE / "sito" / "logica.js")
     estratti = {f["id"]: json.loads((ESTRATTI / f"{f['id']}.json").read_text(encoding="utf-8"))
                 for f in presenti if not f.get("confronto") and (ESTRATTI / f"{f['id']}.json").exists()}
     citta_di, centro_di = {}, {}

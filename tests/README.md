@@ -40,7 +40,20 @@ Serve solo Python, con un file GeoNames finto:
 | Correzioni | File sbagliato rifiutato, nome non trovato segnalato, il file vero si legge |
 | Aggiornamento | Le correzioni sopravvivono, senza GeoNames restano i gruppi di prima, un file senza città resta valido |
 
-## Fonti dei treni: `test_fonti_treni.py`
+## File dei treni: `test_treni.py`
+
+Serve solo Python, con orari finti:
+
+| Gruppo | Cosa controlla |
+|---|---|
+| Luoghi | Stazioni della stessa città insieme, stazione dell'aeroporto a parte, centri piccoli senza aeroporto fuori |
+| Durate | Più veloce, più frequente, treni rari e velocità impossibili ignorati, vuote e mai zero |
+| Contenuto | Formato, file sbagliati rifiutati, nessun orario nel file, orari in scadenza, differenze |
+| Scaricamento | Solo le novità, copia conservata se una fonte non risponde o manda altro |
+| Flusso | Una fonte guasta non ferma le altre, senza conferma non si scrive nulla |
+| File vero | I 14 collegamenti di controllo nei due versi, Madrid-Lisbona assente |
+
+## Orari dei treni: `test_orari_treni.py`
 
 Serve solo Python, con file di orari finti creati al momento:
 

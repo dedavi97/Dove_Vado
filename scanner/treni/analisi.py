@@ -2,7 +2,7 @@
 import re
 from collections import Counter, defaultdict
 
-from citta import km
+from .luoghi import km
 
 # In inverno: differenza da UTC in minuti. Il periodo di prova è tutto in orario invernale.
 FUSI = {"UTC": 0, "Europe/London": 0, "Europe/Lisbon": 0, "Europe/Dublin": 0, "Europe/Istanbul": 180,

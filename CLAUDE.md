@@ -54,25 +54,27 @@ Sito per costruire viaggi multi-tratta con voli diretti in Europa. Esempio: scel
 | `dati/dove_volo.json` | Il file dati, creato alla prima pubblicazione. Il lato Python lo legge e scrive solo da `scanner/dati_file.py` |
 | `dati/correzioni_citta.json` | Scelte a mano sui gruppi di aeroporti. Lo scanner lo legge e non lo scrive mai |
 | `scanner/citta.py` | Raggruppa gli aeroporti per città |
+| `dati/treni.json` | I collegamenti diretti in treno. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py` |
+| `scanner/treni/` | Treni: `fonti.json` (elenco e licenze), `scarica.py`, `leggi_gtfs.py`, `luoghi.py` (stazione > città), `analisi.py` (coppie e treni spezzati), `costruisci.py`, `differenze.py` |
 | `scanner/fonti.py` | Download e cache |
 | `scanner/area.py` | Aeroporti dell'area, eliporti, alias `MLH` |
 | `scanner/settimana.py` | Ricostruzione della settimana |
 | `scanner/costruisci.py` | Storico, stati e contenuto del file |
 | `scanner/wikipedia.py` | Lettura delle pagine degli aeroporti e riassunto per rotta |
 | `scanner/differenze.py` | Riepilogo delle differenze |
-| `scanner/pubblica.py` | Commit e push del solo file dati |
+| `scanner/pubblica.py` | Commit e push dei soli file dati |
 | `scanner/__main__.py` | Il flusso completo |
 | `cache/` | File scaricati dallo scanner, ignorati da git |
 | `tools/test_fonti/` | Test delle fonti della Tappa 1: `test_fonti.py`, `Test_Fonti.bat` |
 | `tools/test_fonti/dati_scaricati/` | File scaricati (156 MB), ignorati da git, riscaricabili |
-| `tools/test_fonti_treni/` | Treni, Tappa 1: `fonti.json` (elenco delle fonti), `scarica.py`, `leggi_gtfs.py`, `citta.py`, `analisi.py`, `test_fonti_treni.py`. I file scaricati (1,7 GB) sono in `dati_scaricati/`, ignorati da git |
+| `tools/test_fonti_treni/` | Treni, Tappa 1: `citta.py` e `test_fonti_treni.py`. Il resto lo prende da `scanner/treni/`; i file scaricati (1,7 GB) sono in `cache/treni/`, ignorati da git |
 | `tests/` | Test del progetto, vedi `tests/README.md` |
 
 ## Comandi
 
 - Aprire il sito: `Apri_Sito.bat`.
 - Sfondo della mappa: `tools\Prepara_Mappa.bat`, serve di rado.
-- Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze.
+- Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze, `--solo-treni` aggiorna solo i treni (circa un minuto a file già scaricati).
 - Rifare i gruppi di aeroporti dopo una modifica alle correzioni: `Rifai_Citta.bat`. Non scarica le rotte e non pubblica.
 - Test automatici: `Esegui_Test.bat`. Scanner e test Python usano solo la libreria standard; i test del sito richiedono Node e vengono saltati se manca.
 - Test delle fonti dei treni: `tools\test_fonti_treni\Test_Fonti_Treni.bat`, circa un minuto a file già scaricati. `--aggiorna` riscarica tutto. Le parole del report stanno in `note_report_treni.md`.
@@ -235,6 +237,16 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - Nel sito `stato.tappe` contiene codici di città. `creaRete` in `sito/logica.js` prepara città e rotte; una meta ha in `voli` le singole rotte tra aeroporti. Stato, km e durata sono del volo più frequente.
 - Nei ritorni la distanza va dal centro della città di partenza all'aeroporto d'arrivo, e valgono solo gli aeroporti nel raggio.
 - Riportando `main` nel ramo, un `dati/dove_volo.json` più nuovo non ha le città: si tiene quello di `main` e si avvia `Rifai_Citta.bat`.
+
+**File dei treni (dalla 0.7.0-treni.2):**
+- Si è scelta la strada A, le coppie già pronte, e non la B proposta nel report: servono la durata più veloce e quella più frequente di ogni coppia, che le linee non danno. Pesa 0,5 MB compressi.
+- `mete[da]` è un elenco di `[a, più veloce, più frequente, km, [aziende], [fonti], giorni con treno su 28]`. Aziende e fonti sono posizioni negli elenchi in cima. Niente orari.
+- **Più veloce o più frequente:** coincidono o quasi (entro 10 minuti) nell'86% dei casi, e differiscono di oltre mezz'ora nel 3%. Nel file ci sono tutte e due. La più frequente è a caselle di 10 minuti, pesata sui giorni.
+- **La stazione di un aeroporto fuori città è un luogo a parte** (`x` + IATA, campo `aeroporto`). Contandola come la città, Parigi-Lilla dava 53 minuti invece di 65: era il treno da Charles de Gaulle.
+- `copertura` dice per ogni paese `buona`, `parziale`, `assente` o `senza ferrovie`: con `assente` il sito scrive "Dati dei treni non disponibili per questo paese".
+- I codici delle città sono gli stessi dei voli, ma il file non dipende da come si raggruppano gli aeroporti: il legame si decide nel sito.
+- Il periodo è di quattro settimane e salta il Natale. Le fonti troppo corte usano le loro ultime quattro settimane.
+- **Un raggio fisso intorno agli aeroporti non funziona** (misurato su 290 aeroporti): a 20 km trova la città giusta senza altre in 163 casi. Malpensa è a 40 km da Milano ma a 6 da Gallarate.
 
 **Trappole dei dati ferroviari:**
 - **Treni spezzati al confine:** anche dentro la stessa fonte (ÖBB al Brennero e a Tarvisio, con lo stesso numero). Si uniscono con numero uguale, o con almeno tre fermate uguali al minuto. Nel dubbio no: un collegamento inventato è peggio di uno perso.

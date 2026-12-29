@@ -8,43 +8,21 @@ import io
 import json
 import math
 import re
+import sys
 import unicodedata
 import zipfile
-from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+
+from scanner.treni.luoghi import Griglia, km  # noqa: E402
 
 RAGGIO_AEROPORTO = 3.0  # una stazione così vicina a un aeroporto è la sua stazione
-
-
-def km(a, b, c, d):
-    p = math.pi / 180
-    h = math.sin((c - a) * p / 2) ** 2 + math.cos(a * p) * math.cos(c * p) * math.sin((d - b) * p / 2) ** 2
-    return 12742 * math.asin(math.sqrt(h))
 
 
 def semplice(nome):
     nome = unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z]+", " ", nome).strip()
-
-
-class Griglia:
-    """Trova in fretta i punti vicini."""
-
-    def __init__(self, passo=0.5):
-        self.passo, self.celle = passo, defaultdict(list)
-
-    def aggiungi(self, lat, lon, valore):
-        self.celle[int(lat // self.passo), int(lon // self.passo)].append((lat, lon, valore))
-
-    def vicini(self, lat, lon, raggio):
-        dlat = int(raggio / 111 / self.passo) + 1
-        dlon = int(raggio / (111 * max(0.15, math.cos(math.radians(lat)))) / self.passo) + 1
-        i, j = int(lat // self.passo), int(lon // self.passo)
-        for a in range(i - dlat, i + dlat + 1):
-            for b in range(j - dlon, j + dlon + 1):
-                for la, lo, v in self.celle.get((a, b), ()):
-                    d = km(lat, lon, la, lo)
-                    if d <= raggio:
-                        yield d, v
 
 
 class Citta:

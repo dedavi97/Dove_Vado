@@ -1,16 +1,12 @@
-"""Test delle fonti dei treni (Tappa 1 dei treni). Usa file GTFS finti, creati al momento."""
+"""Test della lettura degli orari dei treni e dei treni spezzati al confine. Usa file GTFS finti, creati al momento."""
 import json
-import sys
 import tempfile
 import unittest
 import zipfile
 from datetime import date
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "test_fonti_treni"))
-
-import analisi  # noqa: E402
-import leggi_gtfs  # noqa: E402
+from scanner.treni import analisi, leggi_gtfs
 
 STAZIONI = {"TO": ("Torino", 45.06, 7.68), "LY": ("Lyon", 45.76, 4.86), "PA": ("Paris", 48.84, 2.37),
             "LO": ("London", 51.53, -0.13), "BX": ("Bruxelles", 50.84, 4.34)}

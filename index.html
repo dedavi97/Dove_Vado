@@ -46,9 +46,10 @@
   <main id="vista-giro" class="principale" role="tabpanel" aria-labelledby="scheda-giro">
     <div id="mappa" class="mappa" aria-label="Mappa delle rotte"></div>
 
-    <aside id="legenda" class="legenda" aria-label="Legenda">
-      <span id="legenda-attiva" class="voce-legenda"><i class="linea linea-attiva"></i>Attiva</span>
-      <span id="legenda-stagionale" class="voce-legenda"><i class="linea linea-stagionale"></i>Stagionale o annunciata</span>
+    <aside id="legenda" class="legenda" aria-label="Legenda" hidden>
+      <span id="legenda-attiva" class="voce-legenda"><i class="linea linea-attiva"></i>Aereo</span>
+      <span id="legenda-treno" class="voce-legenda" hidden><i class="linea linea-treno"></i>Treno</span>
+      <span id="legenda-stagionale" class="voce-legenda"><i class="linea linea-stagionale"></i>Stagionale</span>
       <span id="legenda-dentro" class="voce-legenda" hidden><i class="linea linea-dentro"></i>Nel raggio</span>
       <span id="legenda-fuori" class="voce-legenda" hidden><i class="linea linea-fuori"></i>Fuori raggio</span>
       <span id="legenda-giro" class="voce-legenda" hidden><i class="linea linea-giro"></i>Il tuo giro</span>
@@ -64,8 +65,8 @@
       </div>
       <div id="scorrimento" class="scorrimento">
         <div id="mezzi" class="mezzi" role="group" aria-label="Con cosa parti" hidden>
-          <button id="mezzo-aereo" class="mezzo" type="button" aria-pressed="true"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Aereo</button>
-          <button id="mezzo-treno" class="mezzo" type="button" aria-pressed="false"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treno</button>
+          <button id="mezzo-aereo" class="mezzo" type="button" aria-pressed="true"><svg class="icona icona-aereo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Aereo</button>
+          <button id="mezzo-treno" class="mezzo" type="button" aria-pressed="false"><svg class="icona icona-treno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treno</button>
         </div>
         <ol id="itinerario" class="itinerario" aria-label="Itinerario" hidden></ol>
         <section id="riepilogo" class="riepilogo" aria-label="Totali del viaggio" hidden>
@@ -84,6 +85,11 @@
         </div>
         <div id="domanda" class="domanda" hidden>
           <h2 id="domanda-testo"></h2>
+          <div class="scelta-mezzo solo-treni" role="group" aria-label="Con cosa ti sposti">
+            <button type="button" data-mezzo="" aria-pressed="true">Tutti <span class="quante"></span></button>
+            <button type="button" data-mezzo="aereo" aria-pressed="false"><svg class="icona icona-aereo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Aerei <span class="quante"></span></button>
+            <button type="button" data-mezzo="treno" aria-pressed="false"><svg class="icona icona-treno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treni <span class="quante"></span></button>
+          </div>
           <p id="avviso" class="avviso" hidden></p>
           <div id="strumenti" class="strumenti">
             <label for="cerca-meta" class="nascosto">Cerca una meta</label>
@@ -91,22 +97,8 @@
             <button id="apri-filtri" class="pillola" type="button" aria-expanded="false" aria-controls="filtri">Filtri</button>
           </div>
           <div id="filtri" class="filtri" hidden>
-            <div class="gruppo-mezzi solo-treni" role="group" aria-label="Mezzo">
-              <button class="mezzo" type="button" data-mezzo="" aria-pressed="true">Tutti</button>
-              <button class="mezzo" type="button" data-mezzo="aereo" aria-pressed="false">Aereo</button>
-              <button class="mezzo" type="button" data-mezzo="treno" aria-pressed="false">Treno</button>
-            </div>
             <label class="scelta">Aerei da <select id="punto-aereo"></select></label>
             <label class="scelta solo-treni">Treni da <select id="punto-treno"></select></label>
-            <label class="scelta solo-treni">Durata del treno
-          <select id="filtro-durata">
-            <option value="2">Fino a 2 ore</option>
-            <option value="4">Fino a 4 ore</option>
-            <option value="6">Fino a 6 ore</option>
-            <option value="10">Fino a 10 ore</option>
-            <option value="0" selected>Qualsiasi durata</option>
-          </select>
-            </label>
             <label class="scelta">Paese <select id="filtro-paese"></select></label>
             <div class="gruppo-mezzi">
               <button id="filtro-attive" class="pillola pillola-attive" type="button" aria-pressed="true">Voli attivi</button>
@@ -145,6 +137,18 @@
         </span>
       </label>
 
+      <label class="opzione" for="opzione-durata">
+        <span class="opzione-nome">Durata massima dei treni</span>
+        <span class="opzione-spiega">Toglie dalla lista e dalla mappa i treni più lunghi, e il sito ti dice quanti ne nasconde. I ritorni a casa si vedono sempre tutti.</span>
+        <select id="opzione-durata">
+          <option value="0">Qualsiasi durata</option>
+          <option value="2">Fino a 2 ore</option>
+          <option value="4">Fino a 4 ore</option>
+          <option value="6">Fino a 6 ore</option>
+          <option value="10">Fino a 10 ore</option>
+        </select>
+      </label>
+
       <p id="opzioni-stato" class="pagina-nota" role="status"></p>
     </div>
   </section>
@@ -163,11 +167,12 @@
 
       <h3>Aerei e treni insieme</h3>
       <ul class="elenco">
+        <li><strong>Solo aerei o solo treni:</strong> usa i tre pulsanti sopra la lista, "Tutti", "Aerei" e "Treni".</li>
         <li><strong>Tocca una meta</strong> per vedere tutte le compagnie, i chilometri e i giorni in cui vola.</li>
         <li><strong>Atterri e prosegui in treno:</strong> il sito propone la città dell'aeroporto. Da Malpensa, per esempio, i treni di Milano, a 40 km. In "Filtri" puoi scegliere un'altra stazione, come Gallarate a 6 km.</li>
         <li><strong>Arrivi in treno e prosegui in aereo:</strong> in "Filtri" scegli l'aeroporto. Da Milano trovi Malpensa, Linate e Bergamo. Dallo stesso elenco puoi cercare più lontano.</li>
-        <li><strong>Il tratto tra aeroporto e stazione</strong> è per conto tuo: il sito ti dice i chilometri, ma non come farlo, e non lo conta nei totali.</li>
-        <li><strong>Solo treni diretti.</strong> La durata è quella più frequente; se un treno è più veloce di oltre mezz'ora, lo trovi scritto. Gli orari non ci sono. I treni che passano meno di una volta a settimana non si vedono. Se vuoi evitare i viaggi lunghi, puoi limitare la durata.</li>
+        <li><strong>Il tratto tra aeroporto e stazione</strong>, quello con l'omino, è per conto tuo: il sito ti dice i chilometri, ma non come farlo, e non lo conta nei totali.</li>
+        <li><strong>Solo treni diretti.</strong> La durata è quella più frequente; se un treno è più veloce di oltre mezz'ora, lo trovi scritto. Gli orari non ci sono. I treni che passano meno di una volta a settimana non si vedono. "5 giorni/sett" vuol dire che c'è circa cinque giorni su sette. Se vuoi evitare i viaggi lunghi, in "Opzioni" puoi mettere una durata massima.</li>
       </ul>
 
       <h3>Cambiare idea</h3>
@@ -180,7 +185,8 @@
 
       <h3>Cosa vogliono dire i colori</h3>
       <ul class="elenco elenco-colori">
-        <li><i class="linea linea-attiva"></i><span><strong>Blu:</strong> collegamento attivo. Gli aerei sono curvi, i treni dritti.</span></li>
+        <li><i class="linea linea-attiva"></i><span><strong>Blu, tondo:</strong> volo attivo. La linea è curva.</span></li>
+        <li><i class="linea linea-treno"></i><span><strong>Rosa, quadrato:</strong> treno. La linea è dritta.</span></li>
         <li><i class="linea linea-stagionale"></i><span><strong>Arancione tratteggiato:</strong> rotta stagionale, cioè segnata così su Wikipedia o vista negli ultimi 12 mesi ma non adesso, oppure annunciata per il futuro. Se è noto, trovi il periodo. Potrebbe non volare quando vuoi partire tu.</span></li>
         <li><i class="linea linea-giro"></i><span><strong>Bianco:</strong> le tratte del tuo giro. La linea sottile è lo spostamento tra aeroporto e stazione.</span></li>
         <li><i class="linea linea-dentro"></i><span><strong>Verde:</strong> ritorni dentro il raggio che hai scelto.</span></li>

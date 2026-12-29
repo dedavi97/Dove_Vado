@@ -1,11 +1,11 @@
 // La pagina: legge i dati, disegna mappa, giro e lista, risponde ai tocchi.
 import {
   controllaDati, filtraMete, leggiChangelog, leggiImpostazioni, nomePaese, paesiDelleMete, salvaImpostazioni, testoData,
-  testoDurata, testoGiorni, testoKm, testoRitorni, testoStato, testoTotale, testoTratte, testoVicino,
+  testoDurata, testoGiorni, testoKm, testoRitorni, testoStato, testoTotale, testoTratte, testoVicino, treniTroppoLunghi,
 } from "./logica.js";
 import {
   cercaLuoghi, controllaTreni, creaRete, meteInsieme, modiDiretti, nomeFermata, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro,
-  testoLuogo, testoGiorniTreno, togliTappa, trattaDaScegliere, trovaRitorni, veloceDaDire, VICINO_KM, VICINO_MASSIMO, VICINO_PASSO,
+  testoFrequenza, testoLuogo, togliTappa, trattaDaScegliere, trovaRitorni, veloceDaDire, VICINO_KM, VICINO_MASSIMO, VICINO_PASSO,
 } from "./rete.js";
 
 const L = window.L;
@@ -20,7 +20,7 @@ const SCHEDE = ["giro", "impostazioni", "aiuto", "informazioni"];
 const CREDITI_MAPPA = [
   { nome: "Natural Earth", url: "https://www.naturalearthdata.com/", licenza: "Pubblico dominio", ruolo: "confini sulla mappa" },
   { nome: "Leaflet", url: "https://leafletjs.com/", licenza: "BSD-2", ruolo: "disegno della mappa" },
-  { nome: "Material Symbols", url: "https://fonts.google.com/icons", licenza: "Apache 2.0", ruolo: "icone di aereo e treno" },
+  { nome: "Material Symbols", url: "https://fonts.google.com/icons", licenza: "Apache 2.0", ruolo: "icone" },
 ];
 
 // La memoria del browser puo' non esistere o dare errore appena la si tocca.
@@ -36,6 +36,7 @@ const stile = getComputedStyle(document.documentElement);
 const colore = (nome) => stile.getPropertyValue(nome).trim();
 const COLORI = {
   attiva: colore("--attiva"),
+  treno: colore("--treno"),
   stagionale: colore("--stagionale"),
   ritorno: colore("--ritorno"),
   punto: colore("--secondario"),
@@ -45,7 +46,10 @@ const COLORI = {
   confine: colore("--bordo"),
 };
 
+const PIEDI = "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4"
+  + "l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7";
 const FORME = {
+  piedi: PIEDI,
   aereo: "M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z",
   treno: "M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4z"
     + "M7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z",
@@ -70,6 +74,7 @@ const pagina = {
   ricomincia: document.getElementById("ricomincia"),
   legenda: document.getElementById("legenda"),
   legendaAttiva: document.getElementById("legenda-attiva"),
+  legendaTreno: document.getElementById("legenda-treno"),
   legendaStagionale: document.getElementById("legenda-stagionale"),
   legendaDentro: document.getElementById("legenda-dentro"),
   legendaFuori: document.getElementById("legenda-fuori"),
@@ -99,7 +104,6 @@ const pagina = {
   puntoTreno: document.getElementById("punto-treno"),
   soloTreni: [...document.querySelectorAll(".solo-treni")],
   filtri: document.getElementById("filtri"),
-  filtroDurata: document.getElementById("filtro-durata"),
   filtroAttive: document.getElementById("filtro-attive"),
   filtroStagionali: document.getElementById("filtro-stagionali"),
   filtroPaese: document.getElementById("filtro-paese"),
@@ -111,6 +115,7 @@ const pagina = {
   opzioneRaggio: document.getElementById("opzione-raggio"),
   opzioneRaggioTesto: document.getElementById("opzione-raggio-testo"),
   opzioneStagionali: document.getElementById("opzione-stagionali"),
+  opzioneDurata: document.getElementById("opzione-durata"),
   opzioniStato: document.getElementById("opzioni-stato"),
   infoStato: document.getElementById("info-stato"),
   infoFonti: document.getElementById("info-fonti"),
@@ -119,10 +124,8 @@ const pagina = {
   infoChangelog: document.getElementById("info-changelog"),
 };
 
-const DURATA_INIZIALE = 0; // nessun limite: con 6 ore Venezia-Salisburgo si vedeva e il ritorno, di 6 h 20, no
-
 function filtriIniziali() {
-  return { attive: true, stagionali: impostazioni.stagionali, paese: "", durata: DURATA_INIZIALE, mezzo: "", testo: "" };
+  return { attive: true, stagionali: impostazioni.stagionali, paese: "", durata: impostazioni.durata, mezzo: "", testo: "" };
 }
 
 const stato = {
@@ -154,7 +157,7 @@ function testoMeta(meta) {
 }
 
 function codiceIcona(mezzo) {
-  return `<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="${FORME[mezzo]}"/></svg>`;
+  return `<svg class="icona icona-${mezzo}" viewBox="0 0 24 24" aria-hidden="true"><path d="${FORME[mezzo]}"/></svg>`;
 }
 
 function icona(mezzo) {
@@ -195,8 +198,30 @@ fetch(FILE_MAPPA)
 const livelloArchi = L.layerGroup().addTo(mappa);
 const livelloPunti = L.layerGroup().addTo(mappa);
 
-function puntoCliccabile(aeroporto, opzioni, azione) {
-  const punto = L.circleMarker([aeroporto.lat, aeroporto.lon], { renderer: disegno, ...opzioni });
+// Sulla mappa gli aerei sono tondi e i treni quadrati, come le loro icone: si distinguono anche senza i colori.
+const Quadrato = L.CircleMarker.extend({
+  _updatePath() {
+    const { _renderer: tela, _point: centro } = this;
+    const lato = this._radius * 0.8; // a parita' di raggio un quadrato sembra piu' grande di un cerchio
+    if (!tela._drawing || this._empty()) return;
+    tela._ctx.beginPath();
+    tela._ctx.rect(centro.x - lato, centro.y - lato, lato * 2, lato * 2);
+    tela._fillStroke(tela._ctx, this);
+  },
+});
+
+function segnaposto(posto, mezzo, opzioni) {
+  const Forma = mezzo === "treno" ? Quadrato : L.CircleMarker;
+  return new Forma([posto.lat, posto.lon], { renderer: disegno, ...opzioni });
+}
+
+function coloreMeta(meta) {
+  if (meta.stato !== "attiva") return COLORI.stagionale;
+  return meta.mezzo === "treno" ? COLORI.treno : COLORI.attiva;
+}
+
+function puntoCliccabile(posto, mezzo, opzioni, azione) {
+  const punto = segnaposto(posto, mezzo, opzioni);
   punto.on("click", azione);
   return punto;
 }
@@ -214,7 +239,7 @@ function disegnaPartenze() {
   const inTreno = stato.mezzo === "treno";
   for (const posto of Object.values(stato.rete.luoghi)) {
     if (inTreno ? !stato.rete.treniDa[posto.id] || !(posto.abitanti >= 50000) : !posto.partenze) continue;
-    puntoCliccabile(posto, {
+    puntoCliccabile(posto, stato.mezzo, {
       radius: 3, stroke: false, fillColor: COLORI.punto, fillOpacity: 0.8,
     }, () => iniziaGiro(posto.id)).bindTooltip(testoLuogo(posto), { className: "etichetta" })
       .addTo(livelloPunti);
@@ -228,15 +253,15 @@ function disegnaMete(visibili) {
     L.polyline(puntiTratta(luogo(meta.da), meta, meta.mezzo), {
       renderer: disegno,
       interactive: false,
-      color: stagionale ? COLORI.stagionale : COLORI.attiva,
+      color: coloreMeta(meta),
       weight: scelta ? 3 : 1,
       opacity: scelta ? 1 : 0.28, // aerei e treni insieme sono centinaia: contano i punti
       dashArray: stagionale ? "4 6" : null,
     }).addTo(livelloArchi);
-    puntoCliccabile(meta, {
+    puntoCliccabile(meta, meta.mezzo, {
       radius: scelta ? 6 : 4,
       stroke: false,
-      fillColor: stagionale ? COLORI.stagionale : COLORI.attiva,
+      fillColor: coloreMeta(meta),
       fillOpacity: 1,
     }, () => aggiungiTappa(meta))
       .bindTooltip(testoMeta(meta), { className: "etichetta" })
@@ -257,8 +282,8 @@ function disegnaRitorni({ dentro, fuori }) {
       renderer: disegno, interactive: false, color: COLORI.punto, weight: 1, opacity: 0.3,
       dashArray: meta.stato === "attiva" ? null : "4 6",
     }).addTo(livelloArchi);
-    L.circleMarker([meta.lat, meta.lon], {
-      renderer: disegno, radius: 3, stroke: false, fillColor: COLORI.punto, fillOpacity: 0.7,
+    segnaposto(meta, meta.mezzo, {
+      radius: 3, stroke: false, fillColor: COLORI.punto, fillOpacity: 0.7,
     }).bindTooltip(testoMeta(meta), { className: "etichetta" }).addTo(livelloPunti);
   }
   for (const meta of dentro) {
@@ -267,7 +292,7 @@ function disegnaRitorni({ dentro, fuori }) {
       renderer: disegno, interactive: false, color: COLORI.ritorno, weight: scelta ? 3 : 2, opacity: 0.9,
       dashArray: meta.stato === "attiva" ? null : "4 6",
     }).addTo(livelloArchi);
-    puntoCliccabile(meta, {
+    puntoCliccabile(meta, meta.mezzo, {
       radius: scelta ? 7 : 5, stroke: false, fillColor: COLORI.ritorno, fillOpacity: 1,
     }, () => scegliRitorno(meta))
       .bindTooltip(testoMeta(meta), { className: "etichetta" })
@@ -275,7 +300,7 @@ function disegnaRitorni({ dentro, fuori }) {
   }
 }
 
-// Il giro va disegnato per ultimo: bianco e spesso, sopra alle linee delle mete. In mezzo ai treni c'e' l'icona.
+// Il giro va disegnato per ultimo: bianco e spesso, sopra alle linee delle mete. In mezzo a ogni tratta c'e' l'icona del mezzo.
 function disegnaGiro() {
   const linea = (punti, peso, opacita) => L.polyline(punti, {
     renderer: disegno, interactive: false, color: COLORI.giro, weight: peso, opacity: opacita,
@@ -284,13 +309,13 @@ function disegnaGiro() {
     if (!tappa.mezzo) return; // da scegliere: nessuna linea
     const [prima, da, a] = [stato.tappe[i].id, tappa.da, tappa.id].map(luogo);
     if (prima !== da) linea(puntiTratta(prima, da, "treno"), 1, 0.7); // lo spostamento per conto proprio
-    linea(puntiTratta(da, a, tappa.mezzo), 3, 1);
-    if (tappa.mezzo === "treno") {
-      L.marker([(da.lat + a.lat) / 2, (da.lon + a.lon) / 2], {
-        interactive: false, keyboard: false,
-        icon: L.divIcon({ className: "icona-mappa", html: codiceIcona("treno"), iconSize: [20, 20] }),
-      }).addTo(livelloPunti);
-    }
+    const punti = puntiTratta(da, a, tappa.mezzo);
+    linea(punti, 3, 1);
+    const centro = punti.length > 2 ? punti[Math.floor(punti.length / 2)] : [(da.lat + a.lat) / 2, (da.lon + a.lon) / 2];
+    L.marker(centro, {
+      interactive: false, keyboard: false,
+      icon: L.divIcon({ className: `icona-mappa icona-mappa-${tappa.mezzo}`, html: codiceIcona(tappa.mezzo), iconSize: [22, 22] }),
+    }).addTo(livelloPunti);
   });
   const visti = new Set();
   stato.tappe.forEach(({ id }, i) => {
@@ -393,8 +418,9 @@ function testoGiroInBreve() {
 }
 
 function disegnaLegenda() {
-  pagina.legenda.hidden = stato.fase === "chiuso";
+  pagina.legenda.hidden = stato.fase === "chiuso" || !stato.tappe.length;
   pagina.legendaAttiva.hidden = stato.fase !== "tappe";
+  pagina.legendaTreno.hidden = stato.fase !== "tappe" || !stato.rete?.treni;
   pagina.legendaStagionale.hidden = stato.fase !== "tappe";
   pagina.legendaDentro.hidden = stato.fase !== "ritorno";
   pagina.legendaFuori.hidden = stato.fase !== "ritorno";
@@ -426,12 +452,18 @@ function nomiCompagnie(meta, quante) {
   return nomi.length > quante ? `${nomi.slice(0, quante).join(", ")} +${nomi.length - quante}` : nomi.join(", ") || "Compagnia non indicata";
 }
 
+// Aereo tondo e blu, treno quadrato e rosa: stessa grandezza e stesso posto, in lista e nell'itinerario.
+function tessera(mezzo) {
+  const forma = crea("span", `tessera tessera-${mezzo}`);
+  forma.append(icona(mezzo));
+  return forma;
+}
+
 function segnoMeta(meta) {
   const segno = crea("span", "segno");
   segno.setAttribute("role", "img");
   segno.setAttribute("aria-label", `in ${meta.mezzo}`);
-  segno.append(icona(meta.mezzo));
-  if (meta.mezzo === "aereo") segno.append(crea("span", "codice", meta.id));
+  segno.append(tessera(meta.mezzo), crea("span", "codice", meta.mezzo === "aereo" ? meta.id : "Treno"));
   return segno;
 }
 
@@ -453,7 +485,7 @@ function rigaMeta(meta, casa = null) {
   const durata = testoDurata(meta.durata);
   const breve = [durata && inTreno ? `circa ${durata}` : durata, nomiCompagnie(meta, 2)].filter(Boolean).join(" · ");
   centro.append(crea("span", "meta-dettagli", breve));
-  const avvertenze = [testoStato(meta), testoGiorniTreno(meta), testoSoloAndata(meta)].filter(Boolean).join(" · ");
+  const avvertenze = [testoStato(meta), testoSoloAndata(meta)].filter(Boolean).join(" · ");
   if (avvertenze) centro.append(crea("span", "meta-avvertenza", avvertenze));
   if (scelta) {
     const veloce = veloceDaDire(meta);
@@ -467,7 +499,7 @@ function rigaMeta(meta, casa = null) {
     if (meta.giorni) centro.append(pallini(meta.giorni));
   }
   riga.append(segnoMeta(meta), centro);
-  if (meta.voliSett) riga.append(crea("span", "meta-voli", `${meta.voliSett} voli/sett`));
+  if (testoFrequenza(meta)) riga.append(crea("span", "meta-voli", testoFrequenza(meta)));
 
   const azione = crea("button", casa ? "scegli" : "aggiungi", casa ? "Scegli" : "+");
   azione.type = "button";
@@ -494,8 +526,9 @@ function mostraVuoto(testo, azioni = []) {
 // Da dove partono aerei e treni se non proprio da qui, e perche' eventualmente non ce ne sono.
 function disegnaAvviso() {
   const frasi = [];
+  const vale = (mezzo) => !stato.filtri.mezzo || stato.filtri.mezzo === mezzo; // con "Aerei" i treni non interessano
   if (stato.da.aereo || stato.da.treno) {
-    for (const mezzo of stato.rete.treni ? ["aereo", "treno"] : ["aereo"]) {
+    for (const mezzo of (stato.rete.treni ? ["aereo", "treno"] : ["aereo"]).filter(vale)) {
       const da = stato.da[mezzo];
       const nome = mezzo === "aereo" ? "Gli aerei" : "I treni";
       if (!da) {
@@ -505,12 +538,14 @@ function disegnaAvviso() {
         frasi.push(`${nome} partono da ${mezzo === "aereo" ? testoLuogo(luogo(da)) : nomeFermata(stato.rete, da)}, a ${distanza} km da qui.`);
       }
     }
-    if (stato.da.aereo && !stato.dati.aeroporti[stato.da.aereo].settimana_completa && stato.mete.some((m) => m.voliSett)) {
+    if (vale("aereo") && stato.da.aereo && !stato.dati.aeroporti[stato.da.aereo].settimana_completa && stato.mete.some((m) => m.voliSett)) {
       frasi.push("Qui manca qualche giorno nei dati dei voli: possono essere più di così.");
     }
-    if (stato.da.treno && stato.rete.treni.copertura[luogo(stato.da.treno).paese] !== "buona") {
+    if (vale("treno") && stato.da.treno && stato.rete.treni.copertura[luogo(stato.da.treno).paese] !== "buona") {
       frasi.push("I dati dei treni di questo paese sono parziali.");
     }
+    const lunghi = vale("treno") && stato.fase === "tappe" ? treniTroppoLunghi(stato.mete, stato.filtri.durata) : 0;
+    if (lunghi) frasi.push(`${lunghi === 1 ? "Un treno nascosto" : `${lunghi} treni nascosti`} perché oltre le ${stato.filtri.durata} ore: il limite è in Opzioni.`);
   }
   pagina.avviso.hidden = !frasi.length;
   pagina.avviso.textContent = frasi.join(" ");
@@ -541,14 +576,22 @@ function riempiPunti(campo, mezzo) {
 // I filtri stanno chiusi: il pulsante dice quanti sono accesi, cosi' una lista corta non sembra un buco nei dati.
 function disegnaFiltri() {
   const { filtri } = stato;
-  const accesi = [filtri.mezzo, filtri.paese, filtri.durata, !filtri.attive, !filtri.stagionali].filter(Boolean).length;
+  const accesi = [filtri.paese, !filtri.attive, !filtri.stagionali].filter(Boolean).length;
   pagina.apriFiltri.textContent = accesi ? `Filtri · ${accesi}` : "Filtri";
   pagina.apriFiltri.setAttribute("aria-expanded", String(stato.filtriAperti));
   pagina.filtri.hidden = !stato.filtriAperti;
-  pagina.filtroMezzo.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mezzo === filtri.mezzo)));
-  pagina.soloTreni.forEach((e) => { e.hidden = !stato.rete.treni; });
   riempiPunti(pagina.puntoAereo, "aereo");
   riempiPunti(pagina.puntoTreno, "treno");
+}
+
+// Tutti, Aerei o Treni: sempre in vista sopra la lista, con quante mete ci sono per ognuno.
+function disegnaMezzi(mete) {
+  pagina.soloTreni.forEach((e) => { e.hidden = !stato.rete.treni; });
+  pagina.filtroMezzo.forEach((bottone) => {
+    const { mezzo } = bottone.dataset;
+    bottone.setAttribute("aria-pressed", String(mezzo === stato.filtri.mezzo));
+    bottone.querySelector(".quante").textContent = mete.filter((m) => !mezzo || m.mezzo === mezzo).length;
+  });
 }
 
 function disegnaLista() {
@@ -558,14 +601,15 @@ function disegnaLista() {
   pagina.cercaMeta.placeholder = `Cerca tra ${visibili.length} mete`;
   pagina.filtroAttive.textContent = `Voli attivi ${attive}`;
   pagina.filtroStagionali.textContent = `Stagionali ${stagionali}`;
+  disegnaMezzi(filtraMete(stato.mete, { ...stato.filtri, mezzo: "" }));
   pagina.lista.replaceChildren(...visibili.map((m) => rigaMeta(m)));
   if (!stato.da.aereo && !stato.da.treno) mostraNessunaPartenza();
   else if (visibili.length) mostraVuoto("");
   else mostraVuoto(stato.mete.length ? "Nessuna meta con questa ricerca o questi filtri." : "Da qui nessuna meta diretta.");
 }
 
-function ritorniAttuali() {
-  return trovaRitorni(stato.rete, partenza(), stato.mete, stato.raggio);
+function ritorniAttuali(mezzo = stato.filtri.mezzo) {
+  return trovaRitorni(stato.rete, partenza(), stato.mete.filter((m) => !mezzo || m.mezzo === mezzo), stato.raggio);
 }
 
 function disegnaListaRitorni() {
@@ -574,9 +618,10 @@ function disegnaListaRitorni() {
   pagina.domandaTesto.textContent = `Come torni a ${casa}?`;
   pagina.raggioTesto.textContent = `${testoRitorni(dentro.length, stato.raggio)} da casa`;
   pagina.raggio.value = stato.raggio;
+  disegnaMezzi(ritorniAttuali("").dentro);
   pagina.lista.replaceChildren(...dentro.map((meta) => rigaMeta(meta, casa)));
   if (!stato.da.aereo && !stato.da.treno) mostraNessunaPartenza();
-  else mostraVuoto(dentro.length ? "" : `Nessun ritorno diretto entro ${stato.raggio} km: prova ad allargare il raggio.`);
+  else mostraVuoto(dentro.length ? "" : `Nessun ritorno diretto${stato.filtri.mezzo ? ` in ${stato.filtri.mezzo}` : ""} entro ${stato.raggio} km: prova ad allargare il raggio.`);
 }
 
 // L'itinerario: una citta' sotto l'altra, e in mezzo come ci si arriva.
@@ -594,7 +639,19 @@ function voceTappa({ id }, i) {
   return voce;
 }
 
-function voceTratta({ da, a, mezzo, meta, spostamento }) {
+// Tra dove arrivo e dove riparto: i chilometri e un omino, perche' come si fanno il sito non lo sa.
+function voceSpostamento({ a, km }, mezzo) {
+  const voce = crea("li", "spostamento");
+  const omino = crea("span", "omino");
+  omino.setAttribute("role", "img");
+  omino.setAttribute("aria-label", "per conto tuo");
+  omino.title = "Per conto tuo";
+  omino.append(icona("piedi"));
+  voce.append(crea("span", null, `${km} km`), omino, crea("span", "spostamento-dove", `fino a ${mezzo === "treno" ? nomeFermata(stato.rete, a.id) : testoLuogo(a)}`));
+  return voce;
+}
+
+function voceTratta({ da, a, mezzo, meta }) {
   const voce = crea("li", mezzo ? "tratta" : "tratta tratta-buco");
   if (!mezzo) {
     voce.append(crea("span", "tratta-mezzo", "?"), crea("span", "tratta-dettagli", "Tratta da scegliere"));
@@ -602,7 +659,6 @@ function voceTratta({ da, a, mezzo, meta, spostamento }) {
   }
   const inTreno = mezzo === "treno";
   const testo = crea("div");
-  if (spostamento) testo.append(crea("span", "tratta-cambio", `${spostamento.km} km per conto tuo fino a ${inTreno ? nomeFermata(stato.rete, da.id) : testoLuogo(da)}`));
   if (!meta) {
     testo.append(crea("span", "tratta-dettagli", "Questa tratta non è più nei dati."));
   } else {
@@ -611,10 +667,10 @@ function voceTratta({ da, a, mezzo, meta, spostamento }) {
     testo.append(crea("span", "tratta-tempi", `${durata ? circa + durata : "durata non nota"} · ${meta.km ? circa + testoKm(meta.km) : "km non noti"}`));
     const veloce = veloceDaDire(meta);
     testo.append(crea("span", "tratta-dettagli", [
-      inTreno ? "" : `${da.id} > ${a.id}`, testoCompagnie(meta), meta.voliSett ? `${meta.voliSett} voli/sett` : "",
+      inTreno ? `${nomeFermata(stato.rete, da.id)} > ${nomeFermata(stato.rete, a.id)}` : `${da.id} > ${a.id}`, testoCompagnie(meta), testoFrequenza(meta),
       veloce ? `il più veloce ${testoDurata(veloce)}` : "",
     ].filter(Boolean).join(" · ")));
-    const avvertenze = [testoStato(meta), testoGiorniTreno(meta)].filter(Boolean).join(" · ");
+    const avvertenze = testoStato(meta);
     if (avvertenze) testo.append(crea("span", "meta-avvertenza", avvertenze));
     if (meta.giorni) testo.append(pallini(meta.giorni));
   }
@@ -626,13 +682,18 @@ function segnoMezzo(mezzo) {
   const segno = crea("span", "tratta-mezzo");
   segno.setAttribute("role", "img");
   segno.setAttribute("aria-label", `in ${mezzo}`);
-  segno.append(icona(mezzo));
+  segno.append(tessera(mezzo));
   return segno;
 }
 
 function disegnaItinerario() {
   const riepilogo = riepilogoGiro(stato.rete, stato.tappe);
-  const voci = stato.tappe.flatMap((tappa, i) => (i ? [voceTratta(riepilogo.tratte[i - 1]), voceTappa(tappa, i)] : [voceTappa(tappa, i)]));
+  const voci = stato.tappe.flatMap((tappa, i) => {
+    if (!i) return [voceTappa(tappa, i)];
+    const tratta = riepilogo.tratte[i - 1];
+    const cammino = tratta.spostamento ? [voceSpostamento(tratta.spostamento, tratta.mezzo)] : [];
+    return [...cammino, voceTratta(tratta), voceTappa(tappa, i)];
+  });
   pagina.itinerario.replaceChildren(...voci);
   const chiuso = stato.fase === "chiuso";
   pagina.riepilogo.hidden = !chiuso;
@@ -963,7 +1024,6 @@ function ricomincia() {
   stato.filtri = filtriIniziali();
   pagina.filtroAttive.setAttribute("aria-pressed", "true");
   pagina.filtroStagionali.setAttribute("aria-pressed", String(impostazioni.stagionali));
-  pagina.filtroDurata.value = String(DURATA_INIZIALE);
   pagina.campo.value = "";
   chiudiSuggerimenti();
   aggiornaTogli();
@@ -987,6 +1047,7 @@ function selezionaMeta(chiave) {
 function aggiornaFiltri() {
   const visibili = filtraMete(stato.mete, stato.filtri);
   if (!visibili.some((m) => m.chiave === stato.selezionata)) stato.selezionata = null;
+  disegnaAvviso();
   disegnaFiltri();
   disegnaLista();
   disegnaRotte(true);
@@ -1004,15 +1065,12 @@ pagina.filtroPaese.addEventListener("change", () => {
   stato.filtri.paese = pagina.filtroPaese.value;
   aggiornaFiltri();
 });
-pagina.filtroDurata.addEventListener("change", () => {
-  stato.filtri.durata = Number(pagina.filtroDurata.value);
-  aggiornaFiltri();
-});
 pagina.mezzoAereo.addEventListener("click", () => scegliPartenzaIn("aereo"));
 pagina.mezzoTreno.addEventListener("click", () => scegliPartenzaIn("treno"));
 pagina.filtroMezzo.forEach((bottone) => bottone.addEventListener("click", () => {
   stato.filtri.mezzo = bottone.dataset.mezzo;
-  aggiornaFiltri();
+  if (stato.fase === "ritorno") cambiaRaggio(true);
+  else aggiornaFiltri();
 }));
 pagina.apriFiltri.addEventListener("click", () => {
   stato.filtriAperti = !stato.filtriAperti;
@@ -1091,6 +1149,7 @@ function disegnaImpostazioni() {
   pagina.opzioneRaggio.value = impostazioni.raggio;
   pagina.opzioneRaggioTesto.textContent = `Raggio di ritorno predefinito: ${impostazioni.raggio} km`;
   pagina.opzioneStagionali.checked = impostazioni.stagionali;
+  pagina.opzioneDurata.value = String(impostazioni.durata);
 }
 
 function salvaOpzioni() {
@@ -1105,6 +1164,13 @@ pagina.opzioneRaggio.addEventListener("input", () => {
   // Il raggio vale subito, a meno che non si stia gia' scegliendo un ritorno con il proprio cursore.
   if (stato.fase !== "ritorno") stato.raggio = impostazioni.raggio;
   disegnaImpostazioni();
+  salvaOpzioni();
+});
+
+pagina.opzioneDurata.addEventListener("change", () => {
+  impostazioni.durata = Number(pagina.opzioneDurata.value);
+  stato.filtri.durata = impostazioni.durata;
+  if (partenza() && stato.fase === "tappe") disegnaPannello();
   salvaOpzioni();
 });
 

@@ -7,6 +7,7 @@
   --testo: #E6EDF3;
   --secondario: #9AA4B2;
   --attiva: #4FA3FF;
+  --treno: #F07FC4;
   --stagionale: #F2A33A;
   --ritorno: #3DD68C;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -135,6 +136,13 @@ a { color: var(--testo); }
 
 .codice { font: 600 14px var(--font-codice); }
 .icona { flex: none; width: 18px; height: 18px; fill: currentColor; }
+.icona-aereo { color: var(--attiva); }
+.icona-treno { color: var(--treno); }
+
+/* Il segno del mezzo: stessa grandezza, l'aereo tondo e il treno quadrato come sulla mappa */
+.tessera { display: flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; }
+.tessera-aereo { border-radius: 50%; background: rgb(79 163 255 / 0.16); }
+.tessera-treno { border-radius: 8px; background: rgb(240 127 196 / 0.16); }
 .nascosta-in-pagina { display: none !important; }
 
 /* Il viaggio in una riga: le tappe si cambiano nell'itinerario */
@@ -186,10 +194,11 @@ a { color: var(--testo); }
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 2px solid var(--testo);
   border-radius: 50%;
-  background: var(--testo);
-  color: var(--sfondo);
+  background: var(--sfondo);
 }
+.icona-mappa-treno { border-radius: 6px; }
 .icona-mappa .icona { width: 14px; height: 14px; }
 
 .legenda {
@@ -208,7 +217,10 @@ a { color: var(--testo); }
   font-size: 12px;
 }
 .voce-legenda { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.linea { display: block; flex: none; width: 18px; height: 0; border-top: 2px solid var(--attiva); }
+.linea { position: relative; display: block; flex: none; width: 18px; height: 0; border-top: 2px solid var(--attiva); }
+.linea-treno { border-top-color: var(--treno); }
+.linea-attiva::after, .linea-treno::after { position: absolute; top: -5px; left: 5px; width: 8px; height: 8px; background: var(--treno); content: ""; }
+.linea-attiva::after { border-radius: 50%; background: var(--attiva); }
 .linea-stagionale { border-top: 2px dashed var(--stagionale); }
 .linea-giro { border-top: 3px solid var(--testo); }
 .linea-dentro { border-top-color: var(--ritorno); }
@@ -318,11 +330,13 @@ a { color: var(--testo); }
   cursor: pointer;
 }
 .tappa-togli:hover { color: var(--testo); }
-.tratta { display: flex; gap: 12px; margin-left: 10px; padding: 4px 0 8px 14px; border-left: 2px solid var(--testo); }
+.tratta { display: flex; gap: 10px; margin-left: 10px; padding: 4px 0 8px 14px; border-left: 2px solid var(--testo); }
 .tratta-buco { border-left-style: dashed; }
-.tratta-mezzo { flex: none; width: 18px; color: var(--secondario); font-weight: 700; text-align: center; }
+.tratta-mezzo { flex: none; width: 32px; color: var(--secondario); font-weight: 700; text-align: center; }
 .tratta-tempi { display: block; font-size: 14px; font-weight: 500; }
-.tratta-cambio { display: block; margin-bottom: 4px; font-size: 13px; }
+.spostamento { display: flex; align-items: center; gap: 4px; margin-left: 10px; padding: 4px 0 6px 14px; border-left: 2px dotted var(--secondario); font-size: 13px; }
+.omino { display: flex; }
+.spostamento-dove { color: var(--secondario); }
 .tratta-dettagli { display: block; color: var(--secondario); font-size: 13px; }
 
 .domanda { border-top: 1px solid var(--bordo); }
@@ -342,8 +356,27 @@ a { color: var(--testo); }
 
 .filtri { display: grid; gap: 8px; margin: 0 12px 10px; padding: 10px; border: 1px solid var(--bordo); border-radius: 10px; }
 .gruppo-mezzi { display: flex; gap: 6px; }
+.scelta-mezzo { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 12px 10px; border: 1px solid var(--bordo); border-radius: 10px; overflow: hidden; }
+.scelta-mezzo button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--tocco);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--secondario);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scelta-mezzo button + button { border-left: 1px solid var(--bordo); }
+.scelta-mezzo button[aria-pressed="true"] { background: var(--bordo); color: var(--testo); }
+.scelta-mezzo button:focus-visible { outline-offset: -2px; }
+.quante { color: var(--secondario); font-size: 12px; font-weight: 500; }
 .scelta { display: grid; grid-template-columns: 120px 1fr; align-items: center; color: var(--secondario); font-size: 13px; }
-.scelta select {
+.scelta select, .opzione select {
   width: 100%;
   min-width: 0;
   min-height: var(--tocco);
@@ -422,9 +455,10 @@ a { color: var(--testo); }
 }
 .meta:hover { background: rgb(255 255 255 / 0.03); }
 .meta[aria-expanded="true"] { background: var(--bordo); }
-.segno { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--attiva); }
-.segno .codice { font-size: 12px; }
-.meta.stagionale .segno { color: var(--stagionale); }
+.segno { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--secondario); }
+.segno .codice { font-size: 11px; }
+.meta.stagionale .icona { color: var(--stagionale); }
+.meta.stagionale .tessera { background: rgb(242 163 58 / 0.16); }
 .meta-nome { font-weight: 500; }
 .meta-paese { color: var(--secondario); font-weight: 400; }
 .meta-dettagli { display: block; margin-top: 2px; color: var(--secondario); font-size: 13px; }
@@ -432,7 +466,6 @@ a { color: var(--testo); }
 .meta .giorni, .tratta .giorni { margin-top: 6px; }
 .meta-voli { color: var(--secondario); font-size: 12px; font-weight: 500; white-space: nowrap; }
 
-.meta.ritorno-riga .segno { color: var(--ritorno); }
 .meta-vicino { display: block; margin-top: 2px; color: var(--ritorno); font-size: 13px; font-weight: 500; }
 .scegli {
   flex: none;
@@ -494,6 +527,7 @@ a { color: var(--testo); }
 .opzione { display: block; margin-top: 16px; padding: 12px; border: 1px solid var(--bordo); border-radius: 10px; cursor: pointer; }
 .opzione-nome { display: block; font-weight: 500; }
 .opzione-spiega { display: block; margin-top: 2px; color: var(--secondario); font-size: 13px; }
+.opzione select { margin-top: 8px; }
 .opzione-spunta { display: flex; align-items: flex-start; gap: 12px; min-height: var(--tocco); }
 .opzione-spunta input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--ritorno); }
 

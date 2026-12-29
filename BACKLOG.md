@@ -7,6 +7,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
 | 33 | 2026-12-29 | Sito | Funzione | Approvato | M | Statistiche del viaggio più ricche. Richiesta di Davide: oggi sono scarne. |
+| 37 | 2026-12-29 | Sito | Miglioria | Aperto | M | Mappa più riconoscibile: oggi è così vuota che è difficile trovare i posti. Richiesta di Davide. Per esempio nomi dei paesi e delle città principali, che aumentano ingrandendo, senza servizi esterni. |
 | 34 | 2026-12-29 | Treni | Verifica | Aperto | P | Vienna-Milano non c'è in nessuna delle fonti controllate (Austria, Trenitalia, Trenord, Svizzera, DELFI, Italo). Non confermato se nel 2027 il notturno circoli: da riguardare al prossimo aggiornamento. |
 | 36 | 2026-12-29 | Dati | Verifica | Aperto | M | Collegamenti in un verso solo, segnalati da Davide: 503 voli su 18.601 (34 attivi, gli altri quasi tutti stagionali) e 2.310 treni su 55.628. Il sito li segnala. Da capire a campione quanti sono errori. |
 | 21 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 5, "Torna a casa" con quattro gruppi. Il volo con uno scalo si sovrappone al punto 17: da fare insieme. |
@@ -17,7 +18,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 | 28 | 2026-12-29 | Progetto | Decisione | In discussione | G | Autobus a lunga percorrenza. Idea di Davide, da valutare dopo i treni. |
 | 29 | 2026-12-29 | Dati | Verifica | Aperto | P | Aeroporti che oggi fanno città da soli ma servono una città vicina: Hahn (Francoforte), Shannon (Limerick), Billund, East Midlands. Da rivedere con i treni in `dati/correzioni_citta.json`. |
 | 26 | 2026-12-29 | Sito | Decisione | In discussione | G | Revamp grafico, a parte e dopo i treni. |
-| 17 | 2026-11-01 | Sito | Funzione | Aperto | M | Chiudere il giro con una tappa intermedia: quando scegli il rientro, mostrare anche gli aeroporti raggiungibili dall'ultima tappa che hanno un volo diretto verso la base (la partenza o un aeroporto nel raggio). Richiesta di Davide. |
+| 17 | 2026-11-01 | Sito | Funzione | Aperto | M | Chiudere il giro con una tappa intermedia: quando scegli il rientro, mostrare anche gli aeroporti raggiungibili dall'ultima tappa che hanno un volo diretto verso la base (la partenza o un aeroporto nel raggio), per capire quale tappa si può raggiungere e porta anche a casa. Richiesta di Davide, ripetuta il 29 dicembre 2026. Ora vale anche per i treni: da fare con il 21. |
 | 1 | 2026-11-01 | Dati | Verifica | Aperto, tocca a Davide | P | Controllare le rotte di Torino nell'allegato del report sul PC di casa. Non blocca la 0.1.0. |
 | 15 | 2026-11-01 | Dati | Miglioria | Aperto | P | Rotte normali su Wikipedia da aeroporti che omaxim non vede mai (circa 340 nell'ultima prova): oggi sono escluse, perché senza conferma possono essere vecchie. Si perdono alcune rotte vere di aeroporti piccoli. |
 | 16 | 2026-11-01 | Dati | Miglioria | Aperto | P | Filtro "voli sospesi" di Wikipedia: scarta anche pagine con sospensioni parziali (LED, MSQ, DME, LGG...), che perdono solo le stagionali da Wikipedia. Restano alcune stagionali ucraine (11) da pagine che non lo dichiarano. |
@@ -29,6 +30,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 38 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.7 | M | Richieste di Davide: scelta aerei o treni sempre in vista, durata massima in Opzioni, aspetto diverso ma stesse informazioni per i due mezzi, omino al posto di "per conto tuo". |
 | 32 | 2026-12-29 | Sito | Funzione | Chiuso in 0.7.0-treni.6 | G | Sito centrato sul viaggio: itinerario in verticale, tappe come città, una lista sola per aerei e treni, filtri chiusi. Da provare. Comprende in parte il 26. |
 | 35 | 2026-12-29 | Treni | Correzione | Chiuso in 0.7.0-treni.4 | P | Togliendo una tappa il sito metteva un treno mai scelto. Ora chiede. Insieme: partenza da una stazione, Ricomincia visibile, treni rari nascosti. |
 | 20 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.3 | G | Tappa 4, selettore Aereo / Treno e percorso misto. |

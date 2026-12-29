@@ -182,7 +182,7 @@ Formato di un volo nei file giornalieri: `[meta, compagnia, numero, partenza, ar
 
 Tema scuro, mobile first, font Inter (codici IATA in JetBrains Mono), touch target di almeno 44 px. Colori come variabili CSS, un colore = un significato:
 - sfondo `#0E1116`, superfici `#161B22`, bordi `#2A313C`, testo `#E6EDF3`, secondario `#9AA4B2`
-- blu `#4FA3FF` = rotta attiva
+- blu `#4FA3FF` = rotta aerea attiva; sul ramo treni rosa `#F07FC4` = treno
 - arancio `#F2A33A` tratteggiato = stagionale o annunciata
 - bianco spesso = tratte già nel giro
 - verde `#3DD68C` = ritorni dentro il raggio; grigio = possibili ma fuori raggio
@@ -245,7 +245,10 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - Si propone la città di vendita con più treni, non la più vicina: la stazione dentro l'aeroporto ha pochi treni e resta in elenco.
 - **Il sito non inventa tratte** (segnalato da Davide): `togliTappa` lascia `mezzo: null`, `modiDiretti` elenca i collegamenti veri e sceglie l'utente. Finché c'è un buco il pannello mostra solo quella domanda.
 - Il selettore Aereo/Treno c'è solo prima della partenza. Il mezzo scelto resta anche dopo Ricomincia.
-- **Viaggio al centro (dalla 0.7.0-treni.6, chiesto da Davide):** il pannello è un itinerario in verticale (`disegnaItinerario`), poi una domanda alla volta ("Dove vai da Milano?") con aerei e treni in una lista sola (`meteInsieme`). `stato.da` e `stato.punti` sono `{ aereo, treno }`, perché i due mezzi possono partire da posti diversi. Filtri e scelta di aeroporto o stazione sono dietro "Filtri"; ricerca e filtro per mezzo si azzerano a ogni tappa.
+- **Viaggio al centro (dalla 0.7.0-treni.6, chiesto da Davide):** il pannello è un itinerario in verticale (`disegnaItinerario`), poi una domanda alla volta ("Dove vai da Milano?") con aerei e treni in una lista sola (`meteInsieme`). `stato.da` e `stato.punti` sono `{ aereo, treno }`, perché i due mezzi possono partire da posti diversi. Paese, stagionali e scelta di aeroporto o stazione sono dietro "Filtri"; ricerca e filtro per mezzo si azzerano a ogni tappa.
+- **Aerei e treni (dalla 0.7.0-treni.7, chiesto da Davide):** aspetto diverso ma stesse informazioni negli stessi posti. Aereo tondo e blu, treno quadrato e rosa (`tessera`, `Quadrato`, `coloreMeta`). La frequenza viene da `testoFrequenza`: "voli/sett" o "giorni/sett", dove 7 vuol dire almeno 26 giorni su 28. I pallini dei giorni restano solo ai voli, perché dei treni sappiamo quanti giorni ma non quali.
+- "Tutti / Aerei / Treni" è sempre in vista sopra la lista, anche nel ritorno. La durata massima dei treni sta in Opzioni, non tocca i ritorni e l'avviso dice sempre quanti treni nasconde: un limite nascosto aveva già fatto sparire Vienna-Venezia.
+- Lo spostamento tra aeroporto e stazione si scrive con i km e un omino, senza "per conto tuo".
 - Il nome di una tappa è la città (`nomeTappa`), la più vicina tra quelle con cui l'aeroporto è venduto: BGY si legge Bergamo.
 - `modiDiretti` guarda anche gli arrivi nella stessa città: da Bucarest a Zurigo il volo arriva a ZRH e non in centro. Senza, il sito negava un volo vero.
 - I treni sotto i 4 giorni su 28 stanno nel file ma il sito non li mostra (`MINIMO_GIORNI` in `sito/rete.js`): sono circa il 3%, per esempio Ulm-Udine 2 giorni su 28.

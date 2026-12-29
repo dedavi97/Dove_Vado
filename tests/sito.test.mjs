@@ -6,11 +6,11 @@ import { test } from "node:test";
 import {
   cercaAeroporti, contaPartenze, controllaDati, distanzaKm, filtraMete, IMPOSTAZIONI_INIZIALI, leggiChangelog,
   leggiImpostazioni, meteDa, nomeCitta, nomePaese, normalizza, paesiDelleMete, puntiArco, salvaImpostazioni, testoData,
-  testoDurata, testoGiorni, testoKm, testoMete, testoRitorni, testoStato, testoTotale, testoTratte, testoVicino,
+  testoDurata, testoGiorni, testoKm, testoMete, testoRitorni, testoStato, testoTotale, testoTratte, testoVicino, treniTroppoLunghi,
 } from "../sito/logica.js";
 import {
   cercaLuoghi, controllaTreni, creaRete, meteDaLuogo, meteInsieme, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete,
-  modiDiretti, testoGiorniTreno, testoLuogo, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
+  modiDiretti, testoFrequenza, testoLuogo, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 
 // I giri di soli aerei si scrivono come elenco di codici: ogni volo parte dalla tappa prima.
@@ -360,12 +360,12 @@ test("impostazioni: senza nulla di salvato valgono quelle iniziali", () => {
 
 test("impostazioni: si salvano e si rileggono", () => {
   const memoria = memoriaFinta();
-  assert.equal(salvaImpostazioni(memoria, { raggio: 300, stagionali: false }), true);
-  assert.deepEqual(leggiImpostazioni(memoria), { raggio: 300, stagionali: false });
+  assert.equal(salvaImpostazioni(memoria, { raggio: 300, stagionali: false, durata: 6 }), true);
+  assert.deepEqual(leggiImpostazioni(memoria), { raggio: 300, stagionali: false, durata: 6 });
 });
 
 test("impostazioni: valori rovinati non rompono nulla", () => {
-  for (const guasto of ["non json", "null", '{"raggio":9999}', '{"raggio":"x","stagionali":"si"}', '{"raggio":-10}']) {
+  for (const guasto of ["non json", "null", '{"raggio":9999}', '{"raggio":"x","stagionali":"si"}', '{"raggio":-10}', '{"durata":7}', '{"durata":"6"}']) {
     assert.deepEqual(leggiImpostazioni(memoriaFinta(guasto)), IMPOSTAZIONI_INIZIALI, guasto);
   }
   assert.equal(leggiImpostazioni(memoriaFinta('{"raggio":127,"stagionali":false}')).raggio, 130);
@@ -582,6 +582,8 @@ test("filtro durata: toglie i treni lunghi, tiene quelli senza durata, non tocca
   const filtri = { attive: true, stagionali: true, paese: "", durata: 2 };
   assert.deepEqual(filtraMete(meteDaLuogo(RETE, "g4", "treno"), filtri).map((m) => m.id), ["g3"]);
   assert.equal(filtraMete(meteDaLuogo(RETE, "g4", "treno"), { ...filtri, durata: 0 }).length, 2);
+  assert.equal(treniTroppoLunghi(meteDaLuogo(RETE, "g4", "treno"), 2), 1, "quelli nascosti si contano, per dirlo");
+  assert.equal(treniTroppoLunghi(meteDaLuogo(RETE, "g4", "treno"), 0), 0);
   assert.equal(filtraMete(meteDaLuogo(RETE, "OTP", "aereo"), filtri).length, meteDaLuogo(RETE, "OTP", "aereo").length);
 });
 
@@ -657,11 +659,13 @@ test("treni sotto un giorno a settimana: non si vedono; gli altri dicono quanto 
   const con = (giorni) => creaRete(MISTI, { ...TRENI, mete: { g1: [["g4", 198, 258, 280, [0], [0], giorni]] } });
   assert.equal(meteDaLuogo(con(3), "g1", "treno").length, 0);
   assert.equal(puntiDiPartenza(con(3), "MXP", "treno").scelto, null);
-  const testo = (giorni) => testoGiorniTreno(meteDaLuogo(con(giorni), "g1", "treno")[0]);
-  assert.equal(testo(4), "circa 1 giorno a settimana");
-  assert.equal(testo(13), "circa 3 giorni a settimana");
-  assert.equal(testo(25), "circa 6 giorni a settimana");
-  assert.equal(testo(28), "");
+  const testo = (giorni) => testoFrequenza(meteDaLuogo(con(giorni), "g1", "treno")[0]);
+  assert.equal(testo(4), "1 giorno/sett");
+  assert.equal(testo(13), "3 giorni/sett");
+  assert.equal(testo(25), "6 giorni/sett");
+  assert.equal(testo(28), "7 giorni/sett");
+  assert.equal(testoFrequenza({ mezzo: "aereo", voliSett: 34 }), "34 voli/sett");
+  assert.equal(testoFrequenza({ mezzo: "aereo", voliSett: null }), "", "vuoto, mai zero");
 });
 
 test("ricerca: aeroporti e citta' insieme, il codice esatto resta primo", () => {

@@ -72,10 +72,10 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js` e `sito/ret
 - filtri, testi, linee curve e file dati sbagliato;
 - togliere una tappa: ultima, partenza, A > B > A, in mezzo con la tratta che resta da scegliere e i modi diretti veri;
 - chiudere il giro: distanze, ritorni dentro e fuori dal raggio, limite esatto, rotte nascoste, riepilogo, km e tempi totali;
-- aerei e treni: da dove si riparte e la città proposta, perché non c'è nulla, durata frequente e più veloce, filtro durata, durata e km vuoti e mai zero;
+- aerei e treni: da dove si riparte e la città proposta, perché non c'è nulla, durata frequente e più veloce, durata massima e quanti treni nasconde, durata e km vuoti e mai zero;
 - giro misto: spostamenti e totali, una tappa tolta in mezzo;
 - collegamenti in un verso solo segnalati, e i casi veri Vienna-Venezia, Salisburgo-Venezia, Groningen-Guernsey;
-- treni sotto un giorno a settimana nascosti, e quanto spesso passano gli altri;
+- treni sotto un giorno a settimana nascosti, e quanto spesso passano gli altri, scritto come per i voli;
 - aerei e treni in una lista sola, nome della tappa come città, ricerca e filtro per mezzo;
 - senza il file dei treni, o con un file rotto, restano i soli aerei;
 - changelog letto dal file vero, impostazioni salvate, rovinate o senza memoria;

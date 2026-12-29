@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.7 · 29 dicembre 2026
+
+Versione di prova: aerei e treni si riconoscono a colpo d'occhio.
+
+- "Tutti", "Aerei" e "Treni" sono tre pulsanti sempre in vista sopra la lista, con quante mete ci sono. Valgono anche per il ritorno.
+- Gli aerei sono blu e tondi, i treni rosa e quadrati: sulla mappa, nella lista e nell'itinerario. Le informazioni sono nello stesso posto per tutti e due, compreso quanto spesso passano ("34 voli/sett", "5 giorni/sett").
+- La durata massima dei treni è passata in "Opzioni" e resta salvata. Se nasconde qualche treno, il sito lo scrive.
+- Il tratto tra aeroporto e stazione ora è solo chilometri e un omino.
+
 ## 0.7.0-treni.6 · 29 dicembre 2026
 
 Versione di prova: al centro c'è il viaggio, non più l'aereo.

@@ -289,11 +289,11 @@ export function puntiTratta(da, a, mezzo) {
   return mezzo === "treno" ? [[da.lat, da.lon], [a.lat, a.lon]] : puntiArco(da, a);
 }
 
-// "3 giorni su 7": quanto spesso c'e' un treno. Vuoto se c'e' quasi ogni giorno.
-export function testoGiorniTreno(meta) {
-  if (meta.mezzo !== "treno" || meta.giorniSu28 >= 26) return "";
-  const giorni = Math.min(6, Math.round(meta.giorniSu28 / 4));
-  return giorni === 1 ? "circa 1 giorno a settimana" : `circa ${giorni} giorni a settimana`;
+// Quanto spesso passa, per tutti e due i mezzi: "34 voli/sett" o "3 giorni/sett". I treni si contano a giorni.
+export function testoFrequenza(meta) {
+  if (meta.mezzo !== "treno") return meta.voliSett ? `${meta.voliSett} voli/sett` : "";
+  const giorni = meta.giorniSu28 >= 26 ? 7 : Math.min(6, Math.round(meta.giorniSu28 / 4));
+  return giorni === 1 ? "1 giorno/sett" : `${giorni} giorni/sett`;
 }
 
 // Il treno piu' veloce, da dire solo se differisce di oltre mezz'ora da quelli piu' frequenti.

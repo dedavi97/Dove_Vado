@@ -236,7 +236,8 @@ export function leggiChangelog(testo) {
   return versioni;
 }
 
-export const IMPOSTAZIONI_INIZIALI = { raggio: 150, stagionali: true };
+export const IMPOSTAZIONI_INIZIALI = { raggio: 150, stagionali: true, durata: 0 };
+export const DURATE_TRENO = [0, 2, 4, 6, 10]; // ore; 0 = nessun limite: con 6 Venezia-Salisburgo si vedeva e il ritorno no
 const CHIAVE_IMPOSTAZIONI = "dove_volo_impostazioni";
 
 // La memoria del browser puo' mancare o dare errore: allora valgono i valori iniziali.
@@ -247,6 +248,7 @@ export function leggiImpostazioni(memoria) {
     return {
       raggio: raggio >= 0 && raggio <= 400 ? Math.round(raggio / 10) * 10 : IMPOSTAZIONI_INIZIALI.raggio,
       stagionali: typeof salvate.stagionali === "boolean" ? salvate.stagionali : IMPOSTAZIONI_INIZIALI.stagionali,
+      durata: DURATE_TRENO.includes(salvate.durata) ? salvate.durata : IMPOSTAZIONI_INIZIALI.durata,
     };
   } catch {
     return { ...IMPOSTAZIONI_INIZIALI };
@@ -260,6 +262,11 @@ export function salvaImpostazioni(memoria, impostazioni) {
   } catch {
     return false;
   }
+}
+
+// Quanti treni toglie il limite nelle opzioni: va detto, o sembrerebbe che quei collegamenti non esistano.
+export function treniTroppoLunghi(mete, durata) {
+  return durata ? mete.filter((m) => m.mezzo === "treno" && m.durata > durata * 60).length : 0;
 }
 
 export function filtraMete(mete, filtri) {

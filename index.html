@@ -30,12 +30,9 @@
     </div>
 
     <nav id="giro" class="giro" aria-label="Il tuo giro" hidden>
-      <div id="giro-riga" class="giro-riga">
-        <ol id="catena" class="catena"></ol>
-        <button id="ricomincia" class="ricomincia" type="button" title="Cancella tutto il giro">&#8635; Ricomincia</button>
-      </div>
+      <p id="giro-nomi" class="giro-nomi"></p>
       <p id="giro-totale" class="giro-totale"></p>
-      <p id="messaggio-giro" class="messaggio-giro" role="status" hidden></p>
+      <button id="ricomincia" class="ricomincia" type="button" title="Cancella tutto il viaggio">&#8635; Ricomincia</button>
     </nav>
 
     <div class="schede" role="tablist" aria-label="Sezioni del sito">
@@ -57,31 +54,51 @@
       <span id="legenda-giro" class="voce-legenda" hidden><i class="linea linea-giro"></i>Il tuo giro</span>
     </aside>
 
-    <section id="pannello" class="pannello" aria-label="Mete dirette">
+    <section id="pannello" class="pannello" aria-label="Il tuo viaggio e le mete dirette">
       <div class="pannello-testa">
         <button id="maniglia" class="maniglia" type="button" aria-label="Allarga o riduci il pannello">
           <span class="maniglia-segno"></span>
           <span id="titolo" class="pannello-titolo">Caricamento dei dati...</span>
         </button>
-        <button id="chiudi-giro" class="azione azione-testa" type="button" hidden>Chiudi il giro</button>
+        <button id="chiudi-giro" class="azione azione-testa" type="button" hidden>Torna a casa</button>
       </div>
-      <div id="buco" class="buco" role="group" aria-labelledby="buco-testo" hidden>
-        <p id="buco-testo"></p>
-        <div id="buco-scelte" class="buco-scelte"></div>
-      </div>
-      <div id="mezzi" class="mezzi" role="group" aria-label="Con cosa prosegui" hidden>
-        <button id="mezzo-aereo" class="mezzo" type="button" aria-pressed="true"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Aereo</button>
-        <button id="mezzo-treno" class="mezzo" type="button" aria-pressed="false"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treno</button>
-        <label id="pillola-da" class="pillola pillola-scelta">
-          <span class="nascosto">Da dove parti</span>
-          <select id="punto-da"></select>
-        </label>
-      </div>
-      <div id="filtri" class="filtri" hidden>
-        <button id="filtro-attive" class="pillola pillola-attive" type="button" aria-pressed="true">Attive</button>
-        <button id="filtro-stagionali" class="pillola pillola-stagionali" type="button" aria-pressed="true">Stagionali</button>
-        <label id="pillola-durata" class="pillola pillola-scelta" hidden>
-          <span class="nascosto">Durata del treno</span>
+      <div id="scorrimento" class="scorrimento">
+        <div id="mezzi" class="mezzi" role="group" aria-label="Con cosa parti" hidden>
+          <button id="mezzo-aereo" class="mezzo" type="button" aria-pressed="true"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Aereo</button>
+          <button id="mezzo-treno" class="mezzo" type="button" aria-pressed="false"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treno</button>
+        </div>
+        <ol id="itinerario" class="itinerario" aria-label="Itinerario" hidden></ol>
+        <section id="riepilogo" class="riepilogo" aria-label="Totali del viaggio" hidden>
+          <p id="riepilogo-totale" class="riepilogo-totale"></p>
+          <p id="riepilogo-fine" class="riepilogo-fine"></p>
+          <p class="riepilogo-nota">Il tempo è solo quello a bordo, senza soste né spostamenti tra stazione e aeroporto. Quello dei treni è il più frequente. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare.</p>
+          <button id="nuovo-viaggio" class="azione azione-neutra nuovo-viaggio" type="button">&#8635; Nuovo viaggio</button>
+        </section>
+        <div id="buco" class="buco" role="group" aria-labelledby="buco-testo" hidden>
+          <p id="buco-testo"></p>
+          <div id="buco-scelte" class="buco-scelte"></div>
+        </div>
+        <div id="azioni-rientro" class="azioni-rientro" hidden>
+          <button id="annulla-rientro" class="azione azione-neutra" type="button">Annulla il rientro</button>
+          <button id="cambia-ritorno" class="azione" type="button" hidden>Cambia il ritorno</button>
+        </div>
+        <div id="domanda" class="domanda" hidden>
+          <h2 id="domanda-testo"></h2>
+          <p id="avviso" class="avviso" hidden></p>
+          <div id="strumenti" class="strumenti">
+            <label for="cerca-meta" class="nascosto">Cerca una meta</label>
+            <input id="cerca-meta" type="search" autocomplete="off" spellcheck="false">
+            <button id="apri-filtri" class="pillola" type="button" aria-expanded="false" aria-controls="filtri">Filtri</button>
+          </div>
+          <div id="filtri" class="filtri" hidden>
+            <div class="gruppo-mezzi solo-treni" role="group" aria-label="Mezzo">
+              <button class="mezzo" type="button" data-mezzo="" aria-pressed="true">Tutti</button>
+              <button class="mezzo" type="button" data-mezzo="aereo" aria-pressed="false">Aereo</button>
+              <button class="mezzo" type="button" data-mezzo="treno" aria-pressed="false">Treno</button>
+            </div>
+            <label class="scelta">Aerei da <select id="punto-aereo"></select></label>
+            <label class="scelta solo-treni">Treni da <select id="punto-treno"></select></label>
+            <label class="scelta solo-treni">Durata del treno
           <select id="filtro-durata">
             <option value="2">Fino a 2 ore</option>
             <option value="4">Fino a 4 ore</option>
@@ -89,33 +106,21 @@
             <option value="10">Fino a 10 ore</option>
             <option value="0" selected>Qualsiasi durata</option>
           </select>
-        </label>
-        <label class="pillola pillola-scelta">
-          <span class="nascosto">Paese</span>
-          <select id="filtro-paese"></select>
-        </label>
-      </div>
-      <div id="ritorno" class="ritorno" hidden>
-        <label for="raggio" id="raggio-testo" class="raggio-testo"></label>
-        <input id="raggio" class="raggio" type="range" min="0" max="400" step="10" value="150">
-      </div>
-      <p id="avviso" class="avviso" hidden></p>
-      <div id="azioni-rientro" class="azioni-rientro" hidden>
-        <button id="annulla-rientro" class="azione azione-neutra" type="button">Annulla il rientro</button>
-        <button id="cambia-ritorno" class="azione" type="button" hidden>Cambia il ritorno</button>
-      </div>
-      <div class="scorrimento">
+            </label>
+            <label class="scelta">Paese <select id="filtro-paese"></select></label>
+            <div class="gruppo-mezzi">
+              <button id="filtro-attive" class="pillola pillola-attive" type="button" aria-pressed="true">Voli attivi</button>
+              <button id="filtro-stagionali" class="pillola pillola-stagionali" type="button" aria-pressed="true">Stagionali</button>
+            </div>
+          </div>
+          <div id="ritorno" class="ritorno" hidden>
+            <label for="raggio" id="raggio-testo" class="raggio-testo"></label>
+            <input id="raggio" class="raggio" type="range" min="0" max="400" step="10" value="150">
+          </div>
+        </div>
         <p id="vuoto" class="vuoto" hidden></p>
         <div id="vuoto-azioni" class="vuoto-azioni" hidden></div>
         <ul id="lista" class="lista"></ul>
-        <section id="riepilogo" class="riepilogo" aria-label="Riepilogo del giro" hidden>
-          <h2 id="riepilogo-titolo"></h2>
-          <ol id="riepilogo-tratte" class="tratte"></ol>
-          <p id="riepilogo-totale" class="riepilogo-totale"></p>
-          <p id="riepilogo-fine" class="riepilogo-fine"></p>
-          <p class="riepilogo-nota">Il tempo è solo quello a bordo, senza soste né spostamenti tra stazione e aeroporto. Quello dei treni è il più frequente. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare.</p>
-          <button id="nuovo-viaggio" class="azione azione-neutra nuovo-viaggio" type="button">&#8635; Nuovo viaggio</button>
-        </section>
         <footer id="fonti" class="fonti"></footer>
       </div>
     </section>
@@ -151,23 +156,23 @@
       <h3>Come si costruisce un giro</h3>
       <ol class="passi">
         <li><strong>Scegli se parti in aereo o in treno</strong>, poi da dove: scrivi una città, un aeroporto o un codice, oppure tocca un punto sulla mappa.</li>
-        <li><strong>Aggiungi le tappe</strong> con il pulsante "+" o toccando il punto della meta. Sopra la lista scegli se proseguire in aereo o in treno.</li>
-        <li><strong>Chiudi il giro</strong>: scegli quanto lontano dalla partenza puoi arrivare e poi il volo o il treno di ritorno.</li>
+        <li><strong>Aggiungi le tappe</strong> con il pulsante "+" o toccando il punto sulla mappa. Aerei e treni diretti sono nella stessa lista, e il viaggio cresce sopra, tappa dopo tappa.</li>
+        <li><strong>Torna a casa</strong>: scegli quanto lontano dalla partenza puoi arrivare e poi il volo o il treno di ritorno.</li>
         <li><strong>Leggi il riepilogo</strong>: ogni tratta con compagnie, giorni, chilometri e tempo di viaggio, più i totali.</li>
       </ol>
 
       <h3>Aerei e treni insieme</h3>
       <ul class="elenco">
-        <li><strong>Atterri e prosegui in treno:</strong> tocca "Treno". Il sito propone la città dell'aeroporto e nell'elenco "Da..." trovi le altre vicine, con la distanza. Da Malpensa, per esempio, Milano a 40 km o Gallarate a 6.</li>
-        <li><strong>Arrivi in treno e prosegui in aereo:</strong> tocca "Aereo" e scegli l'aeroporto. Da Milano trovi Malpensa, Linate e Bergamo.</li>
-        <li><strong>Se non c'è quello che cerchi,</strong> in fondo allo stesso elenco puoi cercare più lontano.</li>
+        <li><strong>Tocca una meta</strong> per vedere tutte le compagnie, i chilometri e i giorni in cui vola.</li>
+        <li><strong>Atterri e prosegui in treno:</strong> il sito propone la città dell'aeroporto. Da Malpensa, per esempio, i treni di Milano, a 40 km. In "Filtri" puoi scegliere un'altra stazione, come Gallarate a 6 km.</li>
+        <li><strong>Arrivi in treno e prosegui in aereo:</strong> in "Filtri" scegli l'aeroporto. Da Milano trovi Malpensa, Linate e Bergamo. Dallo stesso elenco puoi cercare più lontano.</li>
         <li><strong>Il tratto tra aeroporto e stazione</strong> è per conto tuo: il sito ti dice i chilometri, ma non come farlo, e non lo conta nei totali.</li>
         <li><strong>Solo treni diretti.</strong> La durata è quella più frequente; se un treno è più veloce di oltre mezz'ora, lo trovi scritto. Gli orari non ci sono. I treni che passano meno di una volta a settimana non si vedono. Se vuoi evitare i viaggi lunghi, puoi limitare la durata.</li>
       </ul>
 
       <h3>Cambiare idea</h3>
       <ul class="elenco">
-        <li><strong>Togliere una tappa:</strong> tocca la × sulla tappa. Le altre restano, e il sito ti chiede come andare tra le due rimaste vicine. Non sceglie mai al posto tuo.</li>
+        <li><strong>Togliere una tappa:</strong> tocca la × accanto alla tappa, nell'itinerario. Le altre restano, e il sito ti chiede come andare tra le due rimaste vicine. Non sceglie mai al posto tuo.</li>
         <li><strong>Annullare il rientro:</strong> "Annulla il rientro" toglie il ritorno e ti riporta ad aggiungere tappe.</li>
         <li><strong>Cambiare solo il ritorno:</strong> "Cambia il ritorno", nel riepilogo.</li>
         <li><strong>Ricominciare:</strong> "Ricomincia" cancella tutto il giro, senza chiedere conferma.</li>

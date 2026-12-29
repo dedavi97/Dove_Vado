@@ -264,6 +264,8 @@ export function salvaImpostazioni(memoria, impostazioni) {
 
 export function filtraMete(mete, filtri) {
   return mete.filter((meta) => {
+    if (filtri.mezzo && meta.mezzo !== filtri.mezzo) return false;
+    if (filtri.testo && !normalizza(`${meta.citta} ${meta.id} ${nomePaese(meta.paese)}`).includes(normalizza(filtri.testo))) return false;
     if (filtri.paese && meta.paese !== filtri.paese) return false;
     if (meta.mezzo === "treno") return !filtri.durata || !meta.durata || meta.durata <= filtri.durata * 60;
     return meta.stato === "attiva" ? filtri.attive : filtri.stagionali;

@@ -2,6 +2,17 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.6 · 29 dicembre 2026
+
+Versione di prova: al centro c'è il viaggio, non più l'aereo.
+
+- Il viaggio si legge dall'alto in basso come un itinerario: le tappe e, tra una e l'altra, come ci arrivi.
+- Le tappe sono città: leggi "Milano" e sotto, in piccolo, l'aeroporto.
+- Una domanda alla volta: "Dove vai da Milano?". Aerei e treni sono nella stessa lista, con le città più collegate in cima e un campo per cercare.
+- I filtri e la scelta di aeroporto e stazione stanno dietro il pulsante "Filtri". I dettagli di una meta si aprono toccandola.
+- "Chiudi il giro" ora si chiama "Torna a casa" e mostra insieme i ritorni in aereo e in treno.
+- Se togli una tappa, il sito trova anche i collegamenti che arrivano in un altro punto della stessa città. Per esempio il volo da Bucarest per l'aeroporto di Zurigo, se la tappa era Zurigo centro.
+
 ## 0.7.0-treni.5 · 29 dicembre 2026
 
 Versione di prova: collegamenti che sparivano, o che c'erano per sbaglio.

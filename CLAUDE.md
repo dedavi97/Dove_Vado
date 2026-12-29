@@ -244,11 +244,14 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - Partendo da un aeroporto e prendendo subito il treno altrove, la partenza del giro diventa quella città (`accoda` in `sito/app.js`). Partendo da una città e volando, la partenza resta la città.
 - Si propone la città di vendita con più treni, non la più vicina: la stazione dentro l'aeroporto ha pochi treni e resta in elenco.
 - **Il sito non inventa tratte** (segnalato da Davide): `togliTappa` lascia `mezzo: null`, `modiDiretti` elenca i collegamenti veri e sceglie l'utente. Finché c'è un buco il pannello mostra solo quella domanda.
-- Prima della partenza il selettore sceglie se partire da un aeroporto o da una stazione. Il mezzo scelto resta anche dopo Ricomincia.
+- Il selettore Aereo/Treno c'è solo prima della partenza. Il mezzo scelto resta anche dopo Ricomincia.
+- **Viaggio al centro (dalla 0.7.0-treni.6, chiesto da Davide):** il pannello è un itinerario in verticale (`disegnaItinerario`), poi una domanda alla volta ("Dove vai da Milano?") con aerei e treni in una lista sola (`meteInsieme`). `stato.da` e `stato.punti` sono `{ aereo, treno }`, perché i due mezzi possono partire da posti diversi. Filtri e scelta di aeroporto o stazione sono dietro "Filtri"; ricerca e filtro per mezzo si azzerano a ogni tappa.
+- Il nome di una tappa è la città (`nomeTappa`), la più vicina tra quelle con cui l'aeroporto è venduto: BGY si legge Bergamo.
+- `modiDiretti` guarda anche gli arrivi nella stessa città: da Bucarest a Zurigo il volo arriva a ZRH e non in centro. Senza, il sito negava un volo vero.
 - I treni sotto i 4 giorni su 28 stanno nel file ma il sito non li mostra (`MINIMO_GIORNI` in `sito/rete.js`): sono circa il 3%, per esempio Ulm-Udine 2 giorni su 28.
 - Vienna-Udine è vero (Vienna-Venezia di giorno). Vienna-Milano non è in nessuna delle fonti controllate.
 - Il file dei treni si carica dopo quello dei voli: se manca, il selettore non compare e resta il sito con i soli aerei.
-- Il ritorno per ora usa il mezzo scelto nel selettore: i quattro gruppi sono la Tappa 5.
+- Il pulsante "Chiudi il giro" ora è "Torna a casa" e mostra insieme voli e treni diretti: i quattro gruppi sono la Tappa 5.
 
 **File dei treni (dalla 0.7.0-treni.2):**
 - Si è scelta la strada A, le coppie già pronte, e non la B proposta nel report: servono la durata più veloce e quella più frequente di ogni coppia, che le linee non danno. Pesa 0,6 MB compressi.

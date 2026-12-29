@@ -9,7 +9,7 @@ import {
   testoDurata, testoGiorni, testoKm, testoMete, testoRitorni, testoStato, testoTotale, testoTratte, testoVicino,
 } from "../sito/logica.js";
 import {
-  cercaLuoghi, controllaTreni, creaRete, meteDaLuogo, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete,
+  cercaLuoghi, controllaTreni, creaRete, meteDaLuogo, meteInsieme, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete,
   modiDiretti, testoGiorniTreno, testoLuogo, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 
@@ -517,7 +517,7 @@ const TRENI = {
 };
 const MISTI = {
   ...CHIUSURA,
-  citta: { g1: { nome: "Milano", aeroporti: ["MXP", "BGY"] }, g2: { nome: "Bergamo", aeroporti: ["BGY"] }, g3: { nome: "Torino", aeroporti: ["TRN"] } },
+  citta: { g1: { nome: "Milano", lat: 45.46, lon: 9.19, aeroporti: ["MXP", "BGY"] }, g2: { nome: "Bergamo", lat: 45.69, lon: 9.67, aeroporti: ["BGY"] }, g3: { nome: "Torino", lat: 45.07, lon: 7.69, aeroporti: ["TRN"] } },
 };
 const RETE = creaRete(MISTI, TRENI);
 const luoghi = ({ punti }) => punti.map((p) => p.luogo.id);
@@ -607,6 +607,42 @@ test("giro misto: tolta una tappa il treno e' da scegliere, e si vedono tutti i 
   assert.equal(riepilogo.durataCompleta, false);
   assert.match(testoTotale(riepilogo), /almeno 4 h 18 min/);
   assert.deepEqual(modiDiretti(RETE, "MXP", "g4").map((m) => [m.mezzo, m.da.id]), [["treno", "g1"]]);
+});
+
+test("dati veri: da Bucarest a Zurigo citta' si trova il volo per l'aeroporto di Zurigo", () => {
+  const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}`, import.meta.url), "utf-8"));
+  const rete = creaRete(leggi("dove_volo.json"), leggi("treni.json"));
+  const zurigo = Object.values(rete.luoghi).find((l) => l.tipo === "citta" && l.nome === "Zurigo");
+  const volo = modiDiretti(rete, "OTP", zurigo.id).find((m) => m.mezzo === "aereo" && m.da.id === "OTP");
+  assert.equal(volo.a.id, "ZRH");
+});
+
+test("aerei e treni in una lista sola: da dove parte ognuno, niente ritorno su se stessi", () => {
+  const mete = meteInsieme(RETE, { aereo: "OTP", treno: "g1" }, "g3");
+  assert.deepEqual(new Set(mete.map((m) => m.mezzo)), new Set(["aereo", "treno"]));
+  assert.ok(!mete.some((m) => m.id === "g3"));
+  assert.ok(mete.every((m) => m.da === (m.mezzo === "aereo" ? "OTP" : "g1")));
+  assert.equal(new Set(mete.map((m) => m.chiave)).size, mete.length);
+  const stati = mete.map((m) => m.stato === "attiva");
+  assert.deepEqual(stati, [...stati].sort((a, b) => b - a), "prima cio' che c'e' adesso");
+  assert.deepEqual(meteInsieme(creaRete(MISTI), { aereo: "TRN", treno: null }, "TRN").map((m) => m.id), ["OTP"]);
+});
+
+test("il nome della tappa e' la citta' piu' vicina, l'aeroporto resta a parte", () => {
+  const dati = { ...MISTI, citta: { g1: { nome: "Milan", lat: 45.46, lon: 9.19, aeroporti: ["MXP", "BGY"] }, g2: { nome: "Bergamo", lat: 45.69, lon: 9.67, aeroporti: ["BGY"] } } };
+  const { luoghi: l } = creaRete(dati, TRENI);
+  assert.deepEqual(["MXP", "BGY", "TRN", "g4"].map((id) => nomeTappa(l[id])), ["Milano", "Bergamo", "Torino", "Zurigo"]);
+  assert.equal(nomeTappa(creaRete(dati).luoghi.MXP), "Milano", "anche senza treni");
+  assert.equal(l.MXP.nome, "Milano Malpensa");
+});
+
+test("filtri: mezzo e ricerca nella lista", () => {
+  const mete = meteInsieme(RETE, { aereo: "OTP", treno: "g1" }, null);
+  const filtri = { attive: true, stagionali: true, paese: "", durata: 0, mezzo: "", testo: "" };
+  assert.ok(filtraMete(mete, { ...filtri, mezzo: "treno" }).every((m) => m.mezzo === "treno"));
+  assert.deepEqual(filtraMete(mete, { ...filtri, testo: "ZURI" }).map((m) => m.id), ["g4"]);
+  assert.deepEqual(filtraMete(mete, { ...filtri, testo: "mad" }).map((m) => m.id), ["MAD"]);
+  assert.deepEqual(filtraMete(mete, { ...filtri, testo: "svizzera" }).map((m) => m.id), ["g4"]);
 });
 
 test("solo andata: si segnala, per aerei e treni", () => {

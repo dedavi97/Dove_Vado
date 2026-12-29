@@ -6,8 +6,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
-| 32 | 2026-12-29 | Sito | Funzione | In discussione | G | Sito centrato sul viaggio e non sull'aereo, con un'interfaccia più leggera. Richiesta di Davide: l'attuale è "bella piena" e a volte difficile da interpretare. Comprende in parte il 26. |
-| 33 | 2026-12-29 | Sito | Funzione | In discussione | M | Statistiche del viaggio più ricche. Richiesta di Davide: oggi sono scarne. |
+| 33 | 2026-12-29 | Sito | Funzione | Approvato | M | Statistiche del viaggio più ricche. Richiesta di Davide: oggi sono scarne. |
 | 34 | 2026-12-29 | Treni | Verifica | Aperto | P | Vienna-Milano non c'è in nessuna delle fonti controllate (Austria, Trenitalia, Trenord, Svizzera, DELFI, Italo). Non confermato se nel 2027 il notturno circoli: da riguardare al prossimo aggiornamento. |
 | 36 | 2026-12-29 | Dati | Verifica | Aperto | M | Collegamenti in un verso solo, segnalati da Davide: 503 voli su 18.601 (34 attivi, gli altri quasi tutti stagionali) e 2.310 treni su 55.628. Il sito li segnala. Da capire a campione quanti sono errori. |
 | 21 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 5, "Torna a casa" con quattro gruppi. Il volo con uno scalo si sovrappone al punto 17: da fare insieme. |
@@ -30,6 +29,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 32 | 2026-12-29 | Sito | Funzione | Chiuso in 0.7.0-treni.6 | G | Sito centrato sul viaggio: itinerario in verticale, tappe come città, una lista sola per aerei e treni, filtri chiusi. Da provare. Comprende in parte il 26. |
 | 35 | 2026-12-29 | Treni | Correzione | Chiuso in 0.7.0-treni.4 | P | Togliendo una tappa il sito metteva un treno mai scelto. Ora chiede. Insieme: partenza da una stazione, Ricomincia visibile, treni rari nascosti. |
 | 20 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.3 | G | Tappa 4, selettore Aereo / Treno e percorso misto. |
 | 30 | 2026-12-29 | Treni | Decisione | Chiuso in 0.7.0-treni.3 | M | Aeroporti singoli, e luoghi vicini in elenco con la distanza: 50 km, allargabile. La città con cui l'aeroporto è venduto c'è sempre. |

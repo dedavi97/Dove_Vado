@@ -79,6 +79,25 @@ export function creaRete(dati, treni = null) {
     const regolari = righe.filter((riga) => riga[6] >= MINIMO_GIORNI);
     if (regolari.length) treniDa[luogoDi[codice]] = regolari;
   }
+  // Quanto e' grande una citta' come nodo: voli e treni insieme. Mette Parigi prima di un paesino, e Fiumicino accanto a Roma.
+  const nodi = {};
+  for (const [codice, vicini] of Object.entries(venduto)) {
+    if (luoghi[codice].tipo === "citta") nodi[codice] = vicini.reduce((n, a) => n + luoghi[a].partenze, (treniDa[codice] || []).length);
+  }
+  for (const l of Object.values(luoghi)) {
+    l.importanza = nodi[l.id] ?? Math.max(l.partenze + (treniDa[l.id] || []).length, ...(venduto[l.id] || []).map((c) => nodi[c] || 0));
+  }
+  // Il nome della tappa e' la citta': chi atterra a Malpensa e' a Milano. Tra due vale la piu' vicina, quindi BGY e' Bergamo.
+  const vicinanza = {};
+  for (const c of Object.values(dati.citta || {})) {
+    for (const a of c.aeroporti) {
+      const km = distanzaKm(luoghi[a], c);
+      if (km < (vicinanza[a] ?? Infinity) && !luoghi[a].nome.includes("(")) {
+        vicinanza[a] = km;
+        luoghi[a].citta = NOMI_ITALIANI[c.nome] || c.nome;
+      }
+    }
+  }
   // Quasi tutto va e torna: chi non lo fa va detto, prima che qualcuno ci costruisca un viaggio.
   const versi = new Set(dati.rotte.filter((x) => x.stato !== "nascosta").map((x) => `aereo ${x.da} ${x.a}`));
   for (const [da, righe] of Object.entries(treniDa)) righe.forEach((riga) => versi.add(`treno ${da} ${luogoDi[riga[0]]}`));
@@ -153,16 +172,35 @@ export function perCheNulla(rete, id, mezzo, raggio) {
   return `Nei nostri dati non ci sono stazioni con treni diretti entro ${raggio} km.`;
 }
 
+// Aerei e treni in una lista sola. Prima cio' che c'e' adesso, poi le citta' piu' collegate; aereo e treno per Roma vicini.
+export function meteInsieme(rete, da, escluso) {
+  const mete = ["aereo", "treno"].flatMap((mezzo) => (da[mezzo] ? meteDaLuogo(rete, da[mezzo], mezzo) : [])
+    .filter((m) => m.id !== escluso)
+    .map((m) => ({ ...m, da: da[mezzo], chiave: `${mezzo} ${m.id}`, importanza: rete.luoghi[m.id].importanza })));
+  return mete.sort((a, b) => (a.stato !== "attiva") - (b.stato !== "attiva")
+    || b.importanza - a.importanza || a.citta.localeCompare(b.citta, "it") || (a.durata || Infinity) - (b.durata || Infinity));
+}
+
+// Il nome della citta' in cui ci si trova, senza l'aeroporto.
+export function nomeTappa(luogo) {
+  return luogo.citta || luogo.nome;
+}
+
 export function trattaDiretta(rete, da, a, mezzo) {
   return meteDaLuogo(rete, da, mezzo).find((m) => m.id === a) || null;
 }
 
 // Tutti i modi diretti per andare da un posto a un altro, anche partendo da un aeroporto o una stazione vicini.
 // `vicino`: si parte proprio da li' o dalla sua citta' (Milano per Malpensa), e va proposto per primo.
+// `a` puo' essere un altro punto della stessa citta': a Zurigo si va in treno in centro, ma il volo arriva a ZRH.
 export function modiDiretti(rete, da, a, raggio = VICINO_KM) {
+  const arrivi = [a, ...(rete.venduto[a] || [])].filter((id) => id !== da);
   return ["aereo", "treno"].flatMap((mezzo) => puntiDiPartenza(rete, da, mezzo, raggio).punti
-    .map((p) => ({ mezzo, da: p.luogo, distanza: p.distanza, vicino: p.luogo.id === da || p.venduto, meta: trattaDiretta(rete, p.luogo.id, a, mezzo) }))
-    .filter((m) => m.meta && m.da.id !== a));
+    .flatMap((p) => arrivi.map((id) => ({
+      mezzo, da: p.luogo, a: rete.luoghi[id], distanza: p.distanza, vicino: p.luogo.id === da || p.venduto,
+      meta: trattaDiretta(rete, p.luogo.id, id, mezzo),
+    })))
+    .filter((m) => m.meta && !arrivi.includes(m.da.id)));
 }
 
 export function trattaDaScegliere(tappe) {

@@ -44,7 +44,7 @@ a { color: var(--testo); }
   white-space: nowrap;
 }
 
-/* Barra in alto. Telefono: marchio e schede, poi ricerca o catena. Computer: una riga sola. */
+/* Barra in alto. Telefono: marchio e schede, poi ricerca o nomi del viaggio. Computer: una riga sola. */
 .testata {
   position: relative;
   z-index: 20;
@@ -137,56 +137,11 @@ a { color: var(--testo); }
 .icona { flex: none; width: 18px; height: 18px; fill: currentColor; }
 .nascosta-in-pagina { display: none !important; }
 
-/* Il giro: catena delle tappe e totali */
-.giro { flex: 1 1 100%; order: 4; min-width: 0; }
-.giro-riga { display: flex; align-items: center; gap: 4px; }
-.catena {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
-}
-.catena::-webkit-scrollbar { display: none; }
-.catena li { display: flex; flex: none; align-items: center; gap: 3px; }
-.catena-mezzo { display: flex; color: var(--secondario); }
-.tappa {
-  display: flex;
-  align-items: center;
-  min-height: var(--tocco);
-  padding-left: 10px;
-  border: 1px solid var(--testo);
-  border-radius: 22px;
-}
-.tappa-nome { overflow: hidden; max-width: 150px; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.tappa-togli {
-  width: 30px;
-  min-height: var(--tocco);
-  border: 0;
-  background: none;
-  color: var(--secondario);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
-.tappa-togli:hover { color: var(--testo); }
-.tappa-prossima {
-  display: flex;
-  align-items: center;
-  min-height: var(--tocco);
-  padding: 0 10px;
-  border: 1px dashed var(--bordo);
-  border-radius: 22px;
-  color: var(--secondario);
-  font-size: 13px;
-  white-space: nowrap;
-}
+/* Il viaggio in una riga: le tappe si cambiano nell'itinerario */
+.giro { display: grid; flex: 1 1 100%; grid-template-columns: 1fr auto; order: 4; column-gap: 10px; align-items: center; min-width: 0; }
+.giro-nomi { overflow: hidden; margin: 0; font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .ricomincia {
+  grid-area: 1 / 2 / 3 / 3;
   flex: none;
   min-height: var(--tocco);
   padding: 0 12px;
@@ -201,7 +156,6 @@ a { color: var(--testo); }
 .ricomincia:hover { color: var(--testo); }
 .giro-totale { margin: 2px 0 0; color: var(--secondario); font-size: 13px; }
 .giro-totale:empty { display: none; }
-.messaggio-giro { margin: 4px 0 0; color: var(--stagionale); font-size: 13px; }
 
 /* Mappa */
 .principale { position: relative; flex: 1; min-height: 0; }
@@ -326,7 +280,6 @@ a { color: var(--testo); }
 .buco-scelte { display: flex; flex-wrap: wrap; gap: 6px; }
 .buco-scelte .azione { padding: 0 12px; font-size: 13px; }
 .buco-scelta { display: inline-flex; align-items: center; gap: 6px; }
-.catena-buco { padding: 0 4px; color: var(--testo); font-weight: 700; }
 .nuovo-viaggio { width: 100%; margin-top: 12px; }
 .mezzi { display: flex; flex: none; gap: 6px; padding: 0 12px 8px; }
 .mezzo {
@@ -347,7 +300,60 @@ a { color: var(--testo); }
 .mezzo[aria-pressed="true"] { border-color: var(--testo); color: var(--testo); }
 .mezzo .icona { width: 16px; height: 16px; }
 
-.filtri { display: flex; flex: none; gap: 6px; padding: 0 12px 8px; }
+.itinerario { margin: 0; padding: 0 12px 8px; list-style: none; }
+.tappa { display: flex; align-items: center; min-height: var(--tocco); }
+.tappa::before { flex: none; width: 10px; height: 10px; margin: 0 14px 0 6px; border-radius: 50%; background: var(--testo); content: ""; }
+.tappa-testo { flex: 1; min-width: 0; }
+.tappa-nome { display: block; font-size: 16px; font-weight: 600; }
+.tappa-dove { display: block; color: var(--secondario); font-size: 12px; }
+.tappa-togli {
+  flex: none;
+  width: var(--tocco);
+  height: var(--tocco);
+  border: 0;
+  background: none;
+  color: var(--secondario);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tappa-togli:hover { color: var(--testo); }
+.tratta { display: flex; gap: 12px; margin-left: 10px; padding: 4px 0 8px 14px; border-left: 2px solid var(--testo); }
+.tratta-buco { border-left-style: dashed; }
+.tratta-mezzo { flex: none; width: 18px; color: var(--secondario); font-weight: 700; text-align: center; }
+.tratta-tempi { display: block; font-size: 14px; font-weight: 500; }
+.tratta-cambio { display: block; margin-bottom: 4px; font-size: 13px; }
+.tratta-dettagli { display: block; color: var(--secondario); font-size: 13px; }
+
+.domanda { border-top: 1px solid var(--bordo); }
+.domanda h2 { margin: 0; padding: 12px 12px 6px; font-size: 16px; font-weight: 600; }
+.strumenti { display: flex; gap: 8px; padding: 0 12px 10px; }
+.strumenti input {
+  flex: 1;
+  min-width: 0;
+  height: var(--tocco);
+  padding: 0 12px;
+  border: 1px solid var(--bordo);
+  border-radius: 10px;
+  background: var(--sfondo);
+  font-size: 16px;
+}
+.strumenti input::placeholder { color: var(--secondario); }
+
+.filtri { display: grid; gap: 8px; margin: 0 12px 10px; padding: 10px; border: 1px solid var(--bordo); border-radius: 10px; }
+.gruppo-mezzi { display: flex; gap: 6px; }
+.scelta { display: grid; grid-template-columns: 120px 1fr; align-items: center; color: var(--secondario); font-size: 13px; }
+.scelta select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tocco);
+  padding: 0 8px;
+  border: 1px solid var(--bordo);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--testo);
+  font-size: 14px;
+}
 .pillola {
   display: inline-flex;
   flex: none;
@@ -365,18 +371,6 @@ a { color: var(--testo); }
 }
 .pillola-attive[aria-pressed="true"] { border-color: var(--attiva); color: var(--attiva); }
 .pillola-stagionali[aria-pressed="true"] { border-color: var(--stagionale); color: var(--stagionale); }
-.pillola-scelta { flex: 1; min-width: 0; padding: 0; }
-.pillola-scelta select {
-  width: 100%;
-  min-height: 42px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 22px;
-  background: var(--superficie);
-  color: var(--testo);
-  cursor: pointer;
-}
-
 .ritorno { flex: none; padding: 0 12px; }
 .raggio-testo { display: block; font-size: 14px; font-weight: 500; }
 .raggio {
@@ -390,7 +384,7 @@ a { color: var(--testo); }
 
 .avviso { flex: none; margin: 0 12px 8px; color: var(--secondario); font-size: 13px; }
 
-.scorrimento { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.scorrimento { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .vuoto { margin: 0; padding: 12px 12px 20px; color: var(--secondario); }
 
 .vuoto-azioni { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 20px; }
@@ -416,26 +410,29 @@ a { color: var(--testo); }
   display: grid;
   flex: 1;
   grid-template-columns: 40px 1fr auto;
-  column-gap: 6px;
+  align-items: start;
+  column-gap: 8px;
   min-width: 0;
-  min-height: 64px;
-  padding: 8px 8px 8px 12px;
+  min-height: 60px;
+  padding: 10px 8px 10px 12px;
   border: 0;
   background: none;
   text-align: left;
   cursor: pointer;
 }
 .meta:hover { background: rgb(255 255 255 / 0.03); }
-.meta[aria-pressed="true"] { background: var(--bordo); }
-.meta .codice { color: var(--attiva); }
-.meta.stagionale .codice { color: var(--stagionale); }
+.meta[aria-expanded="true"] { background: var(--bordo); }
+.segno { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--attiva); }
+.segno .codice { font-size: 12px; }
+.meta.stagionale .segno { color: var(--stagionale); }
 .meta-nome { font-weight: 500; }
 .meta-paese { color: var(--secondario); font-weight: 400; }
 .meta-dettagli { display: block; margin-top: 2px; color: var(--secondario); font-size: 13px; }
-.meta-destra { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.meta-voli { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.meta-avvertenza { display: block; margin-top: 2px; color: var(--stagionale); font-size: 13px; }
+.meta .giorni, .tratta .giorni { margin-top: 6px; }
+.meta-voli { color: var(--secondario); font-size: 12px; font-weight: 500; white-space: nowrap; }
 
-.meta.ritorno-riga .codice { color: var(--ritorno); }
+.meta.ritorno-riga .segno { color: var(--ritorno); }
 .meta-vicino { display: block; margin-top: 2px; color: var(--ritorno); font-size: 13px; font-weight: 500; }
 .scegli {
   flex: none;
@@ -454,20 +451,7 @@ a { color: var(--testo); }
 }
 .scegli:hover { background: rgb(61 214 140 / 0.1); }
 
-.riepilogo { padding: 12px; border-top: 1px solid var(--bordo); }
-.riepilogo h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
-.tratte { margin: 0; padding: 0; list-style: none; }
-.tratta { padding: 8px 10px; border: 1px solid var(--bordo); border-radius: 10px; }
-.tratta + .tratta { margin-top: 6px; }
-.tratta-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.tratta-nome { min-width: 0; font-weight: 600; }
-.tratta-tempi { flex: none; font-size: 13px; font-weight: 600; text-align: right; white-space: nowrap; }
-.tratta-nome .icona { vertical-align: -4px; }
-.tratta-cambio { margin: 0 0 6px; color: var(--testo); font-size: 13px; }
-.tratta-citta { display: block; margin-top: 1px; color: var(--secondario); font-size: 13px; }
-.tratta-stagionale { color: var(--stagionale); }
-.tratta .giorni { margin-top: 6px; }
-.tratta-dettagli { display: block; margin-top: 2px; color: var(--secondario); font-size: 13px; }
+.riepilogo { padding: 0 12px 12px; }
 .riepilogo-totale {
   display: flex;
   justify-content: space-between;
@@ -522,10 +506,7 @@ a { color: var(--testo); }
   .testata { flex-wrap: nowrap; padding-top: 6px; padding-bottom: 6px; }
   .marchio { flex-direction: row; align-items: baseline; gap: 6px; }
   .ricerca { flex: 0 1 380px; order: 2; }
-  .giro { flex: 1 1 auto; order: 2; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
-  .giro-riga { flex: 1 1 auto; min-width: 0; }
-  .giro-totale { flex: none; margin: 0; order: 3; }
-  .messaggio-giro { flex: 1 1 100%; order: 4; margin: 2px 0 4px; }
+  .giro { flex: 1 1 auto; order: 2; }
   .schede { order: 3; }
   .scheda { padding: 0 12px; font-size: 14px; }
   .mappa { left: 400px; }

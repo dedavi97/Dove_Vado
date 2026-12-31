@@ -2,7 +2,7 @@
 
 Aggiornato il 31 dicembre 2026.
 
-**Versione:** online la 0.12.3, pronta sul PC la 0.14.0. Il sito è online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/). Si costruisce un viaggio in più tappe con voli, treni, autobus e traghetti diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
+**Versione:** 0.14.0. Il sito è online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/). Si costruisce un viaggio in più tappe con voli, treni, autobus e traghetti diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
 
 | Tappa | Stato |
 |---|---|
@@ -22,7 +22,7 @@ Aggiornato il 31 dicembre 2026.
 
 **Fatti il 31 dicembre:** "Tutti" in partenza (0.11.0) e viaggi salvati (0.12.0), provati da Davide.
 
-**In corso:** export (#39), pronto sul ramo `feature/condividi`, da vedere con Davide.
+**Da provare:** Condividi (#39), online: manca la prova di Davide da un telefono vero, soprattutto con più immagini insieme.
 
 **Prossimi, nell'ordine:** aggiornamento automatico (#54), nome nuovo e 1.0 (#25).
 

@@ -370,7 +370,7 @@ Dalla 0.12.0, in `main` dalla 0.12.3. Quanti se ne vuole, senza scadenza, con no
 
 ## Condividere
 
-Dalla 0.13.0, ramo `feature/condividi`. Davide ha chiesto l'immagine della lista e quella della mappa: stanno in una sola, alta e stretta, con i totali e la mappa in alto e l'itinerario sotto. Dalla 0.14.0 si può scegliere un pezzo solo (Davide): mappa, lista, statistiche o testo.
+Dalla 0.13.0, in `main` dalla 0.14.0. Davide ha chiesto l'immagine della lista e quella della mappa: stanno in una sola, alta e stretta, con i totali e la mappa in alto e l'itinerario sotto. Dalla 0.14.0 si può scegliere un pezzo solo (Davide): mappa, lista, statistiche o testo.
 
 - Solo a viaggio completo. Niente PDF né calendario: senza orari servono a poco.
 - L'immagine si disegna da capo, non si fotografa la pagina: è uguale da telefono e da PC. Le frasi vengono da `descriviTappa` e `descriviTratta`, le stesse dell'itinerario; forme e misure invece sono ripetute in `immagine.js`: un mezzo nuovo va aggiunto anche lì.

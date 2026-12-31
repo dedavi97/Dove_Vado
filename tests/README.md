@@ -1,6 +1,6 @@
 # Test · Dove_Volo
 
-Per eseguirli tutti avvia `Esegui_Test.bat`. Nessun test usa la rete.
+Per eseguirli tutti avvia `Esegui_Test.bat`. Nessuno di questi test usa la rete. La prova nel browser è a parte: `Prova_Sito.bat`.
 
 ## Scanner: `test_scanner.py`
 
@@ -87,8 +87,27 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - changelog letto dal file vero, impostazioni salvate, rovinate o senza memoria;
 - il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.
 
+## Prova nel browser: `prova_browser.mjs`
+
+Si avvia con `Prova_Sito.bat` e dura circa 20 secondi. Serve Node 22 o più nuovo e Chrome (o Edge). Apre il sito di questa cartella in un Chrome invisibile, a misura di telefono e di computer, e lo usa con tocchi simulati. Scarica solo i font di Google, come il sito vero.
+
+| Scenario | Cosa controlla |
+|---|---|
+| `partenza` | Suggerimenti, domanda, mappa inquadrata, partenza da una stazione |
+| `viaggio` | Torino > Bucarest > Tbilisi: zoom fermo, tappa in vista, almeno una meta visibile, ricerca e filtri |
+| `ultima_tappa` | Il filtro, il ritorno disegnato solo per la meta toccata, e da lì si torna davvero |
+| `ritorno` | Scelta, riepilogo, Cambia, Annulla, Ricomincia e Riprendi, tappa tolta senza inventare tratte |
+| `opzioni` | Le opzioni hanno effetto, le schede si aprono, la mappa non si sposta |
+| `senza_treni` | Senza il file dei treni resta il sito con i soli aerei |
+
+In ogni scenario: nessun errore nella pagina, niente che scorra di lato, pulsanti di almeno 44 px.
+
+- Un formato solo: `Prova_Sito.bat tel` oppure `pc`. Uno scenario solo: `Prova_Sito.bat --solo ritorno`.
+- Le schermate finiscono in `tests/schermate/`, che non va nel repo. **Vanno guardate:** i controlli non vedono se una cosa è brutta o confusa.
+- Va ripetuta a ogni versione che tocca il sito. Una funzione nuova aggiunge qui i suoi controlli.
+
 ## Cosa i test automatici non coprono
 
-Mappa, tocchi e pannello si controllano in un browser vero. Per ogni versione del sito fin qui è stato fatto con Chrome a schermo telefono e computer, con uno script non incluso nel repo: tocchi simulati, controllo che ogni tappa resti in vista, e soprattutto le schermate da guardare. Non è stato provato su un telefono vero. Vale la pena ripeterlo a ogni versione.
+Un telefono vero: la prova nel browser ne imita solo la misura e i tocchi. Trascinare il pannello, ingrandire con due dita e la tastiera vanno provati a mano.
 
 Il test delle fonti in `tools/test_fonti/` è uno strumento della Tappa 1, non un test automatico.

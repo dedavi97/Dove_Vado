@@ -29,3 +29,6 @@ Desktop.ini
 
 # Cache dello scanner: file scaricati, riscaricabili
 cache/
+
+# Schermate della prova in Chrome: si rifanno ogni volta
+tests/schermate/

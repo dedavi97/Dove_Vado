@@ -73,6 +73,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `tools/test_fonti/dati_scaricati/` | File scaricati (156 MB), ignorati da git, riscaricabili |
 | `tools/test_fonti_treni/` | Treni, Tappa 1: `citta.py` e `test_fonti_treni.py`. Il resto lo prende da `scanner/treni/`; i file scaricati (1,7 GB) sono in `cache/treni/`, ignorati da git |
 | `tests/` | Test del progetto, vedi `tests/README.md` |
+| `tests/prova_browser.mjs` | Prova del sito in un Chrome invisibile, telefono e PC. Le schermate vanno in `tests/schermate/`, ignorate da git |
 
 ## Comandi
 
@@ -81,6 +82,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 - Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze, `--solo-treni` aggiorna solo i treni (circa un minuto a file già scaricati).
 - Rifare i gruppi di aeroporti dopo una modifica alle correzioni: `Rifai_Citta.bat`. Non scarica le rotte e non pubblica.
 - Test automatici: `Esegui_Test.bat`. Scanner e test Python usano solo la libreria standard; i test del sito richiedono Node e vengono saltati se manca.
+- Prova del sito in Chrome: `Prova_Sito.bat`, circa 20 secondi. A ogni versione che tocca il sito va eseguita e le schermate vanno guardate. Opzioni: `tel`, `pc`, `--solo ritorno`.
 - Test delle fonti dei treni: `tools\test_fonti_treni\Test_Fonti_Treni.bat`, circa un minuto a file già scaricati. `--aggiorna` riscarica tutto. Le parole del report stanno in `note_report_treni.md`.
 - Test delle fonti: `tools\test_fonti\Test_Fonti.bat`. Aggiungi `--aggiorna` per riscaricare tutto. Usa solo la libreria standard di Python.
 - Per la parte a parole del report si cambia `note_report.md`, non `docs/REPORT_FONTI.md`, che viene riscritto a ogni esecuzione. Senza `note_report.md` (PC di lavoro) lo script scrive solo le tabelle.
@@ -309,7 +311,7 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - **Sfondo mappa:** CARTO ora chiede una chiave e stampa "API KEY REQUIRED" sulle tessere. Per questo lo sfondo è Natural Earth salvato nel sito: il mondo intero, perché a Davide una mappa tagliata ai bordi non va bene. I nomi ci sono dalla 0.7.0-treni.9.
 - **`maxBounds` di Leaflet:** se i limiti sono più piccoli di ciò che si vede allo zoom minimo, Leaflet ricentra la mappa e rovina l'inquadratura, soprattutto da telefono. `LIMITI_MAPPA` deve restare larga.
 - **Strati della mappa:** archi e punti usano lo stesso canvas `disegno`. Confini e nomi stanno in due riquadri sotto, `confini` e `nomi`, con `pointer-events: none`: uno strato sopra ai punti bloccherebbe i tocchi.
-- **Provare i tocchi con Chrome via CDP:** `Input.synthesizeTapGesture` non genera il clic, nemmeno su un link. Si usa `Input.dispatchTouchEvent`, con `touchStart` e `touchEnd`.
+- **Provare i tocchi con Chrome via CDP:** `Input.synthesizeTapGesture` non genera il clic, nemmeno su un link. Si usa `Input.dispatchTouchEvent`, con `touchStart` e `touchEnd`. Prima di toccare va aspettata la fine delle animazioni: scrivendo nel campo Partenza il pannello sale, e il tocco finiva sul posto vecchio.
 - **Altezza della mappa:** la catena e i suoi messaggi la cambiano senza che scatti `resize`. Prima di inquadrare va chiamato `aggiornaMisureMappa()`, altrimenti da telefono le tappe finiscono sotto il pannello.
 - **Nomi nei dati:** `citta` è in inglese. La traduzione è in `NOMI_ITALIANI` di `sito/logica.js`, con chiave il nome esatto nei dati (es. `Basel, Switzerland/Mulhouse`). `NOMI_AEROPORTI` dà il nome completo alle città con più aeroporti (Milano Malpensa, Londra Heathrow) e distingue due Brest. Se ne aggiungi uno nuovo con lo stesso nome, un test sui dati veri fallisce. BGY è "Milan" nei dati e l'aeroporto "Il Caravaggio": la parola Bergamo non ci sarebbe mai. Le ricerche vanno provate sui dati veri, non solo su dati finti.
 - **`dati/dove_volo.json` nel repo:** il primo l'ho creato con `--prova` e committato a parte. Dalla volta dopo lo aggiorna `Aggiorna_Dati.bat`.

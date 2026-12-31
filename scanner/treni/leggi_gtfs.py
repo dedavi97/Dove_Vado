@@ -86,7 +86,7 @@ def calendario(z, inizio):
     return maschere(da), primo, ultimo, da
 
 
-def leggi(id_fonte, percorso, uscita, inizio):
+def leggi(id_fonte, percorso, uscita, inizio, tipi=TRENI):
     z = zipfile.ZipFile(percorso)
     conti = Counter()
     servizi, primo, ultimo, da = calendario(z, inizio)
@@ -96,7 +96,7 @@ def leggi(id_fonte, percorso, uscita, inizio):
     linee = {}
     for r in righe(z, "routes.txt"):
         tipo = int(r["route_type"] or -1)
-        if tipo not in TRENI:
+        if tipo not in tipi:
             conti["linee non treno"] += 1
             continue
         azienda = aziende.get(r.get("agency_id") or "", unica)

@@ -1,0 +1,17 @@
+[
+  {"id": "eu-flixbus", "paese": "EU", "nome": "FlixBus Europa", "url": "https://gtfs.gis.flix.tech/gtfs_generic_eu.zip", "licenza": "ODbL", "pagina": "https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen-1"},
+  {"id": "tr-flixbus", "paese": "TR", "nome": "FlixBus Turchia (Kamil Koç)", "url": "https://gtfs.gis.flix.tech/gtfs_generic_turkey.zip", "licenza": "non indicata", "pagina": "https://www.flixbus.com.tr/"},
+  {"id": "eu-blablacar", "paese": "EU", "nome": "BlaBlaCar Bus", "url": "https://www.data.gouv.fr/api/1/datasets/r/fd54f81f-4389-4e73-be75-491133d011c3", "licenza": "ODbL", "pagina": "https://transport.data.gouv.fr/datasets/blablacar-bus-horaires-theoriques-et-temps-reel-du-reseau-europeen"},
+  {"id": "es-alsa", "paese": "ES", "nome": "ALSA", "url": "https://api.transitous.org/gtfs/es_ALSA-autobuses.gtfs.zip", "licenza": "non indicata", "pagina": "https://www.alsa.es/"},
+  {"id": "it-sicilia", "paese": "IT", "nome": "Pullman siciliani", "url": "https://api.transitous.org/gtfs/it_Sicilia-intercity-coaches.gtfs.zip", "licenza": "CC BY 4.0", "pagina": "https://it.mangonese.dev/"},
+  {"id": "lt-kautra", "paese": "LT", "nome": "Kautra", "url": "https://api.transitous.org/gtfs/lt_kautra.gtfs.zip", "licenza": "non indicata", "pagina": "https://www.stops.lt/kautra/"},
+  {"id": "lt", "paese": "LT", "nome": "Lituania, orario nazionale", "url": "https://api.transitous.org/gtfs/lt_visimarsrutai.gtfs.zip", "licenza": "non indicata", "pagina": "https://www.visimarsrutai.lt/"},
+  {"id": "ee", "paese": "EE", "nome": "Estonia, linee nazionali", "url": "https://api.transitous.org/gtfs/ee_kaugliinid.gtfs.zip", "licenza": "CC0", "pagina": "https://eu-gtfs.remix.com/"},
+  {"id": "cz", "paese": "CZ", "nome": "Cechia, orario nazionale", "url": "https://api.transitous.org/gtfs/cz_JDF-merged.gtfs.zip", "licenza": "CC BY 4.0", "pagina": "https://motis.obehy.cz/"},
+  {"id": "ie", "paese": "IE", "nome": "Irlanda, orario nazionale", "url": "https://api.transitous.org/gtfs/ie_transport-for-ireland.gtfs.zip", "licenza": "CC BY-SA 4.0", "pagina": "https://www.transportforireland.ie/"},
+  {"id": "gb-scozia", "paese": "GB", "nome": "Bus Open Data Service, Scozia", "url": "https://api.transitous.org/gtfs/gb_dft-bods-scotland.gtfs.zip", "licenza": "OGL 3.0", "pagina": "https://data.bus-data.dft.gov.uk/"},
+  {"id": "ua", "paese": "UA", "nome": "Ucraina, interurbani", "url": "https://api.transitous.org/gtfs/ua_intercity-suburban-bus.gtfs.zip", "licenza": "CC BY 4.0", "pagina": "https://transitous.org/sources/"},
+  {"id": "ua-vd", "paese": "UA", "nome": "VD Express", "url": "https://api.transitous.org/gtfs/ua_vdexpress.gtfs.zip", "licenza": "non indicata", "pagina": "https://transitous.org/sources/"},
+  {"id": "mk-galeb", "paese": "MK", "nome": "Galeb", "url": "https://api.transitous.org/gtfs/mk_AD-Galeb.gtfs.zip", "licenza": "non indicata", "pagina": "https://transitous.org/sources/"},
+  {"id": "al-showmebus", "paese": "AL", "nome": "ShowMeBus", "url": "https://api.transitous.org/gtfs/al_ShowMeBus.gtfs.zip", "licenza": "non indicata", "pagina": "https://transitous.org/sources/"}
+]

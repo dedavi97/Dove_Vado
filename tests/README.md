@@ -63,6 +63,15 @@ Serve solo Python, con file di orari finti creati al momento:
 | Lettura | Notturni oltre le 24, fermate dove si può solo scendere, orario mancante vuoto e mai zero, autobus esclusi |
 | Confini | Un treno spezzato si ricuce, anche se cambia numero ma la fonte lo dichiara; due treni diversi no, nemmeno se si incrociano nella stessa città; lo stesso treno in due fonti conta una volta anche con fusi diversi |
 
+## Autobus: `test_autobus.py`
+
+Serve solo Python, con orari finti:
+
+| Gruppo | Cosa controlla |
+|---|---|
+| Contenuto | Treni e corse brevi fuori, tratte interne tenute nell'UE e scartate fuori, giorni vuoti se l'orario copre una settimana, file dei treni e degli autobus non confusi |
+| File vero | Collegamenti di controllo nei due versi, Berna-Zurigo e Belgrado-Niš assenti, solo città dell'area |
+
 ## Sito: `sito.test.mjs`
 
 Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete.js` e `sito/nomi.js`, senza browser:

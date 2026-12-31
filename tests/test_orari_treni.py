@@ -9,10 +9,10 @@ from pathlib import Path
 from scanner.treni import analisi, leggi_gtfs
 
 STAZIONI = {"TO": ("Torino", 45.06, 7.68), "LY": ("Lyon", 45.76, 4.86), "PA": ("Paris", 48.84, 2.37),
-            "LO": ("London", 51.53, -0.13), "BX": ("Bruxelles", 50.84, 4.34)}
+            "LO": ("London", 51.53, -0.13), "BX": ("Bruxelles", 50.84, 4.34), "BI": ("Birmingham", 52.48, -1.89)}
 
 
-def crea(cartella, ident, corse, fuso="Europe/Paris", tipo=2, fermate_id=lambda s: s, prosegue=()):
+def crea(cartella, ident, corse, fuso="Europe/Paris", tipo=2, fermate_id=lambda s: s, prosegue=(), al="20271211", tipi=leggi_gtfs.TRENI):
     """corse: [(id, numero, [(stazione, arriva, parte, sale, scende)])]"""
     stop_times = ["trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type"]
     trips = ["route_id,service_id,trip_id,trip_short_name"]
@@ -28,11 +28,11 @@ def crea(cartella, ident, corse, fuso="Europe/Paris", tipo=2, fermate_id=lambda 
         z.writestr("trips.txt", "\n".join(trips))
         z.writestr("stop_times.txt", "\n".join(stop_times))
         z.writestr("calendar.txt", "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n"
-                                   "s,1,1,1,1,1,1,1,20261213,20271211\n")
+                                   f"s,1,1,1,1,1,1,1,20261213,{al}\n")
         z.writestr("stops.txt", "stop_id,stop_name,stop_lat,stop_lon,parent_station\n" + "\n".join(
             f"{fermate_id(s)},{n},{la},{lo}," for s, (n, la, lo) in STAZIONI.items()))
     uscita = Path(cartella) / f"{ident}.json"
-    leggi_gtfs.leggi(ident, percorso, uscita, date(2027, 1, 11))
+    leggi_gtfs.leggi(ident, percorso, uscita, date(2027, 1, 11), tipi)
     return json.loads(uscita.read_text(encoding="utf-8"))
 
 

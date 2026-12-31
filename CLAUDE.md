@@ -61,6 +61,8 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `scanner/citta.py` | Raggruppa gli aeroporti per città |
 | `dati/treni.json` | I collegamenti diretti in treno. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py` |
 | `scanner/treni/` | Treni: `fonti.json` (elenco e licenze), `scarica.py`, `leggi_gtfs.py`, `luoghi.py` (stazione > città), `analisi.py` (coppie e treni spezzati), `costruisci.py`, `differenze.py` |
+| `dati/autobus.json` | I collegamenti diretti in autobus. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py`, con tipo `dove_volo_autobus` |
+| `scanner/autobus/` | Autobus: `fonti.json` e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
 | `scanner/fonti.py` | Download e cache |
 | `scanner/area.py` | Aeroporti dell'area, eliporti, alias `MLH` |
 | `scanner/settimana.py` | Ricostruzione della settimana |
@@ -81,7 +83,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 
 - Aprire il sito: `Apri_Sito.bat`.
 - Sfondo della mappa: `tools\Prepara_Mappa.bat`, serve di rado.
-- Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze, `--solo-treni` aggiorna solo i treni (circa un minuto a file già scaricati).
+- Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze, `--solo-treni` e `--solo-autobus` aggiornano solo quelli (circa un minuto a file già scaricati).
 - Rifare i gruppi di aeroporti dopo una modifica alle correzioni: `Rifai_Citta.bat`. Non scarica le rotte e non pubblica.
 - Test automatici: `Esegui_Test.bat`. Scanner e test Python usano solo la libreria standard; i test del sito richiedono Node e vengono saltati se manca.
 - Prova del sito in Chrome: `Prova_Sito.bat`, circa 20 secondi. A ogni versione che tocca il sito va eseguita e le schermate vanno guardate. Opzioni: `tel`, `pc`, `--solo ritorno`.
@@ -309,7 +311,10 @@ Sul ramo `feature/autobus`. Davide vuole report schematici e corti.
 - **BlaBlaCar:** il file copre solo una settimana, quindi la frequenza su 28 giorni non si può calcolare: va lasciata vuota.
 - **Orari nazionali:** contengono anche gli autobus di paese. Nel test contano solo le corse di almeno 80 km.
 - **Fonti inutilizzabili:** RegioJet (coordinate a -1), A-Express (nessuna corsa nel periodo), Optima Express e Centrotrans (scadute; Centrotrans ha solo linee di Sarajevo), Estonia internazionale (contiene solo voli interni), Slovak Lines (solo Bratislava-Vienna, sotto gli 80 km).
-- **Tratte interne:** i file non dicono se una tratta dentro un paese è davvero in vendita su un autobus internazionale. Da controllare a campione.
+- **Tratte interne su corse internazionali:** i file non dicono se sono in vendita. Nell'UE sono ammesse (regolamento 1073/2009) e si tengono; fuori, per esempio Berna-Zurigo, si scartano (`TRATTE_INTERNE`).
+- **`dati/autobus.json`:** stesso formato dei treni, ma i giorni su 28 possono mancare. `copertura` è solo `parziale` o `assente`: nessuna fonte ha tutti gli autobus di un paese.
+- **Un verso solo:** 1.756 su 47.966, soprattutto Turchia, ALSA, VD Express e ShowMeBus. Da Atene non parte nulla: ShowMeBus ha solo l'andata dall'Albania. Il sito deve scriverlo come per i treni.
+- **Troppi punti sulla mappa:** nel sito serve un filtro sugli abitanti (Davide). Con 50.000 restano 829 città su 1.708 e Milano scende da 221 a 164 mete. Il file tiene tutto, con gli abitanti: la soglia si applica nel sito.
 
 ## Trappole
 

@@ -325,7 +325,7 @@ class TestFormato(unittest.TestCase):
             self.assertEqual(leggi(percorso), dati)
 
     def test_versione_in_un_solo_punto(self):
-        self.assertRegex(versione(), r"^\d+\.\d+\.\d+(-treni\.\d+)?$")
+        self.assertRegex(versione(), r"^\d+\.\d+\.\d+(-(treni|autobus)\.\d+)?$")
 
 
 class TestDifferenze(unittest.TestCase):

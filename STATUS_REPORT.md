@@ -2,7 +2,7 @@
 
 Aggiornato il 31 dicembre 2026.
 
-**Versione:** 0.7.2. Il sito è online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/). Si costruisce un viaggio in più tappe con voli e treni diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
+**Versione:** 0.7.2 online, 0.8.0-autobus.1 in prova sul ramo. Il sito è online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/). Si costruisce un viaggio in più tappe con voli e treni diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
 
 | Tappa | Stato |
 |---|---|
@@ -17,7 +17,7 @@ Aggiornato il 31 dicembre 2026.
 
 **Dati attuali:** 628 aeroporti e 18.269 rotte visibili: 11.299 attive, 6.851 stagionali e 119 annunciate, ferme al 1° novembre. Treni del 29 dicembre, rielaborati il 31: 57.182 collegamenti diretti.
 
-**In corso:** autobus (BACKLOG #28), ramo `feature/autobus`. Test delle fonti fatto, verdetto "Va". Poi, nell'ordine: spostamenti a mano (#46), viaggi salvati (#50), export (#39), aggiornamento automatico (#54), nome nuovo e 1.0 (#25).
+**In corso:** autobus (BACKLOG #28), ramo `feature/autobus`. Fatti test delle fonti e scanner (0.8.0-autobus.1): 1.713 città, 48.205 collegamenti, 0,43 MB compressi. Manca il sito. Poi, nell'ordine: spostamenti a mano (#46), viaggi salvati (#50), export (#39), aggiornamento automatico (#54), nome nuovo e 1.0 (#25).
 
 **Cosa serve da Davide:** aggiornare i dati quando serve con `Aggiorna_Dati.bat`: non si aggiornano da soli.
 

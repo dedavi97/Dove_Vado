@@ -2,6 +2,12 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le 18 versioni di prova dei treni sono riassunte nella 0.7.0.
 
+## 0.8.0-autobus.1 · 31 dicembre 2026
+
+Versione di prova: ci sono i dati degli autobus, ma il sito non li mostra ancora.
+
+- `Aggiorna_Dati.bat` può scaricare anche gli autobus a lunga percorrenza, come FlixBus e BlaBlaCar.
+
 ## 0.7.2 · 31 dicembre 2026
 
 Collegamenti più affidabili.

@@ -175,7 +175,7 @@ const stato = {
   rete: null, // aeroporti e citta' con treni, autobus e traghetti insieme, vedi rete.js
   mancanti: [], // i mezzi di terra il cui file non si e' potuto leggere
   tappe: [], // il giro: { id, mezzo, da }. La prima e' la partenza, le mete si cercano dall'ultima
-  mezzo: "aereo", // con cosa si parte da casa: decide i punti sulla mappa, "" sono tutti. Poi i mezzi stanno insieme
+  mezzo: "", // con cosa si parte da casa: decide i punti sulla mappa, "" sono tutti. Poi i mezzi stanno insieme
   da: perMezzo(() => null), // da dove si riparte con ogni mezzo: l'ultima tappa, o un posto vicino
   punti: perMezzo(() => []), // tra cui scegliere
   mano: null, // il modulo dello spostamento a mano, se aperto: { indice: la tratta da riempire o null, arrivo: id o null }
@@ -1297,7 +1297,7 @@ function cercaArrivoAMano() {
   stato.mano.arrivo = null;
   pagina.manoErrore.hidden = true;
   const testo = pagina.manoArrivo.value.trim();
-  const trovati = testo ? cercaLuoghi(stato.rete, testo, 6, true).filter(({ id }) => id !== partenzaAMano()).slice(0, 5) : [];
+  const trovati = testo ? cercaLuoghi(stato.rete, testo, 6, "").filter(({ id }) => id !== partenzaAMano()).slice(0, 5) : [];
   pagina.manoTrovati.hidden = !testo;
   pagina.manoTrovati.replaceChildren(...trovati.map(({ id, tipo, nome, paese }) => {
     const bottone = crea("button", "suggerimento mano-trovato");
@@ -1693,9 +1693,10 @@ function aggiornaTogli() {
 }
 
 function mostraInvito() {
+  const tutti = !stato.mezzo && haMezzo("terra"); // con i soli aerei "Tutti" non vuol dire niente
   const viaTerra = Boolean(TERRA[stato.mezzo]);
   pagina.titolo.textContent = "Da dove parti?";
-  pagina.campo.placeholder = !stato.mezzo ? "Partenza: città, aeroporto o porto" : viaTerra ? `Partenza: ${stato.mezzo === "traghetto" ? "porto o città" : "città"} con ${TERRA[stato.mezzo].tanti}` : "Partenza: città o aeroporto";
+  pagina.campo.placeholder = tutti ? "Partenza: città, aeroporto o porto" : viaTerra ? `Partenza: ${stato.mezzo === "traghetto" ? "porto o città" : "città"} con ${TERRA[stato.mezzo].tanti}` : "Partenza: città o aeroporto";
   pagina.mezzi.hidden = !haMezzo("terra");
   pagina.mezzoPartenza.forEach((bottone) => {
     bottone.hidden = !haMezzo(bottone.dataset.parti || "terra");
@@ -1712,7 +1713,7 @@ function mostraInvito() {
   disegnaViaggi();
   const nomi = nomiTappe(stato.precedente?.tappe || []);
   const riprendi = nomi.length && { nome: `Riprendi ${(nomi.length > 3 ? [nomi[0], "…", nomi[nomi.length - 1]] : nomi).join(" > ")}`, azione: riprendiViaggio };
-  mostraVuoto(!stato.mezzo
+  mostraVuoto(tutti
     ? "Scrivi un posto qui sopra, oppure tocca un punto sulla mappa. Se una città ha più mezzi vedi un segno solo, ma partendo da lì li trovi tutti."
     : stato.mezzo === "traghetto"
     ? "Scrivi un porto o una città qui sopra, oppure tocca un punto sulla mappa."
@@ -2029,7 +2030,7 @@ pagina.campo.addEventListener("input", () => {
     chiudiSuggerimenti();
     return;
   }
-  stato.trovati = cercaLuoghi(stato.rete, pagina.campo.value, 8, stato.mezzo !== "aereo");
+  stato.trovati = cercaLuoghi(stato.rete, pagina.campo.value, 8, stato.mezzo);
   stato.evidenziato = -1;
   disegnaSuggerimenti();
 });
@@ -2203,6 +2204,7 @@ async function aggiungiTerra() {
     disegnaRotte(false);
   } else {
     mostraInvito();
+    disegnaPartenze();
   }
 }
 

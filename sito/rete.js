@@ -476,8 +476,9 @@ function punteggioCitta(richiesta, luogo) {
   return nomi.some((n) => n.includes(richiesta)) ? 5 : null;
 }
 
-// Aeroporti e citta' con treni o autobus, insieme. A parita' vengono prima gli aeroporti, o le citta' se si parte via terra.
-export function cercaLuoghi(rete, testo, limite = 8, primaCitta = false) {
+// Aeroporti e citta' con treni o autobus, insieme. A parita' vengono prima gli aeroporti, o le citta' se si parte via terra;
+// con `mezzo` vuoto, cioe' "Tutti", i posti piu' collegati: cercando "mila" Malpensa prima di Milas.
+export function cercaLuoghi(rete, testo, limite = 8, mezzo = "aereo") {
   const richiesta = normalizza(testo);
   if (!richiesta) return [];
   const partenze = Object.fromEntries(Object.values(rete.luoghi).map((l) => [l.id, l.partenze]));
@@ -487,8 +488,9 @@ export function cercaLuoghi(rete, testo, limite = 8, primaCitta = false) {
     .filter(({ punteggio }) => punteggio !== null)
     .sort((a, b) => a.punteggio - b.punteggio || b.luogo.abitanti - a.luogo.abitanti)
     .slice(0, limite);
-  const insieme = primaCitta ? [...citta, ...aeroporti] : [...aeroporti, ...citta];
-  return insieme.sort((a, b) => a.punteggio - b.punteggio).slice(0, limite).map(({ luogo }) => luogo);
+  const insieme = mezzo !== "aereo" ? [...citta, ...aeroporti] : [...aeroporti, ...citta];
+  const collegati = (a, b) => (mezzo ? 0 : b.luogo.importanza - a.luogo.importanza);
+  return insieme.sort((a, b) => a.punteggio - b.punteggio || collegati(a, b)).slice(0, limite).map(({ luogo }) => luogo);
 }
 
 // "MXP · Milano Malpensa" per un aeroporto, "Milano" per una citta'.

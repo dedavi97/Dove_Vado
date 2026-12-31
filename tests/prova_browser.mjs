@@ -220,6 +220,8 @@ const SCENARI = {
     await p.vai();
     await p.conTreni();
     const punti = () => p.js(`(() => { let n = 0; window.provaMappa.eachLayer((l) => { if (l instanceof L.CircleMarker) n += 1; }); return n; })()`);
+    ok((await p.js(`${p.id("mezzo-tutti")}.getAttribute("aria-pressed")`)) === "true", "si apre su 'Tutti'");
+    const allInizio = await punti();
     const uno = [];
     for (const mezzo of ["aereo", "treno", "autobus", "traghetto"]) {
       await p.tocca(p.id(`mezzo-${mezzo}`));
@@ -227,6 +229,7 @@ const SCENARI = {
     }
     await p.tocca(p.id("mezzo-tutti"));
     const insieme = await punti();
+    ok(allInizio === insieme, "e i posti ci sono gia' tutti senza toccare nulla");
     ok(insieme > Math.max(...uno) && insieme < uno.reduce((a, b) => a + b), "con 'Tutti' ci sono tutti i posti, ognuno una volta");
     await p.foto("mappa");
     await p.parti("Genova");

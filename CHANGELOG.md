@@ -2,6 +2,11 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.12.1 · 31 dicembre 2026
+
+- Il sito si apre con tutti i luoghi sulla mappa: aeroporti, stazioni, fermate e porti.
+- Cercando la partenza vengono prima i posti più collegati: scrivendo "mila", Malpensa è davanti a Milas.
+
 ## 0.12.0 · 31 dicembre 2026
 
 I viaggi si salvano.

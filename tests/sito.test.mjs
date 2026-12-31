@@ -671,7 +671,7 @@ test("treni sotto un giorno a settimana: non si vedono; gli altri dicono quanto 
 
 test("ricerca: aeroporti e citta' insieme, il codice esatto resta primo", () => {
   assert.deepEqual(cercaLuoghi(RETE, "Torino").map(testoLuogo), ["TRN · Torino", "Torino"]);
-  assert.equal(cercaLuoghi(RETE, "Torino", 8, true)[0].id, "g3");
+  assert.equal(cercaLuoghi(RETE, "Torino", 8, "treno")[0].id, "g3");
   assert.equal(cercaLuoghi(RETE, "Zurigo")[0].id, "g4");
   assert.equal(cercaLuoghi(RETE, "mxp")[0].id, "MXP");
   assert.deepEqual(cercaLuoghi(RETE, "  "), []);
@@ -977,7 +977,7 @@ test("autobus, dati veri: luoghi uniti ai treni, Tallinn-Riga, e la soglia dimez
   const file = { treno: controllaTerra(leggi("treni"), "treno"), autobus: controllaTerra(leggi("autobus"), "autobus") };
   const rete = creaRete(leggi("dove_volo"), file, 4, 50000);
   assert.deepEqual(rete.mezzi, ["aereo", "treno", "autobus"]);
-  const citta = (nome) => cercaLuoghi(rete, nome, 8, true).find((l) => l.tipo === "citta").id;
+  const citta = (nome) => cercaLuoghi(rete, nome, 8, "treno").find((l) => l.tipo === "citta").id;
   assert.ok(trattaDiretta(rete, citta("Tallinn"), citta("Riga"), "autobus"));
   assert.ok(trattaDiretta(rete, citta("Milano"), citta("Torino"), "autobus"));
   const mete = meteInsieme(rete, { aereo: null, treno: null, autobus: citta("Milano") }, null);
@@ -1042,7 +1042,7 @@ test("traghetti, dati veri: Helsinki-Tallinn, le stesse citta' degli altri mezzi
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}.json`, import.meta.url), "utf8"));
   const file = Object.fromEntries([["treno", "treni"], ["autobus", "autobus"], ["traghetto", "traghetti"]].map(([m, n]) => [m, controllaTerra(leggi(n), m)]));
   const rete = creaRete(leggi("dove_volo"), file, 4, 50000);
-  const citta = (nome) => cercaLuoghi(rete, nome, 8, true).find((l) => l.tipo === "citta" && l.nome === nome).id;
+  const citta = (nome) => cercaLuoghi(rete, nome, 8, "treno").find((l) => l.tipo === "citta" && l.nome === nome).id;
   assert.ok(trattaDiretta(rete, citta("Helsinki"), citta("Tallinn"), "traghetto"));
   assert.deepEqual(terraDa(rete, citta("Tallinn")), ["treno", "autobus", "traghetto"]);
   assert.ok(trattaDiretta(rete, citta("Pireo"), "JTR", "traghetto"), "Santorini e' il suo aeroporto");
@@ -1143,4 +1143,10 @@ test("salvati: il nome proposto e' il percorso, corto", () => {
   assert.equal(nomeProposto(["Milano", "Milano", "Vienna"]), "Milano > Vienna");
   const lungo = nomeProposto(["Torino", ...Array(12).fill(0).map((_, i) => `Bucarest ${i}`), "Roma"]);
   assert.equal(lungo, "Torino > … > Roma");
+});
+
+test("dati veri: con Tutti la ricerca mette prima i posti piu' collegati", () => {
+  const nomi = cercaLuoghi(reteVera(), "mila", 8, "").map((l) => l.nome);
+  assert.equal(nomi[0], "Milano");
+  assert.ok(nomi.indexOf("Milano Malpensa") < nomi.indexOf("Milas") || !nomi.includes("Milas"));
 });

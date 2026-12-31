@@ -12,10 +12,10 @@ Da una città si riparte da tutti i suoi aeroporti.
 
 ## 0.15.0 · 31 dicembre 2026
 
-I dati si aggiornano da soli, una volta a settimana.
+Preparato l'aggiornamento automatico dei dati. Si accende quando le prove sono finite.
 
-- Voli, treni, autobus e traghetti si aggiornano ogni lunedì.
-- Se un mezzo perde di colpo troppi collegamenti, di solito è un guasto di chi pubblica gli orari: restano i dati di prima.
+- Voli, treni, autobus e traghetti si potranno aggiornare da soli ogni settimana.
+- Se un mezzo perde di colpo troppi collegamenti, di solito è un guasto di chi pubblica gli orari: resteranno i dati di prima.
 
 ## 0.14.0 · 31 dicembre 2026
 

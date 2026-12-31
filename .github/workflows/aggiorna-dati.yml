@@ -2,9 +2,10 @@
 # Si avvia anche a mano: scheda Actions, "Aggiorna i dati", "Run workflow".
 name: Aggiorna i dati
 on:
-  schedule:
-    - cron: "17 4 * * 1" # lunedi' mattina: aggiorna e pubblica
-    - cron: "17 4 * * 4" # giovedi': rilegge solo la copia dei file, che GitHub butta dopo 7 giorni senza usarla
+  # SPENTO finche' Davide non da' l'ok: per accenderlo togliere il cancelletto a queste tre righe.
+  # schedule:
+  #   - cron: "17 4 * * 1" # lunedi' mattina: aggiorna e pubblica
+  #   - cron: "17 4 * * 4" # giovedi': rilegge solo la copia dei file, che GitHub butta dopo 7 giorni senza usarla
   workflow_dispatch:
   push: # solo per le prove su questo ramo: non pubblica niente
     branches: [feature/aggiornamento-automatico]

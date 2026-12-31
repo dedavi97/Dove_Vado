@@ -27,6 +27,7 @@ Serve solo Python, e finge le risposte di Wikipedia:
 | Riassunto | Normale, stagionale, annunciata, rotte finite, charter che non contano |
 | Stati | Come Wikipedia e omaxim si combinano: attiva e stagionale insieme, annunciata, rotte mai viste |
 | Solo OurAirports + Wikipedia | Il file senza omaxim: valido, stati giusti, frequenze vuote e mai zero |
+| Un verso solo | Una stagionale nota solo da Wikipedia si nasconde, e torna se compare anche il ritorno o se la vede omaxim |
 | Senza Wikipedia | Si conserva ciò che si sapeva; gli annunci scaduti non restano |
 | Richieste | Percorso completo, rinvii, errori di rete, cache della giornata |
 
@@ -60,7 +61,7 @@ Serve solo Python, con file di orari finti creati al momento:
 | Gruppo | Cosa controlla |
 |---|---|
 | Lettura | Notturni oltre le 24, fermate dove si può solo scendere, orario mancante vuoto e mai zero, autobus esclusi |
-| Confini | Un treno spezzato si ricuce, due treni diversi no, lo stesso treno in due fonti conta una volta anche con fusi diversi |
+| Confini | Un treno spezzato si ricuce, anche se cambia numero ma la fonte lo dichiara; due treni diversi no, nemmeno se si incrociano nella stessa città; lo stesso treno in due fonti conta una volta anche con fusi diversi |
 
 ## Sito: `sito.test.mjs`
 

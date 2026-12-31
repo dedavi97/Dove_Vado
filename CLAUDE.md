@@ -11,6 +11,7 @@ Ponte tra il PC di casa e quello di lavoro: qui c'è tutto ciò che serve per la
 - **Push solo dopo conferma esplicita di Davide.**
 - Se qualcosa non torna o manca, chiedi a Davide prima di inventare. Le decisioni qui sotto non si riaprono.
 - SemVer: PATCH per fix e piccole modifiche, MINOR per una nuova funzione. Il numero sale a ogni commit che tocca codice eseguito, mai per sola documentazione. Prima versione di codice: `0.1.0`. Tag `vX.Y.Z` per ogni versione.
+- **Fino alla 1.0 è una versione di prova:** non serve conservare opzioni o altri dati salvati nei browser. Dalla 1.0 sì (Davide, 31 dicembre 2026).
 - Versione in un solo punto del codice e sempre visibile nel sito.
 - A ogni versione aggiorna README, STATUS_REPORT, BACKLOG, CHANGELOG, `tests/README.md` e questo file.
 - Mai `git add -A` alla cieca: controlla `git status` e committa solo i file del progetto. Niente credenziali in file o in chat.
@@ -104,7 +105,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 Per una rotta **che non vola** nella settimana ricostruita:
 - `begins` o `resumes` con data futura, nessuna compagnia normale o stagionale: `annunciata`.
 - "Normale" su Wikipedia: `attiva` senza frequenze, ma solo se omaxim manca del tutto o se a quell'aeroporto mancano dei giorni. Con la settimana completa la rotta non vola. Vale anche per l'aeroporto d'arrivo: se ha la settimana completa e verso l'origine non parte niente, la rotta non è attiva (era il caso Groningen-Guernsey). Se omaxim non ha mai visto l'aeroporto non c'è conferma, quindi non entra: è una scelta prudente.
-- Seasonal su Wikipedia, o vista negli ultimi 12 mesi: `stagionale`. Altrimenti `nascosta`.
+- Seasonal su Wikipedia, o vista negli ultimi 12 mesi: `stagionale`. Altrimenti `nascosta`. È `nascosta` anche una Seasonal mai vista da omaxim e senza il ritorno.
 
 Una rotta **che vola** è sempre `attiva`; se è Seasonal ha anche `stagionale_wiki: true`. Una compagnia che vola tutto l'anno batte la stagione delle altre. I charter non contano.
 
@@ -165,7 +166,7 @@ Regola generale: `giorni` = 7 caratteri da lunedì a domenica, `1` = vola. Esemp
 }
 ```
 
-- `stato`: `attiva` (presente nella settimana ricostruita), `stagionale` (vedi regola), `annunciata` (su Wikipedia con "begins" e data futura), `nascosta` (sparita da più di 12 mesi: resta nel file, il sito non la mostra). `nascosta` è il modo in cui si applica la regola stagionali.
+- `stato`: `attiva` (presente nella settimana ricostruita), `stagionale` (vedi regola), `annunciata` (su Wikipedia con "begins" e data futura), `nascosta` (sparita da più di 12 mesi, oppure stagionale solo su Wikipedia e in un verso solo: resta nel file, il sito non la mostra). `nascosta` è il modo in cui si applica la regola stagionali.
 - `citta` viene da omaxim, perché OurAirports dà il comune ("Ferno" per Malpensa). Si importa alla prima esecuzione e poi si conserva dal file precedente; per un aeroporto nuovo si usa OurAirports.
 - `compagnie` in cima può avere un nome vuoto: il sito mostra il codice.
 - Una compagnia in una rotta può avere `iata: null` e `nome`: Wikipedia dà i nomi, non i codici. Il codice c'è solo se il nome è già nell'elenco.
@@ -284,8 +285,10 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - **Un raggio fisso intorno agli aeroporti non funziona** (misurato su 290 aeroporti): a 20 km trova la città giusta senza altre in 163 casi. Malpensa è a 40 km da Milano ma a 6 da Gallarate.
 
 **Trappole dei dati ferroviari:**
-- **Treni spezzati al confine:** anche dentro la stessa fonte (ÖBB al Brennero e a Tarvisio, con lo stesso numero). Si uniscono con numero uguale, o con almeno tre fermate uguali al minuto. Sosta massima 30 minuti, 60 se fonte e numero sono gli stessi (a Tarvisio alcuni fermano 36). Nel dubbio no: un collegamento inventato è peggio di uno perso.
-- **Treni che si incrociano:** a Copenaghen un treno danese e uno svedese, in direzioni opposte, hanno gli stessi minuti in più stazioni della stessa città, e `_stesso_treno` li unisce: 333 collegamenti inventati, da correggere (BACKLOG #51).
+- **Treni spezzati al confine:** anche dentro la stessa fonte (ÖBB al Brennero e a Tarvisio, con lo stesso numero). Si uniscono con numero uguale, con almeno tre fermate uguali al minuto, o se la fonte dichiara il proseguimento. Sosta massima 30 minuti, 60 se il proseguimento è dichiarato o se fonte e numero sono gli stessi (a Tarvisio alcuni fermano 36). Nel dubbio no: un collegamento inventato è peggio di uno perso.
+- **Treni che si incrociano:** a Copenaghen un treno danese e uno svedese, in direzioni opposte, hanno gli stessi minuti in più stazioni della stessa città, e venivano uniti: 333 collegamenti inventati. Dalla 0.7.2 le fermate uguali devono toccare almeno un'altra città.
+- **Treni che cambiano numero:** `transfers.txt` di tipo 4 dice che chi è a bordo resta seduto. Lo leggiamo dalla 0.7.2, solo se il secondo treno parte da lì. Da Praga verso Villach non è dichiarato, quindi manca.
+- **Varianti dello stesso treno:** la chiave `viste` di `ricuci` deve contenere anche i giorni. Senza, si perdeva una variante e 983 collegamenti risultavano più rari del vero.
 - **Numero del treno:** serve per unire i pezzi. gtfs.de non ce l'ha, DELFI sì.
 - **File pubblico di ÖBB:** non ha la parte italiana del diurno Vienna-Venezia. Il file con tutti gli operatori (copia Transitous) sì.
 - **SNCF:** gli autobus "Car TER" sono segnati come treni.
@@ -303,7 +306,7 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - **omaxim può fermarsi all'improvviso:** è il lavoro di una sola persona.
 - **Wikipedia:** il modello si chiama sia `Airport-dest-list` sia `Airport destination list`. La mappa da nome pagina a codice IATA passa da Wikidata (proprietà P238).
 - **Wikimedia può rispondere `maxlag`:** bisogna aspettare e riprovare, e non salvare l'errore nella cache.
-- **Voli in un verso solo:** se una stagionale è nota solo da Wikipedia e solo in un verso, quasi certamente è vecchia (BACKLOG #52).
+- **Voli in un verso solo:** se una stagionale è nota solo da Wikipedia e solo in un verso, quasi certamente è vecchia. Dalla 0.7.2 `nascondi_solo_andata` la mette `nascosta`, finché non compare il ritorno o non la vede omaxim.
 - **Wikipedia può elencare rotte morte.** La pagina di Kiev dice "voli sospesi dal 2022" e poi le elenca tutte: senza controllo erano 183 rotte ucraine attive. Per questo `leggi_pagina` scarta le pagine che lo dichiarano prima della tabella, e un test verifica che nessuna rotta ucraina sia attiva. Il filtro è prudente, vedi BACKLOG #16.
 - **Richieste a Wikipedia:** una a Wikidata per tutti i codici, poi le pagine a blocchi da 20, circa due minuti. Il risultato vale per la giornata in `cache/wikipedia_<data>.json`: per rifare la lettura va cancellato.
 - **Rotte assenti da aeroporti con settimana incompleta:** diventano `stagionale` anche se magari volano in un giorno che manca. Nella prima prova 180 aeroporti su 603 non hanno la settimana completa.

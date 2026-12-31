@@ -212,7 +212,7 @@ class TestStati(unittest.TestCase):
         self.assertEqual(r["compagnie"][0]["voli_sett"], 7)
 
     def test_stagionale_solo_su_wikipedia(self):
-        dati, _ = crea(giornate_piene(), rotte_wiki={("TRN", "BGY"): wiki(stagionale=True)})
+        dati, _ = crea(giornate_piene(), rotte_wiki={("TRN", "BGY"): wiki(stagionale=True), ("BGY", "TRN"): wiki(stagionale=True)})
         r = rotta_di(dati, "TRN", "BGY")
         self.assertEqual(r["stato"], "stagionale")
         self.assertIsNone(r["vista_ultima"])
@@ -257,8 +257,24 @@ class TestStati(unittest.TestCase):
         self.assertIsNone(rotta_di(dati, "BGY", "MAD"))
 
     def test_stagionale_su_wikipedia_e_aeroporto_mai_visto_entra(self):
-        dati, _ = crea(giornate_piene(), rotte_wiki={("BGY", "MAD"): wiki(stagionale=True)})
+        dati, _ = crea(giornate_piene(), rotte_wiki={("BGY", "MAD"): wiki(stagionale=True), ("MAD", "BGY"): wiki(stagionale=True)})
         self.assertEqual(rotta_di(dati, "BGY", "MAD")["stato"], "stagionale")
+
+    def test_stagionale_solo_su_wikipedia_e_in_un_verso_solo_si_nasconde(self):
+        solo_andata = {("TRN", "BGY"): wiki(stagionale=True)}
+        primo, _ = crea(giornate_piene(), rotte_wiki=solo_andata)
+        self.assertEqual(rotta_di(primo, "TRN", "BGY")["stato"], "nascosta")
+        valida(primo)
+        # Torna appena l'altra pagina la riporta, o appena omaxim vede il ritorno.
+        secondo, _ = crea(giornate_piene(), primo, {**solo_andata, ("BGY", "TRN"): wiki(stagionale=True)})
+        self.assertEqual(rotta_di(secondo, "TRN", "BGY")["stato"], "stagionale")
+        terzo, _ = crea(giornate_piene("BGY", "TRN"), primo, solo_andata)
+        self.assertEqual(rotta_di(terzo, "TRN", "BGY")["stato"], "stagionale")
+
+    def test_in_un_verso_solo_ma_vista_da_omaxim_resta(self):
+        primo, _ = crea(giornate_piene("TRN", "BGY"))
+        secondo, _ = crea(giornate_piene(), primo, {("TRN", "BGY"): wiki(stagionale=True)})
+        self.assertEqual(rotta_di(secondo, "TRN", "BGY")["stato"], "stagionale")
 
     def test_rotta_nota_assente_normale_su_wikipedia_aeroporto_mai_visto_resta_stagionale(self):
         primo, _ = crea(giornate_piene("BGY", "MAD"))
@@ -306,6 +322,7 @@ class TestSoloOurAirportsEWikipedia(unittest.TestCase):
         self.rotte = {
             ("TRN", "OTP"): wiki(normale=True, compagnie=["Wizz Air"]),
             ("TRN", "MAD"): wiki(stagionale=True, compagnie=["Ryanair"]),
+            ("MAD", "TRN"): wiki(stagionale=True, compagnie=["Ryanair"]),
             ("TRN", "BGY"): wiki(annunciata=True, periodo={"dal": "2027-03-28", "al": None}),
         }
 
@@ -343,7 +360,7 @@ class TestSenzaWikipedia(unittest.TestCase):
         periodo = {"dal": "2027-03-28", "al": None}
         primo, _ = crea(giornate_piene(), rotte_wiki={
             ("TRN", "BGY"): wiki(annunciata=True, periodo=periodo),
-            ("TRN", "MAD"): wiki(stagionale=True),
+            ("TRN", "MAD"): wiki(stagionale=True), ("MAD", "TRN"): wiki(stagionale=True),
         })
         secondo, _ = crea(giornate_piene(), primo, None)
         self.assertEqual(rotta_di(secondo, "TRN", "BGY")["stato"], "annunciata")

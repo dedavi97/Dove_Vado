@@ -12,7 +12,7 @@ STAZIONI = {"TO": ("Torino", 45.06, 7.68), "LY": ("Lyon", 45.76, 4.86), "PA": ("
             "LO": ("London", 51.53, -0.13), "BX": ("Bruxelles", 50.84, 4.34)}
 
 
-def crea(cartella, ident, corse, fuso="Europe/Paris", tipo=2, fermate_id=lambda s: s):
+def crea(cartella, ident, corse, fuso="Europe/Paris", tipo=2, fermate_id=lambda s: s, prosegue=()):
     """corse: [(id, numero, [(stazione, arriva, parte, sale, scende)])]"""
     stop_times = ["trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type"]
     trips = ["route_id,service_id,trip_id,trip_short_name"]
@@ -24,6 +24,7 @@ def crea(cartella, ident, corse, fuso="Europe/Paris", tipo=2, fermate_id=lambda 
     with zipfile.ZipFile(percorso, "w") as z:
         z.writestr("agency.txt", f"agency_id,agency_name,agency_timezone\na,Prova,{fuso}\n")
         z.writestr("routes.txt", f"route_id,agency_id,route_short_name,route_long_name,route_type\nr,a,IC,,{tipo}\n")
+        z.writestr("transfers.txt", "from_trip_id,to_trip_id,transfer_type\n" + "".join(f"{a},{b},{t}\n" for a, b, t in prosegue))
         z.writestr("trips.txt", "\n".join(trips))
         z.writestr("stop_times.txt", "\n".join(stop_times))
         z.writestr("calendar.txt", "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\n"
@@ -105,6 +106,27 @@ class Confini(unittest.TestCase):
 
     def test_senza_numero_non_si_inventa(self):
         self.assertEqual(analisi.ricuci(self.due(self.PEZZO_A, self.PEZZO_B, na="", nb="")), [])
+
+    def test_treni_che_si_incrociano_in_una_citta_non_si_uniscono(self):
+        # Il caso vero di Copenaghen: stessi minuti in tre stazioni della stessa citta', ma in direzioni opposte.
+        def corsa(fonte, passi):
+            return {"fonte": fonte, "num": "", "sigla": "", "azienda": "", "maschera": 1, "lunga": True, "km": 0,
+                    "fermate": [[c, m, m, 1, 1, 0, 0] for c, m in passi]}
+        danese = [("Odense", 540), ("Copenaghen", 634), ("Copenaghen", 637), ("Copenaghen", 640)]
+        svedese = [("Copenaghen", 634), ("Copenaghen", 637), ("Copenaghen", 641), ("Malmo", 685)]
+        self.assertEqual(analisi.ricuci([corsa("dk", danese), corsa("se", svedese)]), [])
+        # Con un'altra citta' in comune e' lo stesso treno.
+        insieme = [("Roskilde", 610), ("Copenaghen", 634), ("Copenaghen", 640), ("Malmo", 685)]
+        intere = analisi.ricuci([corsa("dk", [("Odense", 540), ("Roskilde", 610), ("Copenaghen", 634), ("Copenaghen", 640)]), corsa("se", insieme)])
+        self.assertEqual([c["prova"] for c in intere], ["orario"])
+
+    def test_proseguimento_dichiarato_dalla_fonte(self):
+        def corse(tipo):
+            return pronte(crea(self.dir.name, "at", [("a", "101", self.PEZZO_A), ("b", "77", self.PEZZO_B)], prosegue=[("a", "b", tipo)]))
+        intere = analisi.ricuci(corse(4))
+        self.assertEqual([c["prova"] for c in intere], ["dichiarato"])
+        self.assertIn(("Torino", "Bruxelles"), {x[:2] for x in analisi.coppie_di(intere[0])})
+        self.assertEqual(analisi.ricuci(corse(1)), [])  # una coincidenza garantita e' comunque un cambio
 
     def test_stesso_treno_in_due_fonti_conta_una_volta_anche_con_fusi_diversi(self):
         corse = self.due([("PA", "10:00:00", "10:00:00", 1, 1), ("LO", "12:20:00", "12:20:00", 1, 1)],

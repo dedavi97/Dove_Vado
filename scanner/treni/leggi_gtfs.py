@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
 
-VERSIONE = 3  # cambiala quando cambia il contenuto degli estratti
+VERSIONE = 4  # cambiala quando cambia il contenuto degli estratti
 GIORNI = 28
 SETTIMANA = "monday tuesday wednesday thursday friday saturday sunday".split()
 # Tipi di treno del GTFS, base ed estesi. Fuori: bus (3, 7xx, 2xx), metro, tram, funicolari, navette d'auto (104).
@@ -151,7 +151,7 @@ def leggi(id_fonte, percorso, uscita, inizio):
         stazioni[capo] = [n, lat, lon]
 
     # Corse uguali in giorni diversi diventano una sola, con i giorni sommati.
-    uniche = {}
+    uniche, chiave_di = {}, {}
     for viaggio, elenco in fermate.items():
         elenco.sort()
         linea, num, maschera = corse[viaggio]
@@ -169,11 +169,21 @@ def leggi(id_fonte, percorso, uscita, inizio):
         conti["fermate senza orario"] += sum(p[1] is None for p in passi)
         chiave = (linea, num, passi, servizio)
         uniche[chiave] = uniche.get(chiave, 0) | maschera
+        chiave_di[viaggio] = chiave
+    posto = {k: i for i, k in enumerate(uniche)}
+    prosegue = defaultdict(int)
+    for r in righe(z, "transfers.txt"):
+        # Tipo 4: chi e' a bordo resta seduto, il treno prosegue come un'altra corsa, magari con un altro numero.
+        a, b = chiave_di.get(r.get("from_trip_id")), chiave_di.get(r.get("to_trip_id"))
+        if r.get("transfer_type") == "4" and a and b and a != b:
+            giorni = servizi.get(r["service_id"], 0) if r.get("service_id") else (1 << GIORNI) - 1
+            prosegue[posto[a], posto[b]] |= giorni & corse[r["from_trip_id"]][2]
     risultato = {
         "versione": VERSIONE, "id": id_fonte, "inizio_chiesto": inizio.isoformat(), "inizio": da.isoformat(),
         "dal": primo and primo.isoformat(), "al": ultimo and ultimo.isoformat(),
         "conti": dict(conti), "stazioni": stazioni, "linee": linee,
         "corse": [[k[0], k[1], m, k[2], k[3]] for k, m in uniche.items()],
+        "prosegue": [[a, b, m] for (a, b), m in prosegue.items() if m],
     }
     provvisorio = Path(uscita).with_suffix(".parziale")
     provvisorio.write_text(json.dumps(risultato, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

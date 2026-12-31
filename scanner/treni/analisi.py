@@ -36,7 +36,10 @@ def e_lunga(fonte, linea, num, servizio, km_tot, soste):
 def corse_pronte(estratto, citta_di, centro_di):
     """Corse con orari in UTC, città e km progressivi. Una fermata: [città, arriva, parte, sale, scende, km, distanza dal centro]."""
     fonte, stazioni = estratto["id"], estratto["stazioni"]
-    for linea, num, maschera, passi, servizio in estratto["corse"]:
+    prosegue = defaultdict(dict)
+    for a, b, giorni in estratto.get("prosegue", ()):
+        prosegue[a][fonte, b] = giorni
+    for posto, (linea, num, maschera, passi, servizio) in enumerate(estratto["corse"]):
         dati = estratto["linee"][linea]
         if servizio.startswith(("Car", "Navette")):  # autobus segnati come treni nel file SNCF
             yield None
@@ -52,7 +55,7 @@ def corse_pronte(estratto, citta_di, centro_di):
             fermate.append([citta_di.get((fonte, s)), arriva and arriva - fuso, parte and parte - fuso, sale, scende,
                             progressivo if lat is not None else None, centro_di.get((fonte, s), 99)])
         yield {"fonte": fonte, "num": num, "sigla": dati[1] or servizio, "azienda": dati[3], "maschera": maschera,
-               "fermate": fermate, "km": progressivo,
+               "id": (fonte, posto), "prosegue": prosegue.get(posto, {}), "fermate": fermate, "km": progressivo,
                "lunga": e_lunga(fonte, dati, num, servizio, progressivo, len(passi))}
 
 
@@ -105,12 +108,13 @@ def _stesso_treno(a, b, i, spost):
     if i < 2 or f[1] is None or abs(f[1] + spost - fine[1]) > 1:
         return None
     ore = {(h[0], h[2] + spost) for h in b["fermate"][:i] if h[0] and h[2] is not None}
-    uguali = sum(any((g[0], g[2] + d) in ore for d in (-1, 0, 1)) for g in a["fermate"][:-1] if g[0] and g[2] is not None)
-    return "orario" if uguali >= 2 else None
+    uguali = [g[0] for g in a["fermate"][:-1] if g[0] and g[2] is not None and any((g[0], g[2] + d) in ore for d in (-1, 0, 1))]
+    # Dentro una citta' sola non basta: a Copenaghen due treni opposti si incrociano agli stessi minuti in piu' stazioni.
+    return "orario" if len(uguali) >= 2 and set(uguali) - {fine[0]} else None
 
 
 SOSTA = 30  # minuti al confine
-SOSTA_STESSO_TRENO = 60  # stessa fonte e stesso numero: a Tarvisio alcuni Venezia-Vienna fermano 36 minuti
+SOSTA_STESSO_TRENO = 60  # stessa fonte e stesso numero, o proseguimento dichiarato: a Tarvisio alcuni Venezia-Vienna fermano 36 minuti
 
 
 def ricuci(corse, giri=3):
@@ -135,7 +139,9 @@ def ricuci(corse, giri=3):
                 f = b["fermate"][i]
                 giorni = round((fine[1] - f[2]) / 1440)
                 spost = giorni * 1440
-                sosta = SOSTA_STESSO_TRENO if a["fonte"] == b["fonte"] and a["num"] == b["num"] else SOSTA
+                dichiarato = a.get("prosegue", {}).get(b.get("id"), 0) if i == 0 else 0  # lo dice la fonte
+                stesso = a["fonte"] == b["fonte"] and a["num"] == b["num"]
+                sosta = SOSTA_STESSO_TRENO if dichiarato or stesso else SOSTA
                 if not 0 <= f[2] + spost - fine[1] <= sosta or b is a:
                     continue
                 resto = b["fermate"][i + 1:]
@@ -143,9 +149,11 @@ def ricuci(corse, giri=3):
                     continue
                 maschera = a["maschera"] & (b["maschera"] >> -giorni if giorni < 0 else b["maschera"] << giorni)
                 prova = maschera and _stesso_treno(a, b, i, spost)
+                if not prova and maschera & dichiarato:
+                    maschera, prova = maschera & dichiarato, "dichiarato"
                 if not prova:
                     continue
-                chiave = (tuple(x[0] for x in a["fermate"]), tuple(x[0] for x in resto), fine[1] % 1440)
+                chiave = (tuple(x[0] for x in a["fermate"]), tuple(x[0] for x in resto), fine[1] % 1440, maschera)
                 if chiave in viste:
                     continue
                 viste.add(chiave)
@@ -156,6 +164,7 @@ def ricuci(corse, giri=3):
                                   None if None in (x[5], f[5], fine[5]) else fine[5] + x[5] - f[5], x[6]])
                 # Resta la fonte di B: la catena continua da lì.
                 nuove.append({**a, "fonte": b["fonte"], "num": b["num"], "maschera": maschera, "fermate": unite,
+                              "id": b.get("id"), "prosegue": b.get("prosegue", {}),
                               "km": unite[-1][5] or 0, "prova": prova, "pezzi": a.get("pezzi", (a["fonte"],)) + (b["fonte"],)})
         tutte += nuove
         attuali = nuove

@@ -128,6 +128,19 @@ def _stato_senza_voli(voce, vecchia, wiki, settimana, oggi):
     return stato
 
 
+def nascondi_solo_andata(rotte):
+    """Nasconde le stagionali che conosce solo Wikipedia, e solo in un verso: quasi sempre sono vecchie o charter.
+
+    Nell'orario estivo del 2026 c'era l'89% delle stagionali a due versi, e il 5% di queste.
+    Appena omaxim le vede, o anche l'altra pagina le riporta, tornano. Restituisce quante ne ha nascoste.
+    """
+    visibili = {(r["da"], r["a"]) for r in rotte if r["stato"] != "nascosta"}
+    dubbie = [r for r in rotte if r["stato"] == "stagionale" and not r["vista_ultima"] and (r["a"], r["da"]) not in visibili]
+    for rotta in dubbie:
+        rotta["stato"] = "nascosta"
+    return len(dubbie)
+
+
 def costruisci(area, conosciuti, giornate, precedente, storico, oggi, rotte_wiki=None):
     """Produce il contenuto del file dati.
 
@@ -200,6 +213,7 @@ def costruisci(area, conosciuti, giornate, precedente, storico, oggi, rotte_wiki
                 voce["compagnie"] = _compagnie_da_wikipedia(wiki["compagnie"], nomi)
             voce["stato"] = _stato_senza_voli(voce, vecchia, wiki, settimana, oggi)
         rotte.append(voce)
+    nascondi_solo_andata(rotte)
 
     aeroporti = {}
     for codice in sorted({r["da"] for r in rotte} | {r["a"] for r in rotte}):

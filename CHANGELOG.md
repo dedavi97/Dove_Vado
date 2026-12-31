@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le 18 versioni di prova dei treni sono riassunte nella 0.7.0.
 
+## 0.7.2 · 31 dicembre 2026
+
+Collegamenti più affidabili.
+
+- Tolti i treni diretti tra Danimarca e Svezia che non esistono, come Esbjerg-Karlskrona.
+- Quasi mille collegamenti in treno passavano più spesso di quanto dicevamo: Gottinga-Vienna c'è ogni giorno.
+- Aggiunti alcuni treni che cambiano numero lungo il viaggio, come Ostrava-Karlovy Vary.
+- Nascosti 332 voli stagionali segnati solo da Wikipedia e senza ritorno: quasi sempre erano vecchi.
+
 ## 0.7.1 · 31 dicembre 2026
 
 Novità più corte e ordinate.

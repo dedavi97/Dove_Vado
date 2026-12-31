@@ -10,6 +10,7 @@ from ..treni import analisi, leggi_gtfs
 from ..treni.costruisci import FONTI as FONTI_TRENI
 from ..treni.costruisci import descrivi_citta, descrivi_fonti, numera_fonti, riassumi
 from ..treni.file_treni import TIPO_AUTOBUS, VERSIONE_FORMATO
+from ..treni.frequenza import giorni_coperti, giorni_su_28
 from ..treni.luoghi import Luoghi, km
 
 FONTI = Path(__file__).resolve().parent / "fonti.json"
@@ -57,12 +58,6 @@ def aggiungi_linee_note(note, luoghi, mete, aziende, usate, oggi, avvisi):
                     riga[5].append(n["id"])
 
 
-def _orario_corto(estratto):
-    """BlaBlaCar pubblica una settimana per volta: si sa che l'autobus c'e', non ogni quanto passa."""
-    giorni = (date.fromisoformat(estratto["al"]) - date.fromisoformat(estratto["inizio"])).days + 1
-    return giorni < leggi_gtfs.GIORNI
-
-
 def costruisci(estratti, fonti, geonames, dati_voli, inizio, oggi, scaricato, avvisi, note=()):
     luoghi = Luoghi(geonames, dati_voli)
     paese_fonte = {f["id"]: f["paese"] for f in fonti}
@@ -93,16 +88,14 @@ def costruisci(estratti, fonti, geonames, dati_voli, inizio, oggi, scaricato, av
         return (not sulla_mappa(da) or not sulla_mappa(a)
                 or paese == luoghi.voci[a]["paese"] and paese not in TRATTE_INTERNE and len(corsa["paesi"]) > 1)
 
-    corte = {i for i, e in estratti.items() if e["al"] and _orario_corto(e)}
+    coperti = {i: giorni_coperti(e) for i, e in estratti.items()}
     aziende, mete, usate = {}, defaultdict(list), set()
     for (da, a), autobus in sorted(analisi.raccogli(corse, vietata=vietata).items()):
-        veloce, frequente, lungo, di_chi, da_dove, giorni = riassumi(autobus, aziende, MASSIMA_VELOCITA)
-        sicuri = 0
-        for corsa in autobus.values():
-            if not corsa[3] <= corte:
-                sicuri |= corsa[1]
+        veloce, frequente, lungo, di_chi, da_dove, _ = riassumi(autobus, aziende, MASSIMA_VELOCITA)
+        # BlaBlaCar pubblica una settimana per volta: si sa che l'autobus c'e', non ogni quanto passa.
+        giorni = giorni_su_28([(c[1], c[3]) for c in autobus.values()], coperti)
         usate.update(da_dove)
-        mete[da].append([a, veloce, frequente, lungo, di_chi, da_dove, sicuri.bit_count() or None])
+        mete[da].append([a, veloce, frequente, lungo, di_chi, da_dove, giorni])
     aggiungi_linee_note(note, luoghi, mete, aziende, usate, oggi, avvisi)
     estratti = {**estratti, **{n["id"]: {"al": None} for n in note}}
     scaricato = {**scaricato, **{n["id"]: n["controllata"] for n in note}}

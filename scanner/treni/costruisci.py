@@ -9,6 +9,7 @@ from pathlib import Path
 from ..area import nell_area
 from . import analisi, leggi_gtfs
 from .file_treni import TIPO, VERSIONE_FORMATO
+from .frequenza import giorni_coperti, giorni_su_28
 from .luoghi import Luoghi, km
 
 FONTI = Path(__file__).resolve().parent / "fonti.json"
@@ -169,10 +170,13 @@ def costruisci(estratti, fonti, geonames, dati_voli, inizio, oggi, scaricato, av
     # I treni turchi arrivano fino a Teheran: fuori area. Monaco non e' tra i paesi dei voli, ma ha la sua stazione.
     sulla_mappa = {c for c in sulla_mappa if luoghi.voci[c]["paese"] == "MC" or nell_area(luoghi.voci[c]["paese"], luoghi.voci[c]["lon"])}
 
+    coperti = {i: giorni_coperti(e) for i, e in estratti.items()}
+    a_tratti = {f["id"] for f in fonti if f.get("a_tratti")}
     aziende, mete, usate = {}, defaultdict(list), set()
     for (da, a), treni in sorted(coppie.items()):
         if da in sulla_mappa and a in sulla_mappa:
             veloce, frequente, lungo, di_chi, da_dove, giorni = riassumi(treni, aziende)
+            giorni = giorni_su_28([(t[1], t[3]) for t in treni.values()], coperti, a_tratti) or giorni
             usate.update(da_dove)
             mete[da].append([a, veloce, frequente, lungo, di_chi, da_dove, giorni])
     elenco = numera_fonti(mete, fonti, usate, estratti, oggi, avvisi)

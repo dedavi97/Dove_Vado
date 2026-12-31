@@ -63,6 +63,10 @@ Serve solo Python, con file di orari finti creati al momento:
 | Lettura | Notturni oltre le 24, fermate dove si può solo scendere, orario mancante vuoto e mai zero, autobus esclusi |
 | Confini | Un treno spezzato si ricuce, anche se cambia numero ma la fonte lo dichiara; due treni diversi no, nemmeno se si incrociano nella stessa città; lo stesso treno in due fonti conta una volta anche con fusi diversi |
 
+## Frequenza: `test_frequenza.py`
+
+Serve solo Python: file che finiscono prima delle quattro settimane, fonti che viaggiano solo alcuni giorni, linee pubblicate a tratti, troppo pochi giorni per dirlo.
+
 ## Autobus: `test_autobus.py`
 
 Serve solo Python, con orari finti:

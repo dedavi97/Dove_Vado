@@ -60,7 +60,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `dati/correzioni_citta.json` | Scelte a mano sui gruppi di aeroporti. Lo scanner lo legge e non lo scrive mai |
 | `scanner/citta.py` | Raggruppa gli aeroporti per città |
 | `dati/treni.json` | I collegamenti diretti in treno. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py` |
-| `scanner/treni/` | Treni: `fonti.json` (elenco e licenze), `scarica.py`, `leggi_gtfs.py`, `luoghi.py` (stazione > città), `analisi.py` (coppie e treni spezzati), `costruisci.py`, `differenze.py` |
+| `scanner/treni/` | Treni: `fonti.json` (elenco e licenze), `scarica.py`, `leggi_gtfs.py`, `luoghi.py` (stazione > città), `analisi.py` (coppie e treni spezzati), `frequenza.py` (ogni quanto passa), `costruisci.py`, `differenze.py` |
 | `dati/autobus.json` | I collegamenti diretti in autobus. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py`, con tipo `dove_volo_autobus` |
 | `scanner/autobus/` | Autobus: `fonti.json`, `linee_note.json` (linee scritte a mano, con fonte e data) e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
 | `scanner/fonti.py` | Download e cache |
@@ -292,6 +292,7 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - **Treni spezzati al confine:** anche dentro la stessa fonte (ÖBB al Brennero e a Tarvisio, con lo stesso numero). Si uniscono con numero uguale, con almeno tre fermate uguali al minuto, o se la fonte dichiara il proseguimento. Sosta massima 30 minuti, 60 se il proseguimento è dichiarato o se fonte e numero sono gli stessi (a Tarvisio alcuni fermano 36). Nel dubbio no: un collegamento inventato è peggio di uno perso.
 - **Treni che si incrociano:** a Copenaghen un treno danese e uno svedese, in direzioni opposte, hanno gli stessi minuti in più stazioni della stessa città, e venivano uniti: 333 collegamenti inventati. Dalla 0.7.2 le fermate uguali devono toccare almeno un'altra città.
 - **Treni che cambiano numero:** `transfers.txt` di tipo 4 dice che chi è a bordo resta seduto. Lo leggiamo dalla 0.7.2, solo se il secondo treno parte da lì. Da Praga verso Villach non è dichiarato, quindi manca.
+- **File che finiscono prima delle quattro settimane** (Renfe, Grecia): i giorni si contano solo dove la fonte copre davvero e si riportano a 28, in `scanner/treni/frequenza.py`. Sotto i 10 giorni coperti la frequenza resta vuota (solo autobus). Elron ha `a_tratti` in `fonti.json`: pubblica ogni linea per un periodo suo. I cali di Italo a fine gennaio 2027 invece vengono dal suo orario.
 - **Varianti dello stesso treno:** la chiave `viste` di `ricuci` deve contenere anche i giorni. Senza, si perdeva una variante e 983 collegamenti risultavano più rari del vero.
 - **Numero del treno:** serve per unire i pezzi. gtfs.de non ce l'ha, DELFI sì.
 - **File pubblico di ÖBB:** non ha la parte italiana del diurno Vienna-Venezia. Il file con tutti gli operatori (copia Transitous) sì.
@@ -314,7 +315,7 @@ Sul ramo `feature/autobus`. Davide vuole report schematici e corti.
 - **BusOne** (dati italiani): solo uso non commerciale, va citato con la fonte originale.
 - **Ancora assenti:** Ecolines, RegioJet internazionale, KTEL greci, Georgia, Armenia, Azerbaigian, Russia, Malta.
 - **FlixBus:** file ufficiale, ODbL, orari in UTC, valido mesi. Turchia (Kamil Koç) a parte.
-- **BlaBlaCar:** il file copre solo una settimana, quindi la frequenza su 28 giorni non si può calcolare: va lasciata vuota.
+- **BlaBlaCar:** il file copre solo una settimana, quindi la frequenza va lasciata vuota.
 - **Orari nazionali:** contengono anche gli autobus di paese. Nel test contano solo le corse di almeno 80 km.
 - **Fonti inutilizzabili:** RegioJet (coordinate a -1), A-Express (nessuna corsa nel periodo), Optima Express e Centrotrans (scadute; Centrotrans ha solo linee di Sarajevo), Estonia internazionale (contiene solo voli interni), Slovak Lines (solo Bratislava-Vienna, sotto gli 80 km), Estremadura, Avanza Huesca, Interbus e AISA in Spagna (scadute tra il 2023 e il 2025).
 - **Tratte interne su corse internazionali:** i file non dicono se sono in vendita. Nell'UE sono ammesse (regolamento 1073/2009) e si tengono; fuori, per esempio Berna-Zurigo, si scartano (`TRATTE_INTERNE`).

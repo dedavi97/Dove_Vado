@@ -2,6 +2,12 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le 18 versioni di prova dei treni sono riassunte nella 0.7.0.
 
+## 0.8.0-autobus.3 · 31 dicembre 2026
+
+Versione di prova: frequenze più vere.
+
+- Circa 2.300 collegamenti in treno passavano più spesso di quanto dicevamo, soprattutto in Spagna. Anche Tallinn-Tartu c'è ogni giorno.
+
 ## 0.8.0-autobus.2 · 31 dicembre 2026
 
 Versione di prova: molti più autobus nei dati, il sito non li mostra ancora.

@@ -28,7 +28,7 @@
   {"id": "no-sjn", "paese": "NO", "nome": "Entur: SJ Norge", "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_sjn-aggregated-gtfs.zip", "licenza": "NLOD", "pagina": "https://developer.entur.org/", "registrazione": "no"},
   {"id": "no-flt", "paese": "NO", "nome": "Entur: Flytoget", "url": "https://storage.googleapis.com/marduk-production/outbound/gtfs/rb_flt-aggregated-gtfs.zip", "licenza": "NLOD", "pagina": "https://developer.entur.org/", "registrazione": "no"},
   {"id": "fi", "paese": "FI", "nome": "Digitraffic", "url": "https://rata.digitraffic.fi/api/v1/trains/gtfs-passenger.zip", "licenza": "CC BY 4.0", "pagina": "https://www.digitraffic.fi/", "registrazione": "no"},
-  {"id": "ee", "paese": "EE", "nome": "Elron", "url": "https://eu-gtfs.remix.com/elron.zip", "licenza": "CC0", "pagina": "https://elron.ee/", "registrazione": "no"},
+  {"id": "ee", "a_tratti": true, "paese": "EE", "nome": "Elron", "url": "https://eu-gtfs.remix.com/elron.zip", "licenza": "CC0", "pagina": "https://elron.ee/", "registrazione": "no"},
   {"id": "lv", "paese": "LV", "nome": "Lettonia, orario nazionale", "url": "https://api.transitous.org/gtfs/lv_pieturas.gtfs.zip", "licenza": "CC0", "pagina": "https://gsvalbe.id.lv/", "registrazione": "no"},
   {"id": "lt", "paese": "LT", "nome": "LTG Link", "url": "https://jbb.ghsq.de/gtfs/lt-ltglink.gtfs.zip", "licenza": "non indicata, conversione della comunità (jbb.ghsq.de)", "pagina": "https://jbb.ghsq.de/", "registrazione": "no"},
   {"id": "pl-ic", "paese": "PL", "nome": "PKP Intercity", "url": "https://gtfs.kasznia.net/static/pkp-ic.zip", "licenza": "CC BY 4.0", "pagina": "https://gtfs.kasznia.net/", "registrazione": "no", "confronto": true},

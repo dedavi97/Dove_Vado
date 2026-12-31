@@ -38,6 +38,16 @@ body {
 
 button, input, select { font: inherit; color: inherit; }
 a { color: var(--testo); }
+
+/* Barre di scorrimento sottili: quelle di Windows tolgono 15 px al pannello */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--confine); }
+::-webkit-scrollbar-thumb:hover { background: var(--secondario); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--confine) transparent; }
+}
+
 :focus-visible { outline: 2px solid var(--testo); outline-offset: 2px; }
 
 .nascosto {

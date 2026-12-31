@@ -2,6 +2,12 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.15 · 31 dicembre 2026
+
+Versione di prova: più spazio nel pannello.
+
+- La barra di scorrimento è sottile e scura, invece di quella larga di Windows.
+
 ## 0.7.0-treni.14 · 31 dicembre 2026
 
 Versione di prova: i ritorni con una tappa si capiscono a colpo d'occhio.

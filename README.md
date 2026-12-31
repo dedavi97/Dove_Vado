@@ -1,14 +1,14 @@
 # Dove_Volo
 
-Un sito per costruire viaggi in più tappe con **voli diretti in Europa**: parti da A, voli a B, poi a C, poi torni ad A o a un aeroporto vicino. È il fratello di [Dove_Arrivo](https://github.com/dedavi97/Dove_Arrivo), che fa lo stesso con i treni regionali italiani.
+Un sito per costruire viaggi in più tappe con **voli e treni diretti in Europa**: parti da A, voli a B, poi a C, poi torni ad A o a un aeroporto vicino. È il fratello di [Dove_Arrivo](https://github.com/dedavi97/Dove_Arrivo), che fa lo stesso con i treni regionali italiani.
 
 **Il sito:** [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/)
 
-**Stato:** sito pubblico alla versione 0.6.0. Sul ramo `feature/treni` c'è la 0.7.0-treni.18, di prova: ogni tappa si può raggiungere in aereo o in treno diretto. Si sceglie una partenza, si aggiungono tappe e si chiude il giro con un ritorno alla partenza o vicino, con chilometri e tempi nel riepilogo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
+**Stato:** versione 0.7.0. Si sceglie una partenza, si aggiungono tappe in aereo o in treno diretto e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
 
 ## Come funziona
 
-Un programma Python sul PC raccoglie i dati in un unico file JSON. Il sito è statico: legge quel file, senza server e senza account.
+Un programma Python sul PC raccoglie i dati in due file JSON, uno per i voli e uno per i treni. Il sito è statico: legge quei file, senza server e senza account.
 
 ## Aprire il sito sul PC
 

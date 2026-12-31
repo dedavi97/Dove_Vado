@@ -2,6 +2,19 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0 · 31 dicembre 2026
+
+I treni arrivano sul sito, e tutto parte dal viaggio.
+
+- Ogni tappa si può raggiungere in aereo o in treno diretto, anche mescolandoli. Si può partire da un aeroporto o da una stazione.
+- Il viaggio cresce in un solo pannello: le tappe già scelte, una domanda alla volta e la lista delle mete.
+- "Ultima tappa" mostra solo le mete da cui poi c'è un diretto per casa, o vicino a casa.
+- "Torna a casa" divide i ritorni in volo diretto, treno diretto e vicino a casa. Alla fine trovi il viaggio in numeri.
+- La mappa ha i nomi di paesi e città in italiano.
+- In Opzioni puoi cambiare le scelte che prima faceva il sito.
+
+Le versioni di prova qui sotto raccontano come ci siamo arrivati.
+
 ## 0.7.0-treni.18 · 31 dicembre 2026
 
 Versione di prova: tutto il viaggio nel pannello, più spazio alla mappa.

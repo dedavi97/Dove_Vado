@@ -18,17 +18,17 @@ Ponte tra il PC di casa e quello di lavoro: qui c'è tutto ciò che serve per la
 
 ## Il progetto
 
-Sito per costruire viaggi multi-tratta con voli diretti in Europa. Esempio: scelgo Torino (TRN) e la mappa mostra le mete dirette; tocco Bucarest (OTP), poi Tbilisi (TBS); "Chiudi il giro" evidenzia i voli che tornano a TRN o entro X km (BGY, MXP); in basso il riepilogo TRN > OTP > TBS > BGY con compagnie e giorni.
+Sito per costruire viaggi multi-tratta con voli e treni diretti in Europa. Esempio: parto da Torino e la mappa mostra le mete dirette; scelgo Bucarest, poi Tbilisi; con "Ultima tappa" vedo solo le mete da cui poi si torna; "Torna a casa" mostra i ritorni a Torino o entro X km (Malpensa); alla fine il riepilogo con compagnie, giorni e statistiche. La tappa è un posto in cui si va, non uno scalo.
 
 **Nella v1:** qualsiasi aeroporto di partenza; per ogni tratta compagnie, voli a settimana e giorni; stagionali tratteggiate, con periodo se noto; raggio di ritorno impostabile (default 150 km).
 
-**Fuori dalla v1:** prezzi, treni, elicotteri. Rimandati alla v2: compatibilità dei giorni tra tratte, link condivisibile, scali, export.
+I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri. Rimandati: compatibilità dei giorni tra tratte, link condivisibile, export.
 
 ## Architettura
 
-- **Scanner Python locale:** scarica i dati e produce **un solo file JSON** con tipo, versione del formato e data. Un solo punto del codice legge e scrive quel file.
+- **Scanner Python locale:** scarica i dati e produce **un file JSON per i voli e uno per i treni**, con tipo, versione del formato e data. Per ogni file un solo punto del codice lo legge e lo scrive.
 - **Sito statico:** vanilla JS, HTML e CSS, con Leaflet. Niente framework, build o server. Pubblicato su GitHub Pages.
-- **`Aggiorna_Dati.bat`:** scansione > riepilogo delle differenze col file precedente (rotte nuove, sparite, cambiate) > "Pubblico? S/N" > commit e push **del solo file dati**.
+- **`Aggiorna_Dati.bat`:** scansione > riepilogo delle differenze col file precedente (rotte nuove, sparite, cambiate) > "Pubblico? S/N" > commit e push **dei soli file dati**.
 - Noi non facciamo scraping: scarichiamo file pubblici e usiamo l'API ufficiale di Wikipedia, con User-Agent descrittivo e richieste lente.
 - Le chiamate dal browser verso siti di prenotazione vengono rifiutate (CORS): i dati live richiederebbero un server, che non vogliamo.
 - Blocchi anti-bot: non si aggirano mai. Se una fonte blocca, si segnala e si cerca un'alternativa aperta.
@@ -38,6 +38,7 @@ Sito per costruire viaggi multi-tratta con voli diretti in Europa. Esempio: scel
 
 - Sito: https://dedavi97.github.io/Dove_Volo/ (GitHub Pages, ramo `main`, cartella radice). Si aggiorna da solo dopo ogni push.
 - Repo: https://github.com/dedavi97/Dove_Volo
+- Il nome del progetto cambierà, scelto da Davide: cosa toccare e cosa si rischia di perdere è in BACKLOG #25.
 
 ## Struttura
 
@@ -184,48 +185,47 @@ Formato di un volo nei file giornalieri: `[meta, compagnia, numero, partenza, ar
 
 Tema scuro, mobile first, font Inter (codici IATA in JetBrains Mono), touch target di almeno 44 px. Colori come variabili CSS, un colore = un significato:
 - sfondo `#0E1116`, superfici `#161B22`, bordi `#2A313C`, testo `#E6EDF3`, secondario `#9AA4B2`
-- blu `#4FA3FF` = rotta aerea attiva; sul ramo treni rosa `#F07FC4` = treno
-- sul ramo treni azzurro `#A9D2FF` e rosa `#F9C2E2` chiari = aeroporti e stazioni da cui partire, o fuori raggio. Non grigi: a Davide si confondevano con i nomi delle città
+- blu `#4FA3FF` = rotta aerea attiva; rosa `#F07FC4` = treno
+- azzurro `#A9D2FF` e rosa `#F9C2E2` chiari = aeroporti e stazioni da cui partire, o fuori raggio. Non grigi: a Davide si confondevano con i nomi delle città
 - arancio `#F2A33A` tratteggiato = stagionale o annunciata
 - bianco spesso = tratte già nel giro
-- verde `#3DD68C` = ritorni dentro il raggio; grigio = possibili ma fuori raggio (sul ramo treni niente linee: punto chiaro spento)
+- verde `#3DD68C` = ritorni dentro il raggio; grigio = possibili ma fuori raggio (niente linee: punto chiaro spento)
 
-Tre momenti nella stessa pagina:
+Il disegno di partenza, tre momenti nella stessa pagina. Dalla 0.7.0 la schermata è un'altra: vale "Schermata" e "Tutto nel pannello" più sotto.
 1. **Partenza:** header "Dove_Volo" + versione; campo "Partenza" con ricerca per città o codice; mappa con archi dall'aeroporto scelto; legenda; pannello in basso trascinabile con "N mete dirette", filtri a pillola (Attive, Stagionali, Paese) e lista: codice, città, voli/sett, compagnie, pallini dei 7 giorni, pulsante "+". Toccare un punto sulla mappa equivale al "+".
 2. **Tappe successive:** in alto la catena a pillole (TRN > OTP > "scegli tappa 3") e "Ricomincia"; mappa con il giro in bianco e gli archi dall'ultima tappa; stessa lista.
 3. **Chiudi il giro:** cursore "Ritorno entro X km da [partenza]" (0-400, passo 10) con cerchio verde sulla mappa; lista dei ritorni nel raggio con distanza dalla partenza; card riepilogo con ogni tratta, compagnia e giorni. Deve essere possibile togliere una tappa.
 
 Come è stato realizzato, oltre il disegno:
 - Le rotte stagionali sono già tratteggiate perché i dati le hanno già; Wikipedia arriva con la 0.6.0.
-- Sopra i 900 px di larghezza il pannello diventa una colonna a sinistra e la barra in alto sta su una riga.
-- **Barra in alto:** con una tappa c'è il campo Partenza; da due in poi la catena e i totali. Vale per `main`: sul ramo treni tutto il viaggio sta nel pannello, vedi sotto.
+- Sopra i 900 px di larghezza il pannello diventa una colonna a sinistra.
 - **Schede:** Giro, Opzioni, Aiuto, Info. Usano l'indirizzo (`#aiuto`) così il tasto Indietro del telefono funziona. Le fonti con licenza stanno in Info; nel pannello restano la data e il rimando. Il testo di Novità viene da `CHANGELOG.md`: va scritto in parole semplici e ogni versione deve avere la sua voce, lo controlla un test.
-- **Impostazioni:** raggio predefinito e stagionali all'avvio, in `localStorage` di quel browser. Se la memoria non c'è, valgono i valori iniziali.
+- **Impostazioni:** in `localStorage` di quel browser. Se la memoria non c'è, valgono i valori iniziali.
 - Toccare la riga di una meta la evidenzia; aggiungerla come tappa si fa col "+" o toccando il punto in mappa.
-- Il giro è `stato.tappe` in `sito/app.js` (sul ramo treni ogni tappa ha anche il mezzo, vedi sotto): la prima è la partenza, le mete si cercano dall'ultima. Si può ripassare da un aeroporto già visitato, purché non sia l'ultima tappa.
-- **Togliere una tappa:** su `main` resta un giro di soli voli diretti e, se manca, si taglia. Sul ramo treni il sito non sceglie mai una tratta: le altre tappe restano e quella mancante è da scegliere (vedi sotto). Togliendo la partenza, la tappa dopo diventa partenza.
-- Scegliere un aeroporto dal campo Partenza inizia un giro nuovo. Ricomincia e la ✕ del campo azzerano tutto, senza chiedere conferma.
+- Il giro è `stato.tappe` in `sito/app.js` (ogni tappa ha anche il mezzo, vedi sotto): la prima è la partenza, le mete si cercano dall'ultima. Si può ripassare da un aeroporto già visitato, purché non sia l'ultima tappa.
+- **Togliere una tappa:** il sito non sceglie mai una tratta: le altre tappe restano e quella mancante è da scegliere (vedi sotto). Togliendo la partenza, la tappa dopo diventa partenza.
+- Scegliere un aeroporto dal campo Partenza inizia un giro nuovo. Ricomincia e la ✕ del campo azzerano tutto, senza chiedere conferma; "Riprendi" rimette l'ultimo viaggio tolto.
 - **Annulla il rientro** torna ad aggiungere tappe, da entrambe le fasi. Toglie il ritorno solo se era stato scelto con "Scegli" (`stato.ritornoAggiunto`); una tappa aggiunta col "+" resta. "Cambia il ritorno" invece torna alla scelta.
 - Con il dito niente pulsanti + e − sulla mappa: si ingrandisce con due dita.
 - **Fasi del giro** (`stato.fase` in `sito/app.js`): `tappe` si aggiungono tappe, `ritorno` si sceglie come tornare, `chiuso` c'è il riepilogo. Il ritorno è l'ultima voce di `stato.tappe`.
-- "Chiudi il giro" compare da due tappe in su. Se l'ultima tappa è già la partenza (TRN > OTP > TRN) si passa subito al riepilogo.
+- "Torna a casa" (`chiudiGiro`) compare da due tappe in su. Se l'ultima tappa è già la partenza (TRN > OTP > TRN) si passa subito al riepilogo.
 - Togliere una tappa da un giro chiuso riporta alla scelta del ritorno; con meno di due tappe si torna ad aggiungere tappe.
 - La lista dei ritorni mostra solo quelli nel raggio. Quelli fuori sono solo in mappa, grigi e non selezionabili. Le stagionali restano tratteggiate anche in verde e in grigio.
 - Il raggio parte da quello delle impostazioni; se lo muovi durante la scelta vale fino a Ricomincia.
-- I tempi del riepilogo sono solo in volo, senza soste. Se manca la durata di una tratta il totale dice "almeno".
+- I tempi del riepilogo sono solo a bordo, senza soste. Se manca la durata di una tratta il totale dice "almeno".
 - Il riepilogo non confronta i giorni delle tratte: è rimandato alla v2 e il sito lo scrive.
 
 Sempre raggiungibili: Impostazioni (raggio predefinito, ecc.), Aiuto, Informazioni (versione, changelog in parole semplici, fonti e licenze, data dei dati). Stati vuoti che spiegano il perché: "Da qui nessun volo diretto nell'area", "Nessun ritorno entro 150 km: prova ad allargare il raggio".
 
-## Treni (ramo `feature/treni`)
+## Treni
 
-Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main` nel ramo. Merge in `main` solo dopo la prova di Davide su PC e telefono. Versioni proposte sul ramo: suffisso `-treni.N`.
+Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, e uniti in `main` con la 0.7.0 il 31 dicembre 2026, su richiesta di Davide e prima della prova sul telefono. Per un lavoro grande si rifà così: ramo a parte, versioni con suffisso, report a ogni tappa, unione solo con l'ok di Davide.
 
 **Decisioni di Davide (dicembre 2026):**
 - Costruzione tutta manuale, tappa per tappa. Una tappa è un **aeroporto** o una **città con treni**, mai un gruppo: raggruppati o sdoppiati a Davide non piacciono.
 - Passando da un mezzo all'altro si sceglie tra i luoghi vicini in elenco con la distanza: 50 km, allargabile. La città con cui l'aeroporto è venduto c'è sempre (Parigi per Beauvais, 69 km).
 - Solo treni **diretti**. Orari mai mostrati. Durata e km sì, se i dati lo permettono.
-- Ritorno: volo diretto, treno diretto, volo verso un aeroporto vicino, volo con uno scalo.
+- Ritorno: volo diretto, treno diretto, vicino a casa. Lo scalo è diventato "Ultima tappa".
 - Stessa area dei voli, accettando zone con pochi dati.
 - Fuori: prezzi, orari, proposte automatiche, treni con cambio in una tratta sola.
 - Si prova senza i centri sotto i 15.000 abitanti privi di aeroporto.
@@ -239,7 +239,7 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - La sezione `citta` di `dati/dove_volo.json` ha per ogni città `nome`, `paese`, `lat`, `lon`, `aeroporti`. Il codice è `g` + numero GeoNames, oppure `a` + IATA per gli aeroporti senza una città da 15.000 abitanti con lo stesso nome. Nel sito serve solo a sapere con quale città è venduto un aeroporto, e può mancare.
 - Si raggruppa per **nome** (`citta` di omaxim), mai per vicinanza: il centro più vicino a Kalymnos è in Turchia, quello più vicino all'Elba è Piombino.
 - **Un aeroporto può valere per due città.** Regola nata dal dubbio di Davide su Bergamo: se accanto all'aeroporto c'è una città vera vale per tutte e due (BGY, TSF, BVA, CRL, LTN, LBC, RDO, VST); Orly è solo Parigi. Le scelte stanno in `dati/correzioni_citta.json`.
-- Riportando `main` nel ramo, un `dati/dove_volo.json` più nuovo non ha le città: si tiene quello di `main` e si avvia `Rifai_Citta.bat`.
+- Se `dati/dove_volo.json` arriva senza la sezione `citta`, si rifà con `Rifai_Citta.bat`.
 
 **Sito con i treni (dalla 0.7.0-treni.3):**
 - Una tappa è `{ id, mezzo, da }`: dove arrivo, con cosa, da dove parto. `da` può essere diverso dalla tappa prima (atterro a MXP, il treno parte da Milano): in mezzo c'è uno spostamento, che non si conta nei totali e si mostra solo tra città diverse.
@@ -308,7 +308,7 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - **Durate sporche:** nella prima prova 4 rotte su 17.520 hanno una durata assurda rispetto ai km (es. MRV>SUI, 219 km e 1435 minuti). Vengono dalla fonte e non sono corrette.
 - **Sfondo mappa:** CARTO ora chiede una chiave e stampa "API KEY REQUIRED" sulle tessere. Per questo lo sfondo è Natural Earth salvato nel sito: il mondo intero, perché a Davide una mappa tagliata ai bordi non va bene. I nomi ci sono dalla 0.7.0-treni.9.
 - **`maxBounds` di Leaflet:** se i limiti sono più piccoli di ciò che si vede allo zoom minimo, Leaflet ricentra la mappa e rovina l'inquadratura, soprattutto da telefono. `LIMITI_MAPPA` deve restare larga.
-- **Strati della mappa:** archi e punti usano lo stesso canvas `disegno`. Sul ramo treni confini e nomi stanno in due riquadri sotto, `confini` e `nomi`, con `pointer-events: none`: uno strato sopra ai punti bloccherebbe i tocchi.
+- **Strati della mappa:** archi e punti usano lo stesso canvas `disegno`. Confini e nomi stanno in due riquadri sotto, `confini` e `nomi`, con `pointer-events: none`: uno strato sopra ai punti bloccherebbe i tocchi.
 - **Provare i tocchi con Chrome via CDP:** `Input.synthesizeTapGesture` non genera il clic, nemmeno su un link. Si usa `Input.dispatchTouchEvent`, con `touchStart` e `touchEnd`.
 - **Altezza della mappa:** la catena e i suoi messaggi la cambiano senza che scatti `resize`. Prima di inquadrare va chiamato `aggiornaMisureMappa()`, altrimenti da telefono le tappe finiscono sotto il pannello.
 - **Nomi nei dati:** `citta` è in inglese. La traduzione è in `NOMI_ITALIANI` di `sito/logica.js`, con chiave il nome esatto nei dati (es. `Basel, Switzerland/Mulhouse`). `NOMI_AEROPORTI` dà il nome completo alle città con più aeroporti (Milano Malpensa, Londra Heathrow) e distingue due Brest. Se ne aggiungi uno nuovo con lo stesso nome, un test sui dati veri fallisce. BGY è "Milan" nei dati e l'aeroporto "Il Caravaggio": la parola Bergamo non ci sarebbe mai. Le ricerche vanno provate sui dati veri, non solo su dati finti.

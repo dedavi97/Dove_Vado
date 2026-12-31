@@ -2,6 +2,13 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le 18 versioni di prova dei treni sono riassunte nella 0.7.0.
 
+## 0.8.0-autobus.2 · 31 dicembre 2026
+
+Versione di prova: molti più autobus nei dati, il sito non li mostra ancora.
+
+- Aggiunti National Express, OnniBus, Vy, Volán, Cotral e molte altre aziende: gli orari letti passano da 15 a 69.
+- Aggiunte le linee internazionali di Lux Express nei Paesi baltici e verso Varsavia.
+
 ## 0.8.0-autobus.1 · 31 dicembre 2026
 
 Versione di prova: ci sono i dati degli autobus, ma il sito non li mostra ancora.

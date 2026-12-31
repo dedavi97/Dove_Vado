@@ -39,30 +39,38 @@ def periodo_di_prova(oggi):
     return inizio
 
 
-def _estrai(cartella, ident, inizio, tipi):
+def _archivio(cartella, fonte):
+    """Alcuni orari nazionali servono sia ai treni sia agli autobus: il file resta uno, nella cartella dei treni."""
+    return cartella.parent / "treni" / f"{fonte['da_treni']}.zip" if "da_treni" in fonte else cartella / f"{fonte['id']}.zip"
+
+
+def _estrai(cartella, ident, archivio, inizio, tipi, estensione):
     """Tiene solo i treni (o gli autobus) di un file. Se e' gia' stato fatto per lo stesso file e periodo non rifa' nulla."""
-    archivio, uscita = cartella / f"{ident}.zip", cartella / "estratti" / f"{ident}.json"
+    uscita = cartella / "estratti" / f"{ident}.json"
     if uscita.exists() and uscita.stat().st_mtime > archivio.stat().st_mtime:
         with open(uscita, encoding="utf-8") as f:
             testa = f.read(200)
-        if f'"versione":{leggi_gtfs.VERSIONE},' in testa and f'"inizio_chiesto":"{inizio}"' in testa:
+        if f'"versione":{leggi_gtfs.VERSIONE},' in testa and f'"inizio_chiesto":"{inizio}"' in testa and (
+                not estensione or f'"estensione":{estensione},' in testa):
             return None
     try:
-        leggi_gtfs.leggi(ident, archivio, uscita, inizio, tipi)
+        leggi_gtfs.leggi(ident, archivio, uscita, inizio, tipi, estensione)
         return None
     except Exception as errore:  # un file rovinato non deve fermare gli altri
         uscita.unlink(missing_ok=True)
         return f"{ident}: orario illeggibile, saltato ({type(errore).__name__}: {errore})"
 
 
-def estrai_tutto(cartella, fonti, inizio, avvisi, tipi=leggi_gtfs.TRENI):
+def estrai_tutto(cartella, fonti, inizio, avvisi, tipi=leggi_gtfs.TRENI, estensione=None):
     """{fonte: orario ridotto ai soli tipi di mezzo chiesti}, per le fonti che ci sono."""
     (cartella / "estratti").mkdir(parents=True, exist_ok=True)
-    presenti = [f["id"] for f in fonti if (cartella / f"{f['id']}.zip").exists()]
+    archivi = {f["id"]: _archivio(cartella, f) for f in fonti}
+    presenti = [i for i, a in archivi.items() if a.exists()]
     avvisi += [f"{f['nome']}: nessun file scaricato, i suoi orari mancano." for f in fonti if f["id"] not in presenti]
-    presenti.sort(key=lambda i: -(cartella / f"{i}.zip").stat().st_size)
+    presenti.sort(key=lambda i: -archivi[i].stat().st_size)
     with ProcessPoolExecutor(6) as gruppo:
-        avvisi += filter(None, gruppo.map(_estrai, [cartella] * len(presenti), presenti, [inizio] * len(presenti), [tipi] * len(presenti)))
+        lavori = [gruppo.submit(_estrai, cartella, i, archivi[i], inizio, tipi, estensione) for i in presenti]
+        avvisi += filter(None, (x.result() for x in lavori))
     risultato = {}
     for f in fonti:
         percorso = cartella / "estratti" / f"{f['id']}.json"
@@ -122,7 +130,7 @@ def numera_fonti(mete, fonti, usate, estratti, oggi, avvisi):
             r[5] = [posto[i] for i in r[5]]
     for f in elenco:
         fine = estratti[f["id"]]["al"]
-        if fine < (oggi + timedelta(GIORNI_PREAVVISO)).isoformat():
+        if fine and fine < (oggi + timedelta(GIORNI_PREAVVISO)).isoformat():
             verbo = "e' finito" if fine < oggi.isoformat() else "finisce"
             avvisi.append(f"{f['nome']}: l'orario {verbo} il {fine}.")
     return elenco

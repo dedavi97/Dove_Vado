@@ -1,0 +1,34 @@
+[
+  {
+    "id": "lux-express",
+    "paese": "EE",
+    "nome": "Lux Express, linee internazionali",
+    "azienda": "Lux Express",
+    "pagina": "https://et.wikipedia.org/wiki/Lux_Express",
+    "licenza": "CC BY-SA 4.0",
+    "controllata": "2026-12-31",
+    "nota": "Tallinn-Riga, Riga-Vilnius, Tallinn-Vilnius, Tallinn-Varsavia, Vilnius-Varsavia. L'azienda non pubblica gli orari internazionali.",
+    "linee": [
+      [
+        "g588409",
+        "g456172"
+      ],
+      [
+        "g456172",
+        "g593116"
+      ],
+      [
+        "g588409",
+        "g593116"
+      ],
+      [
+        "g588409",
+        "g756135"
+      ],
+      [
+        "g593116",
+        "g756135"
+      ]
+    ]
+  }
+]

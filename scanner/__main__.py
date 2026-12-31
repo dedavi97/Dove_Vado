@@ -75,13 +75,17 @@ def prepara_treni(cartella, geonames, dati_voli, oggi, scarica=scarica_tutto):
 def prepara_autobus(cartella, geonames, dati_voli, oggi, scarica=scarica_tutto):
     """Come prepara_treni, per gli autobus."""
     avvisi, fonti, inizio = [], autobus.leggi_fonti(), treni.periodo_di_prova(oggi)
-    scarica(fonti, cartella, oggi, avvisi)
+    condivise = [{**f, "id": f["da_treni"]} for f in fonti if "da_treni" in f]
+    scarica([f for f in fonti if "da_treni" not in f], cartella, oggi, avvisi)
+    scarica(condivise, cartella.parent / "treni", oggi, avvisi)
+    date_note = date_scaricamento(condivise, cartella.parent / "treni")
     print("Leggo gli orari e cerco i collegamenti diretti...", flush=True)
-    estratti = treni.estrai_tutto(cartella, fonti, inizio, avvisi, autobus.TIPI)
+    estratti = treni.estrai_tutto(cartella, fonti, inizio, avvisi, autobus.TIPI, autobus.ESTENSIONE_MINIMA)
     if not any(e["corse"] for e in estratti.values()):
         return None, avvisi
-    return autobus.costruisci(estratti, fonti, geonames, dati_voli, inizio, oggi,
-                              date_scaricamento(fonti, cartella), avvisi), avvisi
+    scaricato = {**date_scaricamento(fonti, cartella), **{f["id"]: date_note[f["da_treni"]] for f in fonti if "da_treni" in f}}
+    return autobus.costruisci(estratti, fonti, geonames, dati_voli, inizio, oggi, scaricato, avvisi,
+                              autobus.leggi_linee_note()), avvisi
 
 
 def aggiorna_treni(dati_voli, scaricatore, oggi, nome="Treni"):
@@ -92,7 +96,7 @@ def aggiorna_treni(dati_voli, scaricatore, oggi, nome="Treni"):
         print(f"{nome} non aggiornati: manca l'elenco delle citta'. Restano quelli di prima.")
         return None
     if nome == "Autobus":
-        print("Scarico gli orari degli autobus (la prima volta circa 400 MB)...")
+        print("Scarico gli orari degli autobus (la prima volta circa 2,5 GB)...")
         dati, avvisi = prepara_autobus(CACHE / "autobus", geonames, dati_voli, oggi)
         precedente = file_treni.leggi(FILE_AUTOBUS, file_treni.TIPO_AUTOBUS)
     else:

@@ -21,7 +21,7 @@ Serve Python 3, senza installare altro. Avvia `Apri_Sito.bat`: il sito si apre n
 | Rotte, voli a settimana, giorni | File giornalieri di [omaxim/airline-route-data](https://github.com/omaxim/airline-route-data), ricavati da flightsfrom.com | Nessuna licenza indicata |
 | Aeroporti | [OurAirports](https://ourairports.com/data/) | Pubblico dominio |
 | Treni | 47 orari pubblici, elencati con licenza in `scanner/treni/fonti.json`; molti attraverso [Transitous](https://transitous.org/sources/) | Diversa per ogni fonte |
-| Autobus (in preparazione) | 15 orari pubblici, elencati con licenza in `scanner/autobus/fonti.json` | Diversa per ogni fonte |
+| Autobus (in preparazione) | 69 orari pubblici, elencati con licenza in `scanner/autobus/fonti.json`, più le linee internazionali di Lux Express da Wikipedia | Diversa per ogni fonte |
 | Posizione delle città | [GeoNames](https://www.geonames.org/) | CC BY 4.0 |
 | Sfondo della mappa | [Natural Earth](https://www.naturalearthdata.com/), disegnato con [Leaflet](https://leafletjs.com/) | Pubblico dominio; Leaflet BSD-2 |
 | Rotte stagionali e annunciate | Pagine degli aeroporti su [Wikipedia](https://en.wikipedia.org/) | CC BY-SA |

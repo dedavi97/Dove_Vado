@@ -69,8 +69,9 @@ Serve solo Python, con orari finti:
 
 | Gruppo | Cosa controlla |
 |---|---|
-| Contenuto | Treni e corse brevi fuori, tratte interne tenute nell'UE e scartate fuori, giorni vuoti se l'orario copre una settimana, file dei treni e degli autobus non confusi |
-| File vero | Collegamenti di controllo nei due versi, Berna-Zurigo e Belgrado-Niš assenti, solo città dell'area |
+| Contenuto | Treni e corse brevi fuori, tratte interne tenute nell'UE e scartate fuori, giorni vuoti se l'orario copre una settimana, file dei treni e degli autobus non confusi, autobus sostitutivi dei treni fuori, linee scritte a mano senza durata né giorni |
+| Lettura | Autobus di città scartati subito, file nazionali in comune con i treni |
+| File vero | Collegamenti di controllo nei due versi, Lux Express nei Baltici, Berna-Zurigo assente e Belgrado-Niš solo con la linea interna, solo città dell'area |
 
 ## Sito: `sito.test.mjs`
 

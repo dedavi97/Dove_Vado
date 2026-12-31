@@ -6,6 +6,7 @@ Il risultato è un file piccolo in dati_scaricati/estratti/, così le prove succ
 import csv
 import io
 import json
+import math
 import zipfile
 from collections import Counter, defaultdict
 from datetime import date, timedelta
@@ -86,7 +87,45 @@ def calendario(z, inizio):
     return maschere(da), primo, ultimo, da
 
 
-def leggi(id_fonte, percorso, uscita, inizio, tipi=TRENI):
+def _orari(z, corse):
+    """Le righe di stop_times.txt, con la posizione delle colonne."""
+    nome = next(n for n in z.namelist() if n.split("/")[-1] == "stop_times.txt")
+    testo = io.TextIOWrapper(z.open(nome), encoding="utf-8-sig", errors="replace", newline="")
+    col = {c.strip(): i for i, c in enumerate(next(csv.reader([next(testo)])))}
+    # I file nazionali hanno decine di milioni di righe di bus: si scartano prima di leggerle per intero.
+    # Non si può fare se l'identificativo stesso contiene virgole o virgolette, come in Estonia.
+    if col["trip_id"] == 0 and not any("," in v or '"' in v for v in corse):
+        testo = (riga for riga in testo if riga.partition(",")[0].strip('"') in corse)
+    return csv.reader(testo), col
+
+
+def _estese(z, corse, minima):
+    """Solo le corse che si allontanano di almeno `minima` km: gli autobus di città riempirebbero la memoria."""
+    dove = {r["stop_id"]: (numero(r["stop_lat"]), numero(r["stop_lon"])) for r in righe(z, "stops.txt")}
+    lettore, col = _orari(z, corse)
+    iv, ist = col["trip_id"], col["stop_id"]
+    limiti = {}
+    for r in lettore:
+        lat, lon = dove.get(r[ist], (None, None)) if r and r[iv] in corse else (None, None)
+        if lat is None or lon is None or (abs(lat) < 1 and abs(lon) < 1):
+            continue
+        x = limiti.get(r[iv])
+        if x is None:
+            limiti[r[iv]] = [lat, lat, lon, lon]
+        else:
+            if lat < x[0]:
+                x[0] = lat
+            elif lat > x[1]:
+                x[1] = lat
+            if lon < x[2]:
+                x[2] = lon
+            elif lon > x[3]:
+                x[3] = lon
+    return {v: corse[v] for v, (s, n, o, e) in limiti.items()
+            if math.hypot((n - s) * 111.2, (e - o) * 111.2 * math.cos(math.radians((n + s) / 2))) >= minima}
+
+
+def leggi(id_fonte, percorso, uscita, inizio, tipi=TRENI, estensione=None):
     z = zipfile.ZipFile(percorso)
     conti = Counter()
     servizi, primo, ultimo, da = calendario(z, inizio)
@@ -115,18 +154,12 @@ def leggi(id_fonte, percorso, uscita, inizio, tipi=TRENI):
         corse[r["trip_id"]] = [r["route_id"], num,
                                servizi[r["service_id"]]]
 
+    if estensione:
+        corse = _estese(z, corse, estensione)
     fermate = defaultdict(list)
-    nome = next(n for n in z.namelist() if n.split("/")[-1] == "stop_times.txt")
-    testo = io.TextIOWrapper(z.open(nome), encoding="utf-8-sig", errors="replace", newline="")
-    testata = next(csv.reader([next(testo)]))
-    col = {c.strip(): i for i, c in enumerate(testata)}
+    lettore, col = _orari(z, corse)
     iv, ia, ip, ist, iseq = (col[c] for c in ("trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"))
     isali, iscendi = col.get("pickup_type"), col.get("drop_off_type")
-    # I file nazionali hanno decine di milioni di righe di bus: si scartano prima di leggerle per intero.
-    # Non si può fare se l'identificativo stesso contiene virgole o virgolette, come in Estonia.
-    if iv == 0 and not any("," in v or '"' in v for v in corse):
-        testo = (riga for riga in testo if riga.partition(",")[0].strip('"') in corse)
-    lettore = csv.reader(testo)
     if id_fonte == "es-renfe":  # Renfe riempie i campi di spazi; per gli altri il controllo sarebbe solo lento
         lettore = ([v.strip() for v in r] for r in lettore)
     for r in lettore:
@@ -179,7 +212,8 @@ def leggi(id_fonte, percorso, uscita, inizio, tipi=TRENI):
             giorni = servizi.get(r["service_id"], 0) if r.get("service_id") else (1 << GIORNI) - 1
             prosegue[posto[a], posto[b]] |= giorni & corse[r["from_trip_id"]][2]
     risultato = {
-        "versione": VERSIONE, "id": id_fonte, "inizio_chiesto": inizio.isoformat(), "inizio": da.isoformat(),
+        "versione": VERSIONE, "id": id_fonte, "inizio_chiesto": inizio.isoformat(),
+        **({"estensione": estensione} if estensione else {}), "inizio": da.isoformat(),
         "dal": primo and primo.isoformat(), "al": ultimo and ultimo.isoformat(),
         "conti": dict(conti), "stazioni": stazioni, "linee": linee,
         "corse": [[k[0], k[1], m, k[2], k[3]] for k, m in uniche.items()],

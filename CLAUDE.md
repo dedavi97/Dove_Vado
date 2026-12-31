@@ -62,7 +62,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `dati/treni.json` | I collegamenti diretti in treno. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py` |
 | `scanner/treni/` | Treni: `fonti.json` (elenco e licenze), `scarica.py`, `leggi_gtfs.py`, `luoghi.py` (stazione > città), `analisi.py` (coppie e treni spezzati), `costruisci.py`, `differenze.py` |
 | `dati/autobus.json` | I collegamenti diretti in autobus. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py`, con tipo `dove_volo_autobus` |
-| `scanner/autobus/` | Autobus: `fonti.json` e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
+| `scanner/autobus/` | Autobus: `fonti.json`, `linee_note.json` (linee scritte a mano, con fonte e data) e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
 | `scanner/fonti.py` | Download e cache |
 | `scanner/area.py` | Aeroporti dell'area, eliporti, alias `MLH` |
 | `scanner/settimana.py` | Ricostruzione della settimana |
@@ -307,14 +307,20 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 
 Sul ramo `feature/autobus`. Davide vuole report schematici e corti.
 
+- **Copertura (critica di Davide su Lux Express):** la Tappa 1 guardava solo i file che avevano "autobus" nel nome. Vanno misurate le corse di almeno 80 km in **tutti** i file, compresi quelli nazionali scaricati per i treni: così sono arrivati National Express, OnniBus, Vy e Volán. Dei 771 file di Transitous controllati si è letto prima solo l'elenco delle fermate, a distanza, per non scaricare 4,5 GB.
+- **`da_treni`** in `fonti.json`: usa il file nazionale in `cache/treni/`, senza riscaricarlo. **`escludi`** toglie gli autobus che sostituiscono i treni (SJ, DSB, DB). **`azienda`** dà un nome unico dove il file scrive la linea (Aragona, Valencia).
+- **`ESTENSIONE_MINIMA`:** in lettura si scartano le corse che non si allontanano di 50 km, altrimenti la Germania riempie la memoria.
+- **Lux Express:** gli orari internazionali non sono in nessun file aperto: quello estone risponde 403 e il sito vieta la ricerca biglietti ai programmi. Le cinque linee vengono da Wikipedia in estone, in `linee_note.json`, senza durata né giorni propri. Dopo 180 giorni lo scanner avvisa di ricontrollarle. Tartu-Riga e Riga-Klaipėda non ci sono: la prima non è confermata, la seconda è stagionale.
+- **BusOne** (dati italiani): solo uso non commerciale, va citato con la fonte originale.
+- **Ancora assenti:** Ecolines, RegioJet internazionale, KTEL greci, Georgia, Armenia, Azerbaigian, Russia, Malta.
 - **FlixBus:** file ufficiale, ODbL, orari in UTC, valido mesi. Turchia (Kamil Koç) a parte.
 - **BlaBlaCar:** il file copre solo una settimana, quindi la frequenza su 28 giorni non si può calcolare: va lasciata vuota.
 - **Orari nazionali:** contengono anche gli autobus di paese. Nel test contano solo le corse di almeno 80 km.
-- **Fonti inutilizzabili:** RegioJet (coordinate a -1), A-Express (nessuna corsa nel periodo), Optima Express e Centrotrans (scadute; Centrotrans ha solo linee di Sarajevo), Estonia internazionale (contiene solo voli interni), Slovak Lines (solo Bratislava-Vienna, sotto gli 80 km).
+- **Fonti inutilizzabili:** RegioJet (coordinate a -1), A-Express (nessuna corsa nel periodo), Optima Express e Centrotrans (scadute; Centrotrans ha solo linee di Sarajevo), Estonia internazionale (contiene solo voli interni), Slovak Lines (solo Bratislava-Vienna, sotto gli 80 km), Estremadura, Avanza Huesca, Interbus e AISA in Spagna (scadute tra il 2023 e il 2025).
 - **Tratte interne su corse internazionali:** i file non dicono se sono in vendita. Nell'UE sono ammesse (regolamento 1073/2009) e si tengono; fuori, per esempio Berna-Zurigo, si scartano (`TRATTE_INTERNE`).
 - **`dati/autobus.json`:** stesso formato dei treni, ma i giorni su 28 possono mancare. `copertura` è solo `parziale` o `assente`: nessuna fonte ha tutti gli autobus di un paese.
-- **Un verso solo:** 1.756 su 47.966, soprattutto Turchia, ALSA, VD Express e ShowMeBus. Da Atene non parte nulla: ShowMeBus ha solo l'andata dall'Albania. Il sito deve scriverlo come per i treni.
-- **Troppi punti sulla mappa:** nel sito serve un filtro sugli abitanti (Davide). Con 50.000 restano 829 città su 1.708 e Milano scende da 221 a 164 mete. Il file tiene tutto, con gli abitanti: la soglia si applica nel sito.
+- **Un verso solo:** 2.240 su 52.634, soprattutto Turchia, ALSA, VD Express e ShowMeBus. Da Atene non parte nulla: ShowMeBus ha solo l'andata dall'Albania. Il sito deve scriverlo come per i treni.
+- **Troppi punti sulla mappa:** nel sito serve un filtro sugli abitanti (Davide). Con 50.000 restano 944 città su 2.242 e Milano scende da 225 a 164 mete. Il file tiene tutto, con gli abitanti: la soglia si applica nel sito.
 
 ## Trappole
 

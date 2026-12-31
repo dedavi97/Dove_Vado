@@ -99,12 +99,13 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - statistiche: tornano con i totali, la tratta più rara, frequenze sconosciute mai zero;
 - opzioni: distanza tra stazione e aeroporto sul caso vero Udine-Trieste, luogo proposto, treni rari, ordine, quanti nomi;
 - senza il file dei treni, o con un file rotto, restano i soli aerei;
+- autobus: luoghi uniti a quelli dei treni, città piccole nascoste e contate ma trovate dalla ricerca, frequenza e durata vuote e mai zero, ritorno a casa anche in un paesino, ognuno dei due file può mancare, e sui dati veri Tallinn-Riga, Milano e la velocità di "Ultima tappa";
 - changelog letto dal file vero, con frase e voci separate, impostazioni salvate, rovinate o senza memoria;
 - il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.
 
 ## Prova nel browser: `prova_browser.mjs`
 
-Si avvia con `Prova_Sito.bat` e dura circa 20 secondi. Serve Node 22 o più nuovo e Chrome (o Edge). Apre il sito di questa cartella in un Chrome invisibile, a misura di telefono e di computer, e lo usa con tocchi simulati. Scarica solo i font di Google, come il sito vero.
+Si avvia con `Prova_Sito.bat` e dura circa 30 secondi. Serve Node 22 o più nuovo e Chrome (o Edge). Apre il sito di questa cartella in un Chrome invisibile, a misura di telefono e di computer, e lo usa con tocchi simulati. Scarica solo i font di Google, come il sito vero.
 
 | Scenario | Cosa controlla |
 |---|---|
@@ -113,7 +114,9 @@ Si avvia con `Prova_Sito.bat` e dura circa 20 secondi. Serve Node 22 o più nuov
 | `ultima_tappa` | Il filtro, il ritorno disegnato solo per la meta toccata, e da lì si torna davvero |
 | `ritorno` | Scelta, riepilogo, Cambia, Annulla, Ricomincia e Riprendi, tappa tolta senza inventare tratte |
 | `opzioni` | Le opzioni hanno effetto, le schede si aprono, nelle Novità è aperta solo l'ultima versione, la mappa non si sposta |
-| `senza_treni` | Senza il file dei treni resta il sito con i soli aerei |
+| `autobus` | Partenza in autobus, avviso sulle città nascoste, limite tolto dalle Opzioni, viaggio chiuso |
+| `senza_autobus` | Senza il file degli autobus restano aerei e treni |
+| `senza_terra` | Senza i file di treni e autobus resta il sito con i soli aerei |
 
 In ogni scenario: nessun errore nella pagina, niente che scorra di lato, pulsanti di almeno 44 px.
 

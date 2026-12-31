@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0E1116">
-  <meta name="description" content="Costruisci viaggi in più tappe con voli e treni diretti in Europa.">
+  <meta name="description" content="Costruisci viaggi in più tappe con voli, treni e autobus diretti in Europa.">
   <title>Dove_Volo</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1116'/%3E%3Cpath d='M7 23C11 11 21 9 25 9' fill='none' stroke='%234FA3FF' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='23' r='3.5' fill='%23E6EDF3'/%3E%3Ccircle cx='25' cy='9' r='3' fill='%234FA3FF'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,8 @@
 
     <aside id="legenda" class="legenda" aria-label="Legenda" hidden>
       <span id="legenda-attiva" class="voce-legenda"><i class="linea linea-attiva"></i>Aereo</span>
-      <span id="legenda-treno" class="voce-legenda" hidden><i class="linea linea-treno"></i>Treno</span>
+      <span class="voce-legenda" data-serve="treno" hidden><i class="linea linea-treno"></i>Treno</span>
+      <span class="voce-legenda" data-serve="autobus" hidden><i class="linea linea-autobus"></i>Autobus</span>
       <span id="legenda-stagionale" class="voce-legenda"><i class="linea linea-stagionale"></i>Stagionale</span>
       <span id="legenda-dentro" class="voce-legenda" hidden><i class="linea linea-dentro"></i>Torna a casa</span>
       <span id="legenda-fuori" class="voce-legenda" hidden><i class="linea linea-fuori"></i>Fuori raggio</span>
@@ -56,8 +57,9 @@
       </div>
       <div id="scorrimento" class="scorrimento">
         <div id="mezzi" class="mezzi" role="group" aria-label="Con cosa parti" hidden>
-          <button id="mezzo-aereo" class="mezzo" type="button" aria-pressed="true"><svg class="icona icona-aereo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Aereo</button>
-          <button id="mezzo-treno" class="mezzo" type="button" aria-pressed="false"><svg class="icona icona-treno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treno</button>
+          <button id="mezzo-aereo" data-parti="aereo" class="mezzo" type="button" aria-pressed="true"><svg class="icona icona-aereo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Aereo</button>
+          <button id="mezzo-treno" data-parti="treno" class="mezzo" type="button" aria-pressed="false"><svg class="icona icona-treno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treno</button>
+          <button id="mezzo-autobus" data-parti="autobus" class="mezzo" type="button" aria-pressed="false"><svg class="icona icona-autobus" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM16.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 11H6V6h12v5z"/></svg>Autobus</button>
         </div>
         <div id="ricerca" class="ricerca">
           <label for="partenza" class="nascosto">Partenza</label>
@@ -73,7 +75,7 @@
           <p id="riepilogo-totale" class="riepilogo-totale"></p>
           <p id="riepilogo-fine" class="riepilogo-fine"></p>
           <dl id="statistiche" class="statistiche" aria-label="Il viaggio in numeri"></dl>
-          <p class="riepilogo-nota">Il tempo è solo quello a bordo, senza soste né spostamenti tra stazione e aeroporto. Quello dei treni è il più frequente. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare.</p>
+          <p class="riepilogo-nota">Il tempo è solo quello a bordo, senza soste né spostamenti tra stazione e aeroporto. Quello di treni e autobus è il più frequente, e per gli autobus il traffico può cambiarlo. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare.</p>
         </section>
         <div id="buco" class="buco" role="group" aria-labelledby="buco-testo" hidden>
           <p id="buco-testo"></p>
@@ -84,10 +86,11 @@
         </div>
         <div id="domanda" class="domanda" hidden>
           <div class="comandi">
-            <div class="scelta-mezzo solo-treni" role="group" aria-label="Con cosa ti sposti">
+            <div class="scelta-mezzo" data-serve="terra" role="group" aria-label="Con cosa ti sposti">
               <button type="button" data-mezzo="" aria-pressed="true">Tutti <span class="quante"></span></button>
               <button type="button" data-mezzo="aereo" aria-pressed="false"><svg class="icona icona-aereo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Aerei <span class="quante"></span></button>
-              <button type="button" data-mezzo="treno" aria-pressed="false"><svg class="icona icona-treno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treni <span class="quante"></span></button>
+              <button type="button" data-mezzo="treno" data-serve="treno" aria-pressed="false"><svg class="icona icona-treno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treni <span class="quante"></span></button>
+              <button type="button" data-mezzo="autobus" data-serve="autobus" aria-pressed="false"><svg class="icona icona-autobus" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM16.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 11H6V6h12v5z"/></svg>Autobus <span class="quante"></span></button>
             </div>
             <div id="strumenti" class="strumenti">
               <button id="ultima-tappa" class="chip ultima-tappa" type="button" aria-pressed="false" hidden>
@@ -104,7 +107,8 @@
           </div>
           <div id="filtri" class="filtri" hidden>
             <label class="scelta">Aerei da <select id="punto-aereo"></select></label>
-            <label class="scelta solo-treni">Treni da <select id="punto-treno"></select></label>
+            <label class="scelta" data-serve="treno">Treni da <select id="punto-treno"></select></label>
+            <label class="scelta" data-serve="autobus">Autobus da <select id="punto-autobus"></select></label>
             <label class="scelta">Paese <select id="filtro-paese"></select></label>
             <div class="gruppo-mezzi">
               <button id="filtro-attive" class="pillola pillola-attive" type="button" aria-pressed="true">Voli attivi</button>
@@ -133,7 +137,7 @@
       <h3>Aeroporti e stazioni</h3>
       <label class="opzione" for="opzione-vicino">
         <span class="opzione-nome" id="opzione-vicino-testo"></span>
-        <span class="opzione-spiega">Fin dove cercare un'altra stazione o un altro aeroporto quando cambi mezzo. Per esempio, Udine è a 32 km dall'aeroporto di Trieste: con 30 km non compare. La città con cui un aeroporto è venduto c'è sempre, come Parigi per Beauvais.</span>
+        <span class="opzione-spiega">Fin dove cercare un'altra stazione, fermata o aeroporto quando cambi mezzo. Per esempio, Udine è a 32 km dall'aeroporto di Trieste: con 30 km non compare. La città con cui un aeroporto è venduto c'è sempre, come Parigi per Beauvais.</span>
         <input id="opzione-vicino" data-opzione="vicino" class="raggio" type="range" min="10" max="150" step="10">
       </label>
 
@@ -154,10 +158,21 @@
         </span>
       </label>
 
-      <h3>Treni</h3>
+      <h3>Treni e autobus</h3>
+      <label class="opzione" for="opzione-abitantiAutobus">
+        <span class="opzione-nome">Mete in autobus</span>
+        <span class="opzione-spiega">Gli autobus arrivano in migliaia di paesi. Qui scegli quanto deve essere grande una città per comparire in lista e sulla mappa. Quelle più piccole si trovano sempre con la ricerca, e gli aeroporti ci sono comunque.</span>
+        <select id="opzione-abitantiAutobus" data-opzione="abitantiAutobus">
+          <option value="200000">Oltre 200.000 abitanti</option>
+          <option value="50000">Oltre 50.000 abitanti</option>
+          <option value="20000">Oltre 20.000 abitanti</option>
+          <option value="0">Tutte</option>
+        </select>
+      </label>
+
       <label class="opzione" for="opzione-durata">
-        <span class="opzione-nome">Durata massima dei treni</span>
-        <span class="opzione-spiega">Toglie dalla lista e dalla mappa i treni più lunghi, e il sito ti dice quanti ne nasconde. I ritorni a casa si vedono sempre tutti.</span>
+        <span class="opzione-nome">Durata massima di treni e autobus</span>
+        <span class="opzione-spiega">Toglie dalla lista e dalla mappa i viaggi più lunghi, e il sito ti dice quanti ne nasconde. I ritorni a casa si vedono sempre tutti.</span>
         <select id="opzione-durata" data-opzione="durata">
           <option value="0">Qualsiasi durata</option>
           <option value="2">Fino a 2 ore</option>
@@ -168,8 +183,8 @@
       </label>
 
       <label class="opzione" for="opzione-minimoGiorni">
-        <span class="opzione-nome">Treni rari</span>
-        <span class="opzione-spiega">Quanto spesso deve passare un treno per comparire.</span>
+        <span class="opzione-nome">Treni e autobus rari</span>
+        <span class="opzione-spiega">Quanto spesso devono passare per comparire. Se la frequenza non è nota si vedono sempre.</span>
         <select id="opzione-minimoGiorni" data-opzione="minimoGiorni">
           <option value="1">Mostra anche i più rari</option>
           <option value="4">Almeno 1 giorno a settimana</option>
@@ -192,7 +207,7 @@
       <label class="opzione opzione-spunta" for="opzione-ricordaMezzo">
         <input id="opzione-ricordaMezzo" data-opzione="ricordaMezzo" type="checkbox">
         <span>
-          <span class="opzione-nome">Ricorda la scelta tra aerei e treni</span>
+          <span class="opzione-nome">Ricorda la scelta del mezzo</span>
           <span class="opzione-spiega">Se hai scelto solo i treni, resta così anche alla tappa dopo. Senza spunta si torna ogni volta a "Tutti".</span>
         </span>
       </label>
@@ -225,8 +240,8 @@
       </label>
 
       <label class="opzione" for="opzione-abitanti">
-        <span class="opzione-nome">Stazioni da cui partire</span>
-        <span class="opzione-spiega">Quali città mostrare sulla mappa quando parti in treno. Le altre si trovano sempre scrivendo il nome.</span>
+        <span class="opzione-nome">Stazioni e fermate da cui partire</span>
+        <span class="opzione-spiega">Quali città mostrare sulla mappa quando parti in treno o in autobus. Le altre si trovano sempre scrivendo il nome.</span>
         <select id="opzione-abitanti" data-opzione="abitanti">
           <option value="200000">Oltre 200.000 abitanti</option>
           <option value="50000">Oltre 50.000 abitanti</option>
@@ -242,9 +257,11 @@
         <summary>Scelte già dentro ai dati</summary>
         <p class="pagina-nota">Queste si decidono quando i dati vengono preparati, quindi non si possono cambiare da qui.</p>
         <ul class="elenco">
-          <li>In treno ci sono solo le città sopra i 15.000 abitanti, più quelle con un aeroporto.</li>
+          <li>In treno e in autobus ci sono solo le città sopra i 15.000 abitanti, più quelle con un aeroporto.</li>
           <li>Le città servite solo da treni regionali ci sono se hanno un aeroporto entro 15 km, come Gallarate per Malpensa.</li>
           <li>Un treno diviso in due al confine conta come diretto se la sosta è di 30 minuti al massimo, o 60 se è certo che è lo stesso treno o se l'orario dice che prosegue.</li>
+          <li>In autobus ci sono solo le corse lunghe almeno 80 km, per lasciare fuori gli autobus di paese.</li>
+          <li>Un viaggio in autobus tutto dentro a un paese fuori dall'Unione europea, su una corsa internazionale, è nascosto: di solito non si può comprare.</li>
           <li>Una rotta che adesso non vola è "stagionale" se è stata vista negli ultimi 12 mesi o se Wikipedia la segna così. Se la conosce solo Wikipedia, e in un verso solo, è nascosta.</li>
         </ul>
       </details>
@@ -257,22 +274,23 @@
 
       <h3>Come si costruisce un giro</h3>
       <ol class="passi">
-        <li><strong>Scegli se parti in aereo o in treno</strong>, poi da dove: scrivi una città, un aeroporto o un codice, oppure tocca un punto sulla mappa.</li>
-        <li><strong>Aggiungi le tappe</strong> con il pulsante "+" o toccando il punto sulla mappa. Aerei e treni diretti sono nella stessa lista, e il viaggio cresce sopra, tappa dopo tappa.</li>
+        <li><strong>Scegli se parti in aereo, in treno o in autobus</strong>, poi da dove: scrivi una città, un aeroporto o un codice, oppure tocca un punto sulla mappa.</li>
+        <li><strong>Aggiungi le tappe</strong> con il pulsante "+" o toccando il punto sulla mappa. Aerei, treni e autobus diretti sono nella stessa lista, e il viaggio cresce sopra, tappa dopo tappa.</li>
         <li><strong>Cerchi l'ultima tappa?</strong> Accendi "Ultima tappa": restano solo le mete da cui poi c'è un diretto per casa, o vicino a casa. Sotto a ognuna trovi scritto come si torna, e toccandola lo vedi in verde sulla mappa.</li>
-        <li><strong>Torna a casa</strong>: scegli quanto lontano dalla partenza puoi arrivare e poi come tornare. Trovi tre gruppi: volo diretto, treno diretto e collegamenti vicino a casa.</li>
+        <li><strong>Torna a casa</strong>: scegli quanto lontano dalla partenza puoi arrivare e poi come tornare. Trovi un gruppo per ogni mezzo che arriva diretto a casa, e uno per i collegamenti vicino a casa.</li>
         <li><strong>Rileggi il viaggio</strong> quando vuoi: è in cima al pannello, una riga per tratta. Tocca una tratta per vedere compagnie e giorni.</li>
         <li><strong>Leggi il riepilogo</strong>: ogni tratta con compagnie, giorni, chilometri e tempo di viaggio, più i totali e qualche numero sul viaggio: tempo per mezzo, paesi, città, la tratta più lunga e la più rara.</li>
       </ol>
 
-      <h3>Aerei e treni insieme</h3>
+      <h3>Aerei, treni e autobus insieme</h3>
       <ul class="elenco">
-        <li><strong>Solo aerei o solo treni:</strong> usa i tre pulsanti sopra la lista, "Tutti", "Aerei" e "Treni".</li>
+        <li><strong>Un mezzo solo:</strong> usa i pulsanti sopra la lista, "Tutti", "Aerei", "Treni" e "Autobus".</li>
         <li><strong>Tocca una meta</strong> per vedere tutte le compagnie, i chilometri e i giorni in cui vola.</li>
         <li><strong>Atterri e prosegui in treno:</strong> il sito propone la città dell'aeroporto. Da Malpensa, per esempio, i treni di Milano, a 40 km. In "Filtri" puoi scegliere un'altra stazione, come Gallarate a 6 km.</li>
         <li><strong>Arrivi in treno e prosegui in aereo:</strong> in "Filtri" scegli l'aeroporto. Da Milano trovi Malpensa, Linate e Bergamo. Dallo stesso elenco puoi cercare più lontano.</li>
         <li><strong>Se riparti da un'altra città</strong>, per esempio atterri a Trieste e prendi il treno a Udine, trovi i chilometri con l'omino. È per conto tuo: il sito non sa come farlo e non lo conta nei totali. Dentro la stessa città non è segnato: se vuoi vederlo, c'è una voce in "Opzioni".</li>
-        <li><strong>Solo treni diretti.</strong> La durata è quella più frequente; se un treno è più veloce di oltre mezz'ora, lo trovi scritto. Gli orari non ci sono. I treni che passano meno di una volta a settimana non si vedono. "5 giorni/sett" vuol dire che c'è circa cinque giorni su sette. Se vuoi evitare i viaggi lunghi, in "Opzioni" puoi mettere una durata massima.</li>
+        <li><strong>Solo treni e autobus diretti.</strong> La durata è quella più frequente; se qualcuno è più veloce di oltre mezz'ora, lo trovi scritto. Gli orari non ci sono. Quelli che passano meno di una volta a settimana non si vedono. "5 giorni/sett" vuol dire che c'è circa cinque giorni su sette. Se vuoi evitare i viaggi lunghi, in "Opzioni" puoi mettere una durata massima.</li>
+        <li><strong>Autobus e città piccole:</strong> in lista e sulla mappa vedi solo le città sopra i 50.000 abitanti, e il sito ti dice quante ne nasconde. Per trovarne una piccola scrivi il nome nella ricerca. In "Opzioni" puoi cambiare il limite.</li>
       </ul>
 
       <h3>Cambiare idea</h3>
@@ -287,11 +305,12 @@
       <ul class="elenco elenco-colori">
         <li><i class="linea linea-attiva"></i><span><strong>Blu, tondo:</strong> volo attivo. La linea è curva.</span></li>
         <li><i class="linea linea-treno"></i><span><strong>Rosa, quadrato:</strong> treno. La linea è dritta.</span></li>
+        <li><i class="linea linea-autobus"></i><span><strong>Giallo, rombo:</strong> autobus. La linea è appena curva.</span></li>
         <li><i class="linea linea-stagionale"></i><span><strong>Arancione tratteggiato:</strong> rotta stagionale, cioè segnata così su Wikipedia o vista negli ultimi 12 mesi ma non adesso, oppure annunciata per il futuro. Se è noto, trovi il periodo. Potrebbe non volare quando vuoi partire tu.</span></li>
         <li><i class="linea linea-giro"></i><span><strong>Bianco:</strong> le tratte del tuo giro. La linea sottile è lo spostamento tra aeroporto e stazione.</span></li>
         <li><i class="linea linea-dentro"></i><span><strong>Verde:</strong> ritorni a casa, o dentro il raggio che hai scelto.</span></li>
         <li><i class="linea linea-fuori"></i><span><strong>Punto spento:</strong> un posto che raggiungi, ma troppo lontano da casa per tornarci.</span></li>
-        <li><i class="linea linea-chiara"></i><span><strong>Punti azzurri e rosa chiari:</strong> aeroporti e stazioni da cui partire.</span></li>
+        <li><i class="linea linea-chiara"></i><span><strong>Punti azzurri, rosa e gialli chiari:</strong> aeroporti, stazioni e fermate da cui partire.</span></li>
       </ul>
 
       <h3>Domande</h3>
@@ -309,9 +328,11 @@
         <dt>Perché una rotta attiva può non avere il numero di voli?</dt>
         <dd>Succede dove i dati coprono solo una parte della settimana: Wikipedia dice che la rotta esiste, ma i voli non si possono contare.</dd>
         <dt>Cosa vuol dire "solo andata nei dati"?</dt>
-        <dd>Che non troviamo lo stesso collegamento nel verso opposto. A volte è vero, perché il treno al ritorno fa altre fermate; a volte manca un dato. Controlla prima di contarci.</dd>
+        <dd>Che non troviamo lo stesso collegamento nel verso opposto. A volte è vero, perché il treno o l'autobus al ritorno fa altre fermate; a volte manca un dato. Controlla prima di contarci.</dd>
         <dt>Perché in certi paesi non ci sono treni?</dt>
         <dd>Perché non esiste un orario aperto da usare, non perché i treni manchino. In quel caso il sito lo scrive.</dd>
+        <dt>Ci sono tutti gli autobus?</dt>
+        <dd>No. Ci sono FlixBus, BlaBlaCar Bus e molte altre compagnie, ma nessun paese pubblica un elenco completo. Se un autobus non c'è qui, può esistere lo stesso. Per alcune linee mancano durata o giorni, e il sito li lascia vuoti.</dd>
         <dt>Posso fidarmi dei dati?</dt>
         <dd>Sono una buona base per farsi un'idea, ma possono non essere aggiornati, soprattutto per gli aeroporti piccoli. Controlla sempre con la compagnia prima di prenotare.</dd>
       </dl>
@@ -321,16 +342,22 @@
   <section id="vista-informazioni" class="pagina" role="tabpanel" aria-labelledby="scheda-informazioni" tabindex="-1" hidden>
     <div class="pagina-corpo">
       <h2>Informazioni</h2>
-      <p>Dove_Volo serve a costruire viaggi in più tappe con voli e treni diretti in Europa. È un progetto personale, aperto e gratuito: <a href="https://github.com/dedavi97/Dove_Volo" target="_blank" rel="noopener noreferrer">il codice è su GitHub</a>.</p>
+      <p>Dove_Volo serve a costruire viaggi in più tappe con voli, treni e autobus diretti in Europa. È un progetto personale, aperto e gratuito: <a href="https://github.com/dedavi97/Dove_Volo" target="_blank" rel="noopener noreferrer">il codice è su GitHub</a>.</p>
       <p id="info-stato" class="pagina-nota"></p>
 
       <h3>Fonti e licenze</h3>
       <ul id="info-fonti" class="elenco"></ul>
 
-      <details id="info-treni" class="dettagli" hidden>
+      <details id="info-treno" class="dettagli" hidden>
         <summary>Fonti e licenze dei treni</summary>
         <p class="pagina-nota">Orari pubblicati da ferrovie, paesi e comunità, usati qui senza scopo commerciale.</p>
-        <ul id="info-fonti-treni" class="elenco"></ul>
+        <ul id="info-fonti-treno" class="elenco"></ul>
+      </details>
+
+      <details id="info-autobus" class="dettagli" hidden>
+        <summary>Fonti e licenze degli autobus</summary>
+        <p class="pagina-nota">Orari pubblicati da compagnie, paesi e comunità, usati qui senza scopo commerciale. Le linee internazionali di Lux Express sono scritte a mano, senza durata né giorni.</p>
+        <ul id="info-fonti-autobus" class="elenco"></ul>
       </details>
 
       <h3>Novità</h3>

@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le 18 versioni di prova dei treni sono riassunte nella 0.7.0.
 
+## 0.8.0-autobus.4 · 31 dicembre 2026
+
+Versione di prova: gli autobus sono nel sito.
+
+- Terzo mezzo accanto ad aerei e treni: gli autobus sono gialli e a forma di rombo, in lista, sulla mappa e nel viaggio.
+- In autobus si vedono solo le città sopra i 50.000 abitanti. Il sito dice quante ne nasconde, la ricerca le trova tutte e il limite si cambia in Opzioni.
+- "Torna a casa", "Ultima tappa" e statistiche contano anche gli autobus.
+- I collegamenti con l'aeroporto della città in cui sei già stanno in fondo alla lista.
+
 ## 0.8.0-autobus.3 · 31 dicembre 2026
 
 Versione di prova: frequenze più vere.

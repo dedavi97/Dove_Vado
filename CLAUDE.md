@@ -48,7 +48,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `VERSIONE` | L'unico punto in cui è scritta la versione: la leggono scanner e sito |
 | `index.html` | La pagina del sito |
 | `sito/logica.js` | Ricerca, mete, filtri, testi e nomi italiani, senza mappa né pagina: è la parte testata |
-| `sito/rete.js` | Aerei e treni insieme: luoghi, da dove si riparte, mete, giro misto, ritorni e riepilogo. Testato |
+| `sito/rete.js` | Aerei, treni e autobus insieme: luoghi, da dove si riparte, mete, giro misto, ritorni e riepilogo. Testato |
 | `sito/app.js` | Mappa, lista, ricerca, pannello |
 | `sito/stile.css` | Stile: i colori stanno solo qui, come variabili |
 | `sito/mondo.json` | Sfondo della mappa, il mondo intero, creato da `tools/prepara_mappa.py` |
@@ -86,7 +86,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 - Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze, `--solo-treni` e `--solo-autobus` aggiornano solo quelli (circa un minuto a file già scaricati).
 - Rifare i gruppi di aeroporti dopo una modifica alle correzioni: `Rifai_Citta.bat`. Non scarica le rotte e non pubblica.
 - Test automatici: `Esegui_Test.bat`. Scanner e test Python usano solo la libreria standard; i test del sito richiedono Node e vengono saltati se manca.
-- Prova del sito in Chrome: `Prova_Sito.bat`, circa 20 secondi. A ogni versione che tocca il sito va eseguita e le schermate vanno guardate. Opzioni: `tel`, `pc`, `--solo ritorno`.
+- Prova del sito in Chrome: `Prova_Sito.bat`, circa 30 secondi. A ogni versione che tocca il sito va eseguita e le schermate vanno guardate. Opzioni: `tel`, `pc`, `--solo ritorno`.
 - Test delle fonti dei treni: `tools\test_fonti_treni\Test_Fonti_Treni.bat`, circa un minuto a file già scaricati. `--aggiorna` riscarica tutto. Le parole del report stanno in `note_report_treni.md`.
 - Test delle fonti degli autobus: `tools\test_fonti_autobus\Test_Fonti_Autobus.bat`, circa un minuto a file già scaricati.
 - Test delle fonti: `tools\test_fonti\Test_Fonti.bat`. Aggiungi `--aggiorna` per riscaricare tutto. Usa solo la libreria standard di Python.
@@ -192,8 +192,8 @@ Formato di un volo nei file giornalieri: `[meta, compagnia, numero, partenza, ar
 
 Tema scuro, mobile first, font Inter (codici IATA in JetBrains Mono), touch target di almeno 44 px. Colori come variabili CSS, un colore = un significato:
 - sfondo `#0E1116`, superfici `#161B22`, bordi `#2A313C`, testo `#E6EDF3`, secondario `#9AA4B2`
-- blu `#4FA3FF` = rotta aerea attiva; rosa `#F07FC4` = treno
-- azzurro `#A9D2FF` e rosa `#F9C2E2` chiari = aeroporti e stazioni da cui partire, o fuori raggio. Non grigi: a Davide si confondevano con i nomi delle città
+- blu `#4FA3FF` = rotta aerea attiva; rosa `#F07FC4` = treno; giallo `#F5E04B` = autobus
+- azzurro `#A9D2FF`, rosa `#F9C2E2` e giallo `#FBF2B0` chiari = aeroporti, stazioni e fermate da cui partire, o fuori raggio. Non grigi: a Davide si confondevano con i nomi delle città
 - arancio `#F2A33A` tratteggiato = stagionale o annunciata
 - bianco spesso = tratte già nel giro
 - verde `#3DD68C` = ritorni dentro il raggio; grigio = possibili ma fuori raggio (niente linee: punto chiaro spento)
@@ -272,7 +272,7 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - Lo spostamento tra aeroporto e stazione si scrive con i km e un omino, senza "per conto tuo".
 - Il nome di una tappa è la città (`nomeTappa`), la più vicina tra quelle con cui l'aeroporto è venduto: BGY si legge Bergamo.
 - `modiDiretti` guarda anche gli arrivi nella stessa città: da Bucarest a Zurigo il volo arriva a ZRH e non in centro. Senza, il sito negava un volo vero.
-- I treni sotto i 4 giorni su 28 stanno nel file ma il sito non li mostra (`MINIMO_GIORNI` in `sito/rete.js`, modificabile in Opzioni): sono circa il 3%, per esempio Ulm-Udine 2 giorni su 28.
+- I treni sotto i 4 giorni su 28 stanno nel file ma il sito non li mostra (`MINIMO_GIORNI` in `sito/rete.js`, modificabile in Opzioni, vale anche per gli autobus): sono circa il 3%, per esempio Ulm-Udine 2 giorni su 28.
 - Vienna-Udine è vero (Vienna-Venezia di giorno). Vienna-Milano non è in nessuna delle fonti controllate.
 - Il file dei treni si carica dopo quello dei voli: se manca, il selettore non compare e resta il sito con i soli aerei.
 - Il pulsante "Chiudi il giro" ora è "Torna a casa", vedi sopra.
@@ -320,8 +320,12 @@ Sul ramo `feature/autobus`. Davide vuole report schematici e corti.
 - **Fonti inutilizzabili:** RegioJet (coordinate a -1), A-Express (nessuna corsa nel periodo), Optima Express e Centrotrans (scadute; Centrotrans ha solo linee di Sarajevo), Estonia internazionale (contiene solo voli interni), Slovak Lines (solo Bratislava-Vienna, sotto gli 80 km), Estremadura, Avanza Huesca, Interbus e AISA in Spagna (scadute tra il 2023 e il 2025).
 - **Tratte interne su corse internazionali:** i file non dicono se sono in vendita. Nell'UE sono ammesse (regolamento 1073/2009) e si tengono; fuori, per esempio Berna-Zurigo, si scartano (`TRATTE_INTERNE`).
 - **`dati/autobus.json`:** stesso formato dei treni, ma i giorni su 28 possono mancare. `copertura` è solo `parziale` o `assente`: nessuna fonte ha tutti gli autobus di un paese.
-- **Un verso solo:** 2.240 su 52.634, soprattutto Turchia, ALSA, VD Express e ShowMeBus. Da Atene non parte nulla: ShowMeBus ha solo l'andata dall'Albania. Il sito deve scriverlo come per i treni.
-- **Troppi punti sulla mappa:** nel sito serve un filtro sugli abitanti (Davide). Con 50.000 restano 944 città su 2.242 e Milano scende da 225 a 164 mete. Il file tiene tutto, con gli abitanti: la soglia si applica nel sito.
+- **Un verso solo:** 2.240 su 52.634, soprattutto Turchia, ALSA, VD Express e ShowMeBus. Da Atene non parte nulla: ShowMeBus ha solo l'andata dall'Albania. Il sito scrive "solo andata nei dati".
+- **Autobus nel sito (0.8.0-autobus.4):** treni e autobus sono "mezzi di terra" con le stesse regole: `TERRA` in `sito/rete.js` dice file e parole, `rete.mezzi` quali ci sono, `rete.terra[mezzo]` i dati. Un mezzo nuovo si aggiunge lì. I due file si caricano insieme e ognuno può mancare. I codici delle città coincidono, quindi una città è un luogo solo.
+- **Soglia sugli abitanti (Davide):** solo per gli autobus, 50.000 di partenza, opzione `abitantiAutobus`. Una meta sotto la soglia è `piccola`: nascosta, contata nell'avviso (`meteNascoste`), trovata dalla ricerca. Non vale per gli aeroporti, per la partenza e per il ritorno proprio a casa. Milano passa da 225 a 176 mete, aeroporti compresi. Il file tiene tutto.
+- Autobus gialli a rombo, linea appena curva dalla parte opposta all'aereo, così non copre quella del treno. In lista si legge "Bus": "Autobus" non ci sta.
+- La navetta per l'aeroporto della città in cui si è già sta in fondo alla lista (`meteInsieme`), altrimenti da Londra le prime mete erano Gatwick e Heathrow.
+- In Ucraina molte linee sono di singole persone: `nomeAzienda` scrive "Operatore locale" al posto del nome.
 
 ## Trappole
 

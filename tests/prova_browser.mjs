@@ -120,7 +120,7 @@ async function apriPagina({ comando, ascolta }, indirizzo, formato, nome) {
     await cmd("Page.navigate", { url: `${indirizzo}/${coda}` });
     await aspetta(`document.readyState === "complete" && document.getElementById("titolo")?.textContent === "Da dove parti?"`, "la prima domanda");
   };
-  const conTreni = () => aspetta(`document.getElementById("mezzi").offsetParent`, "i dati dei treni");
+  const conTreni = () => aspetta(`document.getElementById("mezzi").offsetParent`, "i dati di treni e autobus");
 
   // Un tocco vero: dove c'e' l'elemento, non un clic comandato. Se sopra c'e' qualcos'altro il test se ne accorge.
   const tocca = async (elemento) => {
@@ -206,7 +206,7 @@ const SCENARI = {
     ok((await p.titolo()) === "Dove vai da Torino?", "la domanda parla di Torino");
     ok((await p.sullaMappa(45.2, 7.65)).inVista, "Torino e' in vista sulla mappa");
     ok((await p.sullaMappa(45.2, 7.65)).zoom < 6, "la mappa inquadra tutte le mete, non solo Torino");
-    ok((await p.quante()) === (await p.quante("aereo")) + (await p.quante("treno")), "Tutti = Aerei + Treni");
+    ok((await p.quante()) === (await p.quante("aereo")) + (await p.quante("treno")) + (await p.quante("autobus")), "Tutti = Aerei + Treni + Autobus");
     ok(!(await p.visibile("ultima-tappa")), "'Ultima tappa' non c'e' prima della seconda tappa");
     await p.foto("torino");
     await p.tocca(p.id("ricomincia"));
@@ -320,7 +320,7 @@ const SCENARI = {
     await p.parti("TRS");
     const stazioni = () => p.js(`[...document.getElementById("punto-treno").options].map((o) => o.text).join()`);
     const scheda = (nome) => p.tocca(p.id(`scheda-${nome}`));
-    const vista = () => p.js(`(() => { const m = window.provaMappa, c = m.getCenter(); return [m.getZoom(), c.lat.toFixed(1), c.lng.toFixed(1)].join(); })()`);
+    const vista = () => p.js(`(() => { const m = window.provaMappa, c = m.getCenter(); return [m.getZoom(), c.lat, c.lng]; })()`);
     ok(/Udine/.test(await stazioni()), "con 50 km Udine si collega all'aeroporto di Trieste");
     const prima = await vista();
     await scheda("impostazioni");
@@ -329,7 +329,9 @@ const SCENARI = {
     await p.opzione("vicino", 30);
     await scheda("giro");
     ok(!/Udine/.test(await stazioni()), "con 30 km no");
-    ok((await vista()) === prima, "cambiando scheda la mappa non si sposta");
+    const dopo = await vista();
+    // Allo zoom piu' largo un pixel vale 0,15 gradi: uno spostamento piu' piccolo non si vede.
+    ok(dopo.every((n, i) => Math.abs(n - prima[i]) < 0.2), "cambiando scheda la mappa non si sposta");
     const treni = await p.quante("treno");
     await scheda("impostazioni");
     await p.opzione("minimoGiorni", 20);
@@ -351,11 +353,56 @@ const SCENARI = {
     await p.foto("novita");
   },
 
-  async senza_treni(p, ok) {
-    await p.cmd("Network.setBlockedURLs", { urls: ["*treni.json*"] });
+  async autobus(p, ok) {
+    await p.vai();
+    await p.conTreni();
+    await p.tocca(p.id("mezzo-autobus"));
+    await p.foto("partenze");
+    await p.scrivi("partenza", "Milano");
+    await dorme(350);
+    ok(/autobus/.test(await p.js(`document.getElementById("suggerimenti").innerText`)), "i suggerimenti dicono dove passa l'autobus");
+    await p.tocca(p.id("suggerimento-0"));
+    ok((await p.titolo()) === "Dove vai da Milano?", "si parte in autobus da Milano");
+    ok(/Nascoste \d+ mete in autobus/.test(await p.js(`${p.id("avviso")}.textContent`)), "il sito dice quante citta' piccole nasconde");
+    await p.foto("tutti");
+    await p.tocca(`document.querySelector('[data-mezzo="autobus"]')`);
+    const mete = await p.mete();
+    ok(mete.length > 20 && mete.every((m) => m.chiave.startsWith("autobus")), "con 'Autobus' restano solo gli autobus");
+    await p.tocca(`document.querySelector(".meta")`);
+    await p.foto("solo");
+    await p.tocca(p.id("scheda-impostazioni"));
+    await p.opzione("abitantiAutobus", 0);
+    await p.foto("opzioni");
+    await p.tocca(p.id("scheda-giro"));
+    ok((await p.quante("autobus")) > mete.length, "senza limite di abitanti le mete aumentano");
+    ok(!/Nascost/.test(await p.js(`${p.id("avviso")}.textContent`)), "e non c'e' piu' niente di nascosto");
+    await p.tocca(`document.querySelector(".aggiungi")`);
+    await p.tocca(`document.querySelector('[data-mezzo="autobus"]')`);
+    await p.tocca(`document.querySelector(".aggiungi")`);
+    await p.foto("viaggio");
+    await p.tocca(p.id("chiudi-giro"));
+    ok(/Autobus diretto/.test(await p.js(`${p.id("lista")}.innerText`)), "c'e' il gruppo 'Autobus diretto'");
+    await p.foto("ritorno");
+    await p.tocca(`document.querySelector(".scegli")`);
+    ok((await p.titolo()) === "Il tuo viaggio, completo", "e il viaggio si chiude");
+    await p.foto("completo");
+  },
+
+  async senza_autobus(p, ok) {
+    await p.cmd("Network.setBlockedURLs", { urls: ["*autobus.json*"] });
+    await p.vai();
+    await p.conTreni();
+    ok(!(await p.visibile("mezzo-autobus")) && await p.visibile("mezzo-treno"), "manca solo l'autobus");
+    await p.parti("TRN");
+    ok((await p.quante()) === (await p.quante("aereo")) + (await p.quante("treno")), "Tutti = Aerei + Treni");
+    await p.foto("mete");
+  },
+
+  async senza_terra(p, ok) {
+    await p.cmd("Network.setBlockedURLs", { urls: ["*treni.json*", "*autobus.json*"] });
     await p.vai();
     await dorme(800);
-    ok(!(await p.visibile("mezzi")), "senza il file dei treni non si sceglie il mezzo");
+    ok(!(await p.visibile("mezzi")), "senza treni ne' autobus non si sceglie il mezzo");
     await p.parti("TRN");
     await p.aggiungi("aereo OTP");
     ok((await p.tappe()).length === 2 && (await p.mete()).every((m) => m.chiave.startsWith("aereo")), "il sito va avanti con i soli aerei");
@@ -385,7 +432,7 @@ async function esegui(browser, indirizzo, formato, nome) {
     await pagina.cmd("Page.captureScreenshot", { format: "png" })
       .then(({ data }) => writeFileSync(join(SCHERMATE, `${formato}_${nome}_ERRORE.png`), Buffer.from(data, "base64"))).catch(() => {});
   }
-  const veri = pagina.errori.filter((e) => nome !== "senza_treni" || !/treni\.json|Failed to fetch/.test(e));
+  const veri = pagina.errori.filter((e) => !nome.startsWith("senza_") || !/(treni|autobus)\.json|Failed to fetch/.test(e));
   ok(!veri.length, `errori nella pagina: ${veri.join(" | ")}`);
   await pagina.chiudi();
   return esito;

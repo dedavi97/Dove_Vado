@@ -596,6 +596,7 @@ a { color: var(--testo); }
 .statistica { display: grid; grid-template-columns: 128px 1fr; gap: 8px; align-items: center; min-height: 36px; padding: 6px 0; border-top: 1px solid var(--bordo); font-size: 13px; }
 .statistica dt { display: flex; align-items: center; gap: 8px; color: var(--secondario); }
 .statistica dd { margin: 0; }
+.riepilogo-avviso { margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--stagionale); border-radius: 10px; font-size: 13px; }
 .riepilogo-nota { margin: 6px 0 0; color: var(--secondario); font-size: 12px; }
 
 .giorni { display: flex; gap: 3px; }

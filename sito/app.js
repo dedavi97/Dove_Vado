@@ -1198,7 +1198,7 @@ function disegnaFonti() {
   const collegamento = crea("a", null, "Fonti e licenze");
   collegamento.href = "#informazioni";
   pagina.fonti.replaceChildren(
-    `Dati aggiornati al ${testoData(dati.aggiornato)}. Controlla sempre con la compagnia prima di prenotare. `
+    `Dati aggiornati al ${testoData(dati.aggiornato)}. Possono contenere errori: controlla sempre con la compagnia prima di prenotare. `
       + (stato.mancanti.length ? `I dati ${stato.mancanti.map((m) => TERRA[m].dei).join(" e ")} ora non sono disponibili: il sito funziona con gli altri mezzi. ` : ""),
     collegamento,
   );

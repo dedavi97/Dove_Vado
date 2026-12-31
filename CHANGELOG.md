@@ -1,34 +1,17 @@
 # Changelog · Dove_Volo
 
-Cosa cambia a ogni versione, in parole semplici. Le 18 versioni di prova dei treni sono riassunte nella 0.7.0.
+Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni e autobus sono riassunte nella 0.7.0 e nella 0.8.0.
 
-## 0.8.0-autobus.4 · 31 dicembre 2026
+## 0.8.0 · 31 dicembre 2026
 
-Versione di prova: gli autobus sono nel sito.
+Arrivano gli autobus a lunga percorrenza.
 
-- Terzo mezzo accanto ad aerei e treni: gli autobus sono gialli e a forma di rombo, in lista, sulla mappa e nel viaggio.
+- Terzo mezzo accanto ad aerei e treni: FlixBus, BlaBlaCar Bus, National Express, Lux Express e molte altre aziende. Sono gialli, a forma di rombo.
 - In autobus si vedono solo le città sopra i 50.000 abitanti. Il sito dice quante ne nasconde, la ricerca le trova tutte e il limite si cambia in Opzioni.
 - "Torna a casa", "Ultima tappa" e statistiche contano anche gli autobus.
 - I collegamenti con l'aeroporto della città in cui sei già stanno in fondo alla lista.
-
-## 0.8.0-autobus.3 · 31 dicembre 2026
-
-Versione di prova: frequenze più vere.
-
-- Circa 2.300 collegamenti in treno passavano più spesso di quanto dicevamo, soprattutto in Spagna. Anche Tallinn-Tartu c'è ogni giorno.
-
-## 0.8.0-autobus.2 · 31 dicembre 2026
-
-Versione di prova: molti più autobus nei dati, il sito non li mostra ancora.
-
-- Aggiunti National Express, OnniBus, Vy, Volán, Cotral e molte altre aziende: gli orari letti passano da 15 a 69.
-- Aggiunte le linee internazionali di Lux Express nei Paesi baltici e verso Varsavia.
-
-## 0.8.0-autobus.1 · 31 dicembre 2026
-
-Versione di prova: ci sono i dati degli autobus, ma il sito non li mostra ancora.
-
-- `Aggiorna_Dati.bat` può scaricare anche gli autobus a lunga percorrenza, come FlixBus e BlaBlaCar.
+- Circa 2.300 collegamenti in treno passavano più spesso di quanto dicevamo, soprattutto in Spagna.
+- Un avviso più chiaro: i dati possono essere sbagliati, quindi ogni tratta va controllata prima di prenotare.
 
 ## 0.7.2 · 31 dicembre 2026
 

@@ -306,7 +306,9 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 
 ## Autobus
 
-Sul ramo `feature/autobus`. Davide vuole report schematici e corti.
+Fatti sul ramo `feature/autobus`, uniti in `main` con la 0.8.0 il 31 dicembre 2026. Davide vuole report schematici e corti.
+
+- **Niente controllo a campione dei dati (Davide):** al suo posto un avviso, nel riepilogo del viaggio, sotto alla lista e in Info ("Quanto sono affidabili i dati").
 
 - **Copertura (critica di Davide su Lux Express):** la Tappa 1 guardava solo i file che avevano "autobus" nel nome. Vanno misurate le corse di almeno 80 km in **tutti** i file, compresi quelli nazionali scaricati per i treni: così sono arrivati National Express, OnniBus, Vy e Volán. Dei 771 file di Transitous controllati si è letto prima solo l'elenco delle fermate, a distanza, per non scaricare 4,5 GB.
 - **`da_treni`** in `fonti.json`: usa il file nazionale in `cache/treni/`, senza riscaricarlo. **`escludi`** toglie gli autobus che sostituiscono i treni (SJ, DSB, DB). **`azienda`** dà un nome unico dove il file scrive la linea (Aragona, Valencia).

@@ -2,6 +2,13 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.10.2 · 31 dicembre 2026
+
+Colori nuovi, stavolta davvero diversi.
+
+- I traghetti sono rossi: il turchese sembrava un altro azzurro.
+- Gli spostamenti per conto tuo sono marroni.
+
 ## 0.10.1 · 31 dicembre 2026
 
 Colori più facili da distinguere.

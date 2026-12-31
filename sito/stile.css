@@ -11,12 +11,12 @@
   --attiva: #4FA3FF;
   --treno: #F07FC4;
   --autobus: #F5E04B;
-  --traghetto: #5CF0E8;
-  --mano: #8B5CF6; /* gli spostamenti scritti da chi viaggia */
+  --traghetto: #FF3B30;
+  --mano: #8F5B36; /* gli spostamenti scritti da chi viaggia */
   --attiva-chiaro: #A9D2FF; /* aeroporti e stazioni non ancora collegati al viaggio: non grigi, o si confondono coi nomi */
   --treno-chiaro: #F9C2E2;
   --autobus-chiaro: #FBF2B0;
-  --traghetto-chiaro: #C2F7F3;
+  --traghetto-chiaro: #FF8A80;
   --stagionale: #F2A33A;
   --ritorno: #3DD68C;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -160,10 +160,10 @@ a { color: var(--testo); }
 .tessera-autobus { position: relative; }
 .tessera-autobus::before { position: absolute; inset: 3px; border-radius: 5px; background: rgb(245 224 75 / 0.16); transform: rotate(45deg); content: ""; }
 .tessera-autobus .icona { position: relative; width: 16px; height: 16px; }
-.tessera-traghetto { align-items: flex-end; padding-bottom: 5px; background: rgb(92 240 232 / 0.2); clip-path: polygon(50% 0, 100% 96%, 0 96%); }
+.tessera-traghetto { align-items: flex-end; padding-bottom: 5px; background: rgb(255 59 48 / 0.24); clip-path: polygon(50% 0, 100% 96%, 0 96%); }
 .tessera-traghetto .icona { width: 15px; height: 15px; }
 
-.tessera-mano { border-radius: 10px; background: rgb(139 92 246 / 0.24); }
+.tessera-mano { border-radius: 10px; background: rgb(143 91 54 / 0.35); }
 
 .giro-totale { margin: 0; padding: 0 12px 10px 42px; color: var(--secondario); font-size: 13px; }
 

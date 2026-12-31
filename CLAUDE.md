@@ -194,7 +194,7 @@ Formato di un volo nei file giornalieri: `[meta, compagnia, numero, partenza, ar
 
 Tema scuro, mobile first, font Inter (codici IATA in JetBrains Mono), touch target di almeno 44 px. Colori come variabili CSS, un colore = un significato:
 - sfondo `#0E1116`, superfici `#161B22`, bordi `#2A313C`, testo `#E6EDF3`, secondario `#9AA4B2`
-- blu `#4FA3FF` = rotta aerea attiva; rosa `#F07FC4` = treno; giallo `#F5E04B` = autobus; viola `#B18CFF` = traghetto
+- blu `#4FA3FF` = rotta aerea attiva; rosa `#F07FC4` = treno; giallo `#F5E04B` = autobus; turchese `#5CF0E8` = traghetto; viola `#8B5CF6` = spostamento scritto a mano
 - azzurro `#A9D2FF`, rosa `#F9C2E2` e giallo `#FBF2B0` chiari = aeroporti, stazioni e fermate da cui partire, o fuori raggio. Non grigi: a Davide si confondevano con i nomi delle città
 - arancio `#F2A33A` tratteggiato = stagionale o annunciata
 - bianco spesso = tratte già nel giro
@@ -340,8 +340,17 @@ Fatti sul ramo `feature/traghetti`, uniti in `main` con la 0.9.0 il 31 dicembre 
 - **Niente controllo a campione (Davide):** basta l'avviso nel sito.
 - **Ottava voce di una meta:** 1 = solo d'estate, con i giorni vuoti. Nel sito è trattata come `stagionale`. Si ottiene leggendo gli stessi file a luglio: il prossimo, o quello scorso per chi non pubblica così avanti.
 - **Porti:** `porti.json` lega il porto alla città. Un porto lontano da una città ha codice `p-…`. Coordinate precise: Hoek van Holland ed Europoort si confondevano.
-- **Sito:** viola a triangolo, in lista "Nave". Il mezzo si aggiunge in `TERRA` di `sito/rete.js`. Il gruppo "Traghetto diretto" nel ritorno c'è solo se la partenza ha un porto. Nessuna soglia sugli abitanti.
+- **Sito:** turchese a triangolo (non viola: a Davide si confondeva col rosa dei treni), in lista "Nave". Il mezzo si aggiunge in `TERRA` di `sito/rete.js`. Il gruppo "Traghetto diretto" nel ritorno c'è solo se la partenza ha un porto. Nessuna soglia sugli abitanti.
 - **Trappole:** Hurtigruten e Havila pubblicano solo il verso nord (`solo_andata`, il ritorno si aggiunge senza durata né giorni); Åland ha codice AX e va trattata come FI; Corsica Ferries a dicembre non ha orari; Baleària esclusa, file scaduto a marzo 2025.
+
+## Spostamenti a mano
+
+Dalla 0.10.0, uniti in `main` con la 0.10.1 il 31 dicembre 2026.
+
+- La tappa è `{ id, mezzo: "mano", da, nome, durata, km }` (`MANO` e `spostamentoAMano` in `sito/rete.js`). `durata` e `km` possono essere null: senza km vale la linea d'aria, senza durata il totale dice "almeno".
+- Il modulo è `#mano`, aperto se c'è `stato.mano`: allora il pannello mostra solo quello e toccare una meta in mappa sceglie l'arrivo. Si apre dalla matita, dal ritorno, da una tratta vuota e quando non c'è nessuna meta.
+- **Arrivo solo tra i luoghi noti**: detto a Davide, che ha dato l'ok a pubblicare così.
+- Viola e a puntini, icona e linea (chiesto da Davide).
 
 ## Trappole
 

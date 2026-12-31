@@ -10,7 +10,7 @@ import {
 } from "../sito/logica.js";
 import {
   cercaLuoghi, controllaTerra, creaRete, gruppiRitorno, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
-  modiDiretti, testoFrequenza, testoLuogo, terraDa, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
+  modiDiretti, spostamentoAMano, testoFrequenza, testoLuogo, terraDa, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 import { controllaNomi, scegliNomi } from "../sito/nomi.js";
 
@@ -1047,4 +1047,31 @@ test("traghetti, dati veri: Helsinki-Tallinn, le stesse citta' degli altri mezzi
   assert.ok(trattaDiretta(rete, citta("Pireo"), "JTR", "traghetto"), "Santorini e' il suo aeroporto");
   assert.equal(puntiDiPartenza(rete, "MXP", "traghetto").scelto, null);
   assert.ok(puntiDiPartenza(rete, "GOA", "traghetto").scelto.luogo.nome === "Genova");
+});
+
+// ---------------------------------------------------------------- spostamenti a mano
+
+test("a mano: nome, durata e km si puliscono, e cio' che manca resta vuoto", () => {
+  assert.deepEqual(spostamentoAMano("g1", "g4", { nome: "  Noleggio   auto ", durata: 90, km: 300 }),
+    { id: "g4", mezzo: "mano", da: "g1", nome: "Noleggio auto", durata: 90, km: 300 });
+  const vuoto = spostamentoAMano("g1", "g4", { nome: " ", durata: 0, km: NaN });
+  assert.deepEqual([vuoto.nome, vuoto.durata, vuoto.km], ["Per conto mio", null, null]);
+  assert.equal(spostamentoAMano("g1", "g4", { nome: "x".repeat(99) }).nome.length, 40);
+});
+
+test("a mano: conta nei totali, senza durata il tempo e' un minimo, e non e' una frequenza ignota", () => {
+  const tappe = (dati) => [{ id: "g1", mezzo: null, da: null }, spostamentoAMano("g1", "g4", { nome: "Bici", ...dati })];
+  const intero = riepilogoRete(RETE, tappe({ durata: 90, km: 300 }));
+  assert.deepEqual([intero.kmTotali, intero.minutiTotali, intero.durataCompleta], [300, 90, true]);
+  const senza = riepilogoRete(RETE, tappe({}));
+  assert.ok(senza.kmTotali > 0 && senza.tratte[0].meta.kmStimati);
+  assert.equal(senza.durataCompleta, false);
+  const numeri = statisticheGiro(RETE, tappe({}));
+  assert.deepEqual([numeri.perMezzo.map((m) => m.mezzo), numeri.senzaFrequenza, numeri.menoFrequente], [["mano"], 0, null]);
+});
+
+test("a mano: togliendo un'altra tappa resta, togliendo quella prima la tratta e' da scegliere", () => {
+  const tappe = [...giro(["TRN", "OTP"]), spostamentoAMano("OTP", "g4", { nome: "Bici" }), { id: "g1", mezzo: "treno", da: "g4" }];
+  assert.equal(togliTappa(tappe, 3)[2].nome, "Bici");
+  assert.equal(togliTappa(tappe, 1)[1].mezzo, null);
 });

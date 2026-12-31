@@ -2,11 +2,27 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.10.1 · 31 dicembre 2026
+
+Colori più facili da distinguere.
+
+- I traghetti ora sono turchesi: il viola di prima si confondeva con il rosa dei treni.
+- Gli spostamenti per conto tuo hanno un colore, il viola.
+
+## 0.10.0 · 31 dicembre 2026
+
+Spostamenti per conto tuo.
+
+- Noleggio, passaggio, bici o altro: tocca la matita accanto a "Filtri", scegli dove arrivi e scrivi con cosa.
+- Durata e chilometri sono facoltativi. Senza chilometri vale la distanza in linea d'aria.
+- Sulla mappa la tratta è a puntini, e conta nei totali e nelle statistiche.
+- Funziona anche per tornare a casa, e per la tratta che resta vuota togliendo una tappa.
+
 ## 0.9.0 · 31 dicembre 2026
 
 Arrivano i traghetti.
 
-- Quarto mezzo accanto ad aerei, treni e autobus: Helsinki-Tallinn, Genova-Palermo, Calais-Dover. Sono viola, a forma di triangolo.
+- Quarto mezzo accanto ad aerei, treni e autobus: Helsinki-Tallinn, Genova-Palermo, Calais-Dover. Sono a forma di triangolo.
 - Ci sono le tratte da 50 km in su, e tra due paesi anche quelle più corte.
 - Si può partire da un porto, e "Torna a casa", "Ultima tappa" e statistiche contano anche i traghetti.
 - Le navi che ci sono solo d'estate sono arancio, come i voli stagionali.

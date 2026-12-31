@@ -80,6 +80,24 @@
           <p class="riepilogo-avviso"><strong>Controlla ogni tratta prima di prenotare.</strong> I dati vengono da molte fonti pubbliche e possono essere sbagliati, vecchi o incompleti.</p>
           <p class="riepilogo-nota">Il tempo è solo quello a bordo, senza soste né spostamenti tra stazione e aeroporto. Quello di treni, autobus e traghetti è il più frequente, e per gli autobus il traffico può cambiarlo. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare.</p>
         </section>
+        <form id="mano" class="buco mano" aria-label="Spostamento per conto tuo" autocomplete="off" novalidate hidden>
+          <label for="mano-arrivo">Dove arrivi?</label>
+          <input id="mano-arrivo" type="search" autocapitalize="off" spellcheck="false" placeholder="Città, aeroporto o porto">
+          <ul id="mano-trovati" class="suggerimenti" aria-label="Posti trovati" hidden></ul>
+          <p id="mano-errore" class="mano-errore" role="alert" hidden>Scegli un posto dall'elenco, o tocca un punto sulla mappa.</p>
+          <label for="mano-nome">Con cosa?</label>
+          <input id="mano-nome" type="text" maxlength="40" placeholder="Noleggio, passaggio, bici...">
+          <div class="mano-numeri">
+            <label>Ore <input id="mano-ore" type="number" inputmode="numeric" min="0" max="99" placeholder="–"></label>
+            <label>Minuti <input id="mano-minuti" type="number" inputmode="numeric" min="0" max="59" placeholder="–"></label>
+            <label>Km <input id="mano-km" type="number" inputmode="numeric" min="0" max="9999" placeholder="–"></label>
+          </div>
+          <p class="mano-nota">Durata e chilometri sono facoltativi. Senza chilometri uso la distanza in linea d'aria.</p>
+          <div class="mano-azioni">
+            <button id="mano-annulla" class="azione azione-neutra" type="button">Annulla</button>
+            <button class="azione azione-piena" type="submit">Aggiungi</button>
+          </div>
+        </form>
         <div id="buco" class="buco" role="group" aria-labelledby="buco-testo" hidden>
           <p id="buco-testo"></p>
           <div id="buco-scelte" class="buco-scelte"></div>
@@ -104,6 +122,9 @@
               </button>
               <button id="apri-cerca" class="chip chip-icona" type="button" aria-expanded="false" aria-controls="cerca-meta" aria-label="Cerca una meta" title="Cerca una meta">
                 <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+              </button>
+              <button id="apri-mano" class="chip chip-icona" type="button" aria-label="Aggiungi uno spostamento per conto tuo" title="Aggiungi uno spostamento per conto tuo">
+                <svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
               </button>
               <button id="apri-filtri" class="chip" type="button" aria-expanded="false" aria-controls="filtri">Filtri</button>
               <input id="cerca-meta" class="cerca-meta" type="search" autocomplete="off" spellcheck="false" aria-label="Cerca una meta">
@@ -302,6 +323,13 @@
         <li><strong>Traghetti:</strong> trovi quelli lunghi e quelli tra due paesi, non i brevi. Se sei in una città senza porto, il sito guarda i porti entro 50 km. Di molte linee sappiamo che esistono e quanto durano, non in quali giorni partono: quando i giorni non ci sono, controlla.</li>
       </ul>
 
+      <h3>Spostamenti per conto tuo</h3>
+      <ul class="elenco">
+        <li><strong>Noleggio, passaggio, bici:</strong> tocca la matita accanto a "Filtri", scegli dove arrivi e scrivi con cosa. Con la scheda aperta puoi anche toccare una meta sulla mappa.</li>
+        <li><strong>Durata e chilometri</strong> sono facoltativi. Senza chilometri vale la distanza in linea d'aria, più corta della strada vera. Senza durata, il totale dice "almeno".</li>
+        <li><strong>Anche per tornare a casa,</strong> o per riempire una tratta quando togli una tappa.</li>
+      </ul>
+
       <h3>Cambiare idea</h3>
       <ul class="elenco">
         <li><strong>Togliere una tappa:</strong> tocca la × accanto alla tappa, nell'itinerario. Se l'itinerario non si vede, tocca "Itinerario" accanto alla domanda. Le altre restano, e il sito ti chiede come andare tra le due rimaste vicine. Non sceglie mai al posto tuo.</li>
@@ -315,12 +343,13 @@
         <li><i class="linea linea-attiva"></i><span><strong>Blu, tondo:</strong> volo attivo. La linea è curva.</span></li>
         <li><i class="linea linea-treno"></i><span><strong>Rosa, quadrato:</strong> treno. La linea è dritta.</span></li>
         <li><i class="linea linea-autobus"></i><span><strong>Giallo, rombo:</strong> autobus. La linea è appena curva.</span></li>
-        <li><i class="linea linea-traghetto"></i><span><strong>Viola, triangolo:</strong> traghetto. La linea è poco curva.</span></li>
+        <li><i class="linea linea-traghetto"></i><span><strong>Turchese, triangolo:</strong> traghetto. La linea è poco curva.</span></li>
         <li><i class="linea linea-stagionale"></i><span><strong>Arancione tratteggiato:</strong> rotta stagionale, cioè segnata così su Wikipedia o vista negli ultimi 12 mesi ma non adesso, oppure annunciata per il futuro. Se è noto, trovi il periodo. Vale anche per i traghetti che ci sono solo d'estate. Potrebbe non esserci quando vuoi partire tu.</span></li>
         <li><i class="linea linea-giro"></i><span><strong>Bianco:</strong> le tratte del tuo giro. La linea sottile è lo spostamento tra aeroporto e stazione.</span></li>
+        <li><i class="linea linea-mano"></i><span><strong>Viola, a puntini:</strong> uno spostamento scritto da te.</span></li>
         <li><i class="linea linea-dentro"></i><span><strong>Verde:</strong> ritorni a casa, o dentro il raggio che hai scelto.</span></li>
         <li><i class="linea linea-fuori"></i><span><strong>Punto spento:</strong> un posto che raggiungi, ma troppo lontano da casa per tornarci.</span></li>
-        <li><i class="linea linea-chiara"></i><span><strong>Punti azzurri, rosa, gialli e viola chiari:</strong> aeroporti, stazioni, fermate e porti da cui partire.</span></li>
+        <li><i class="linea linea-chiara"></i><span><strong>Punti azzurri, rosa, gialli e turchesi chiari:</strong> aeroporti, stazioni, fermate e porti da cui partire.</span></li>
       </ul>
 
       <h3>Domande</h3>

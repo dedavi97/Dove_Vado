@@ -325,7 +325,7 @@ class TestFormato(unittest.TestCase):
             self.assertEqual(leggi(percorso), dati)
 
     def test_versione_in_un_solo_punto(self):
-        self.assertRegex(versione(), r"^\d+\.\d+\.\d+$")
+        self.assertRegex(versione(), r"^\d+\.\d+\.\d+(-treni\.\d+)?$")
 
 
 class TestDifferenze(unittest.TestCase):
@@ -362,7 +362,8 @@ class TestScaricatore(unittest.TestCase):
             avvisi = []
             self.assertIsNone(s.giornate(avvisi))
             self.assertIsNone(s.storico(avvisi))
-            self.assertEqual(len(avvisi), 2)
+            self.assertIsNone(s.geonames(avvisi))
+            self.assertEqual(len(avvisi), 3)
 
     def test_aeroporti_senza_rete_ne_copia_danno_errore(self):
         with tempfile.TemporaryDirectory() as cartella:
@@ -388,6 +389,9 @@ class TestScaricatore(unittest.TestCase):
             def storico(self, avvisi):
                 return FILE_OTTOBRE
 
+            def geonames(self, avvisi):
+                return None
+
         dati, avvisi = principale.prepara(Finto(), None, OGGI, senza_wikipedia=True)
         valida(dati)
         self.assertIn("omaxim non disponibile", avvisi)
@@ -403,6 +407,9 @@ class TestScaricatore(unittest.TestCase):
                 return settimana_piena()
 
             def storico(self, avvisi):
+                return None
+
+            def geonames(self, avvisi):
                 return None
 
         _, avvisi = principale.prepara(Finto(), None, date(2026, 12, 15), senza_wikipedia=True)
@@ -448,24 +455,24 @@ class TestPubblica(unittest.TestCase):
         (self.locale / "codice.py").write_text("x = 2\n", encoding="utf-8")
         (self.locale / "appunti.txt").write_text("segreto\n", encoding="utf-8")
         self.git(self.locale, "add", "appunti.txt")
-        self.assertIsNone(motivo_blocco(self.locale, self.dati))
+        self.assertIsNone(motivo_blocco(self.locale, [self.dati]))
         self.scrivi_dati()
-        self.assertEqual(pubblica(self.locale, self.dati, "2026-11-02"), (True, "Pubblicato."))
+        self.assertEqual(pubblica(self.locale, [self.dati], "2026-11-02"), (True, "Pubblicato."))
         self.assertEqual(sorted(self.file_nel_remoto()), ["codice.py", "dati/file.json"])
         self.assertEqual(self.git(self.remoto, "show", "main:codice.py"), "x = 1\n")
         self.assertIn("Dati aggiornati al 2026-11-02", self.git(self.remoto, "log", "-1", "--format=%s", "main"))
 
     def test_senza_differenze_non_crea_commit(self):
         self.scrivi_dati()
-        pubblica(self.locale, self.dati, "2026-11-02")
+        pubblica(self.locale, [self.dati], "2026-11-02")
         prima = self.git(self.locale, "rev-parse", "HEAD")
-        self.assertEqual(pubblica(self.locale, self.dati, "2026-11-02"), (True, "Nessuna differenza da pubblicare."))
+        self.assertEqual(pubblica(self.locale, [self.dati], "2026-11-02"), (True, "Nessuna differenza da pubblicare."))
         self.assertEqual(self.git(self.locale, "rev-parse", "HEAD"), prima)
 
     def test_blocco_se_ci_sono_commit_non_pubblicati(self):
         (self.locale / "codice.py").write_text("x = 3\n", encoding="utf-8")
         self.git(self.locale, "commit", "--quiet", "-am", "non pubblicato")
-        self.assertIn("non ancora pubblicati", motivo_blocco(self.locale, self.dati))
+        self.assertIn("non ancora pubblicati", motivo_blocco(self.locale, [self.dati]))
 
     def test_blocco_se_github_e_avanti(self):
         altro = self.locale.parent / "altro"
@@ -474,11 +481,11 @@ class TestPubblica(unittest.TestCase):
         self.git(altro, "add", "nuovo.txt")
         self.git(altro, "commit", "--quiet", "-m", "dall'altro PC")
         self.git(altro, "push", "--quiet")
-        self.assertIn("git pull", motivo_blocco(self.locale, self.dati))
+        self.assertIn("git pull", motivo_blocco(self.locale, [self.dati]))
 
     def test_blocco_se_il_file_dati_e_stato_toccato(self):
         self.scrivi_dati()
-        self.assertIn("modifiche non pubblicate", motivo_blocco(self.locale, self.dati))
+        self.assertIn("modifiche non pubblicate", motivo_blocco(self.locale, [self.dati]))
 
 
 class TestDomanda(unittest.TestCase):

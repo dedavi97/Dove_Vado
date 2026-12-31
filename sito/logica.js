@@ -4,7 +4,11 @@ export const TIPO_DATI = "dove_volo_dati";
 export const VERSIONE_FORMATO = 1;
 
 // I dati dicono "Turin" e "Milan": in italiano si mostra e si cerca "Torino" e "Milano".
-const NOMI_ITALIANI = {
+export const NOMI_ITALIANI = {
+  "Bremen": "Brema", "Dijon": "Digione", "Toulon": "Tolone", "Perpignan": "Perpignano", "Magdeburg": "Magdeburgo",
+  "Koblenz": "Coblenza", "Ulm": "Ulma", "Göttingen": "Gottinga", "Passau": "Passavia", "Flensburg": "Flensburgo", "Coburg": "Coburgo",
+  "Szczecin": "Stettino", "Lublin": "Lublino", "Odesa": "Odessa", "Pula": "Pola", "Constanta": "Constanța", "Larissa": "Larissa",
+  "Lárisa": "Larissa", "Sankt Gallen": "San Gallo", "Chur": "Coira", "Zug": "Zugo", "Solothurn": "Soletta", "Schwyz": "Svitto",
   "Amsterdam": "Amsterdam", "Athens": "Atene", "Barcelona": "Barcellona",
   "Basel, Switzerland/Mulhouse": "Basilea", "Belgrade": "Belgrado", "Brussels": "Bruxelles",
   "Bucharest": "Bucarest", "Chania": "La Canea", "Cologne": "Colonia", "Copenhagen": "Copenaghen",
@@ -22,6 +26,16 @@ const NOMI_ITALIANI = {
   "Thessaloniki": "Salonicco", "Toulouse": "Tolosa", "Turin": "Torino", "Venice": "Venezia",
   "Warsaw": "Varsavia", "Wroclaw": "Breslavia", "Yerevan": "Erevan", "Zagreb": "Zagabria",
   "Zakinthos": "Zante", "Zurich": "Zurigo",
+  // Citta' che compaiono solo con i treni
+  "Aachen": "Aquisgrana", "Antwerp": "Anversa", "Avignon": "Avignone", "Berlin": "Berlino",
+  "Berne": "Berna", "Brugge": "Bruges", "Cadiz": "Cadice", "Cordoba": "Cordova", "Dresden": "Dresda",
+  "Forli": "Forlì", "Freiburg": "Friburgo in Brisgovia", "Fribourg": "Friburgo (Svizzera)", "Gent": "Gand",
+  "Groningen": "Groninga", "Leipzig/Halle": "Lipsia", "Liege": "Liegi", "Lille": "Lilla",
+  "Lausanne": "Losanna", "Luzern": "Lucerna", "Lviv": "Leopoli", "Kyiv": "Kiev", "Mainz": "Magonza",
+  "Padua": "Padova", "Regensburg": "Ratisbona", "Rijeka": "Fiume", "Saarbruecken": "Saarbrücken",
+  "Schaffhausen": "Sciaffusa", "Speyer": "Spira", "The Hague": "L'Aia",
+  "Monaco": "Principato di Monaco", "Zaragoza": "Saragozza", "Koper": "Capodistria",
+  "Muenster": "Münster",
 };
 
 // Citta' con piu' aeroporti: si mostra quale. Un test sui dati veri controlla che nessun nome resti doppio.
@@ -143,8 +157,11 @@ export function meteDa(dati, partenza) {
       .map((c) => ({ ...c, nome: dati.compagnie[c.iata] || c.nome || c.iata || "Compagnia non indicata" }))
       .sort(perVoliDecrescenti);
     mete.push({
-      codice: rotta.a,
-      aeroporto,
+      id: rotta.a,
+      mezzo: "aereo",
+      paese: aeroporto.paese,
+      lat: aeroporto.lat,
+      lon: aeroporto.lon,
       citta: nomeCitta(aeroporto, rotta.a),
       stato: rotta.stato,
       km: rotta.km,
@@ -163,69 +180,12 @@ export function meteDa(dati, partenza) {
     || a.citta.localeCompare(b.citta, "it"));
 }
 
-export function rottaVisibile(dati, da, a) {
-  return dati.rotte.some((r) => r.da === da && r.a === a && visibile(r));
-}
-
-// Toglie una tappa dal giro. Il giro deve restare fatto solo di voli diretti: se dopo il taglio
-// due tappe vicine non hanno un volo diretto, da li' in poi le tappe vengono tolte e segnalate.
-export function togliTappa(dati, tappe, indice) {
-  const rimaste = tappe.filter((_, i) => i !== indice);
-  const giro = [];
-  for (let i = 0; i < rimaste.length; i++) {
-    const precedente = giro[giro.length - 1];
-    if (rimaste[i] === precedente) continue; // A > B > A senza B: resta una A sola
-    if (precedente && !rottaVisibile(dati, precedente, rimaste[i])) {
-      return { tappe: giro, tolte: rimaste.slice(i), da: precedente, a: rimaste[i] };
-    }
-    giro.push(rimaste[i]);
-  }
-  return { tappe: giro, tolte: [], da: null, a: null };
-}
-
-export function testoTappeTolte({ tolte, da, a }) {
-  if (!tolte.length) return "";
-  return `Ho tolto anche ${tolte.join(", ")}: da ${da} a ${a} non c'è un volo diretto.`;
-}
-
 export function distanzaKm(a, b) {
   const rad = (gradi) => (gradi * Math.PI) / 180;
   const dLat = rad(b.lat - a.lat);
   const dLon = rad(b.lon - a.lon);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
   return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)));
-}
-
-// I voli che dall'ultima tappa riportano vicino alla partenza, divisi tra dentro e fuori dal raggio.
-export function trovaRitorni(dati, tappe, raggio) {
-  const partenza = dati.aeroporti[tappe[0]];
-  const mete = meteDa(dati, tappe[tappe.length - 1])
-    .map((meta) => ({
-      ...meta,
-      distanza: meta.codice === tappe[0] ? 0 : distanzaKm(partenza, meta.aeroporto),
-    }))
-    .sort((a, b) => a.distanza - b.distanza || (b.voliSett || 0) - (a.voliSett || 0));
-  return {
-    dentro: mete.filter((m) => m.distanza <= raggio),
-    fuori: mete.filter((m) => m.distanza > raggio),
-  };
-}
-
-// Ogni tratta del giro con compagnie e giorni, piu' i km totali e quanto si atterra lontano dalla partenza.
-export function riepilogoGiro(dati, tappe) {
-  const tratte = [];
-  for (let i = 1; i < tappe.length; i++) {
-    const meta = meteDa(dati, tappe[i - 1]).find((m) => m.codice === tappe[i]) || null;
-    tratte.push({ da: tappe[i - 1], a: tappe[i], cittaDa: nomeCitta(dati.aeroporti[tappe[i - 1]], tappe[i - 1]), meta });
-  }
-  const ultima = tappe[tappe.length - 1];
-  return {
-    tratte,
-    kmTotali: tratte.reduce((totale, t) => totale + (t.meta?.km || 0), 0),
-    minutiTotali: tratte.reduce((totale, t) => totale + (t.meta?.durata || 0), 0),
-    durataCompleta: tratte.every((t) => t.meta?.durata),
-    distanzaFinale: ultima === tappe[0] ? 0 : distanzaKm(dati.aeroporti[tappe[0]], dati.aeroporti[ultima]),
-  };
 }
 
 function testoPeriodo(periodo) {
@@ -248,10 +208,6 @@ export function testoStato(meta) {
   return meta.vistaUltima ? `stagionale, vista il ${testoData(meta.vistaUltima)}` : "stagionale";
 }
 
-export function testoRitorni(numero, raggio) {
-  return `${numero === 1 ? "1 ritorno" : `${numero} ritorni`} entro ${raggio} km`;
-}
-
 export function testoVicino(distanza, citta) {
   return distanza === 0 ? `Torna a ${citta}` : `A ${testoKm(distanza)} da ${citta}`;
 }
@@ -260,10 +216,10 @@ export function testoTratte(numero) {
   return numero === 1 ? "1 tratta" : `${numero} tratte`;
 }
 
-// "5934 km · 11 h 20 min in volo". Se manca la durata di una tratta, il tempo e' un minimo.
-export function testoTotale({ kmTotali, minutiTotali, durataCompleta }) {
-  const parti = [testoKm(kmTotali)];
-  if (minutiTotali) parti.push(`${durataCompleta ? "" : "almeno "}${testoDurata(minutiTotali)} in volo`);
+// "5934 km · 11 h 20 min in volo". Se manca la durata di una tratta, il tempo e' un minimo. Con i treni e' "circa".
+export function testoTotale({ kmTotali, minutiTotali, durataCompleta, conTreni }) {
+  const parti = [`${conTreni ? "circa " : ""}${testoKm(kmTotali)}`];
+  if (minutiTotali) parti.push(`${durataCompleta ? "" : "almeno "}${testoDurata(minutiTotali)} in ${conTreni ? "viaggio" : "volo"}`);
   return parti.join(" · ");
 }
 
@@ -280,21 +236,41 @@ export function leggiChangelog(testo) {
   return versioni;
 }
 
-export const IMPOSTAZIONI_INIZIALI = { raggio: 150, stagionali: true };
+export const IMPOSTAZIONI_INIZIALI = {
+  raggio: 150, vicino: 50, puntoProposto: "mete", durata: 0, minimoGiorni: 4,
+  stagionali: true, ordine: "importanza", ricordaMezzo: false, abitanti: 50000, nomi: "normali", spostamentiCitta: false,
+};
+// Cosa puo' valere ogni impostazione: [minimo, massimo] per i cursori, a passi di 10 km, o l'elenco delle scelte.
+const CURSORI = { raggio: [0, 400], vicino: [10, 150] };
+const SCELTE = {
+  puntoProposto: ["mete", "vicinanza"],
+  durata: [0, 2, 4, 6, 10], // ore; 0 = nessun limite: con 6 Venezia-Salisburgo si vedeva e il ritorno no
+  minimoGiorni: [1, 4, 12, 20], // giorni con un treno su 28
+  stagionali: [true, false],
+  ordine: ["importanza", "durata", "nome"],
+  ricordaMezzo: [true, false],
+  abitanti: [0, 20000, 50000, 200000],
+  nomi: ["nessuno", "pochi", "normali", "tanti"],
+  spostamentiCitta: [true, false], // anche quelli dentro la stessa citta'
+};
 const CHIAVE_IMPOSTAZIONI = "dove_volo_impostazioni";
+
+function valoreValido(chiave, valore) {
+  const iniziale = IMPOSTAZIONI_INIZIALI[chiave];
+  if (SCELTE[chiave]) return SCELTE[chiave].includes(valore) ? valore : iniziale;
+  const [minimo, massimo] = CURSORI[chiave];
+  return typeof valore === "number" && valore >= minimo && valore <= massimo ? Math.round(valore / 10) * 10 : iniziale;
+}
 
 // La memoria del browser puo' mancare o dare errore: allora valgono i valori iniziali.
 export function leggiImpostazioni(memoria) {
+  let salvate = null;
   try {
-    const salvate = JSON.parse(memoria.getItem(CHIAVE_IMPOSTAZIONI));
-    const raggio = Number(salvate.raggio);
-    return {
-      raggio: raggio >= 0 && raggio <= 400 ? Math.round(raggio / 10) * 10 : IMPOSTAZIONI_INIZIALI.raggio,
-      stagionali: typeof salvate.stagionali === "boolean" ? salvate.stagionali : IMPOSTAZIONI_INIZIALI.stagionali,
-    };
+    salvate = JSON.parse(memoria.getItem(CHIAVE_IMPOSTAZIONI));
   } catch {
-    return { ...IMPOSTAZIONI_INIZIALI };
+    salvate = null;
   }
+  return Object.fromEntries(Object.keys(IMPOSTAZIONI_INIZIALI).map((chiave) => [chiave, valoreValido(chiave, salvate?.[chiave])]));
 }
 
 export function salvaImpostazioni(memoria, impostazioni) {
@@ -306,9 +282,17 @@ export function salvaImpostazioni(memoria, impostazioni) {
   }
 }
 
+// Quanti treni toglie il limite nelle opzioni: va detto, o sembrerebbe che quei collegamenti non esistano.
+export function treniTroppoLunghi(mete, durata) {
+  return durata ? mete.filter((m) => m.mezzo === "treno" && m.durata > durata * 60).length : 0;
+}
+
 export function filtraMete(mete, filtri) {
   return mete.filter((meta) => {
-    if (filtri.paese && meta.aeroporto.paese !== filtri.paese) return false;
+    if (filtri.mezzo && meta.mezzo !== filtri.mezzo) return false;
+    if (filtri.testo && !normalizza(`${meta.citta} ${meta.id} ${nomePaese(meta.paese)}`).includes(normalizza(filtri.testo))) return false;
+    if (filtri.paese && meta.paese !== filtri.paese) return false;
+    if (meta.mezzo === "treno") return !filtri.durata || !meta.durata || meta.durata <= filtri.durata * 60;
     return meta.stato === "attiva" ? filtri.attive : filtri.stagionali;
   });
 }
@@ -322,14 +306,15 @@ export function nomePaese(codice) {
 }
 
 export function paesiDelleMete(mete) {
-  const codici = new Set(mete.map((m) => m.aeroporto.paese));
+  const codici = new Set(mete.map((m) => m.paese));
   return [...codici]
     .map((codice) => ({ codice, nome: nomePaese(codice) }))
     .sort((a, b) => a.nome.localeCompare(b.nome, "it"));
 }
 
-export function testoMete(numero) {
-  return numero === 1 ? "1 meta diretta" : `${numero} mete dirette`;
+export function testoMete(numero, mezzo = "aereo") {
+  const come = mezzo === "treno" ? "in treno" : numero === 1 ? "diretta" : "dirette";
+  return `${numero} ${numero === 1 ? "meta" : "mete"} ${come}`;
 }
 
 export function testoDurata(minuti) {

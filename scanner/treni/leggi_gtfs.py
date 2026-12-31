@@ -1,0 +1,181 @@
+"""Legge un file GTFS e ne tiene solo i treni, nel periodo di prova.
+
+GTFS è il formato standard degli orari: un file zip con alcune tabelle di testo.
+Il risultato è un file piccolo in dati_scaricati/estratti/, così le prove successive sono veloci.
+"""
+import csv
+import io
+import json
+import zipfile
+from collections import Counter, defaultdict
+from datetime import date, timedelta
+from pathlib import Path
+
+VERSIONE = 3  # cambiala quando cambia il contenuto degli estratti
+GIORNI = 28
+SETTIMANA = "monday tuesday wednesday thursday friday saturday sunday".split()
+# Tipi di treno del GTFS, base ed estesi. Fuori: bus (3, 7xx, 2xx), metro, tram, funicolari, navette d'auto (104).
+NOMI_TIPI = {2: "treno", 100: "treno", 101: "alta velocità", 102: "lunga percorrenza", 103: "interregionale",
+             105: "notturno", 106: "regionale", 107: "turistico", 108: "navetta", 109: "suburbano",
+             110: "sostitutivo", 111: "speciale", 114: "lunga percorrenza", 117: "aggiuntivo"}
+TRENI = set(NOMI_TIPI) - {110}
+
+
+def righe(z, nome):
+    trovato = next((n for n in z.namelist() if n.split("/")[-1] == nome), None)
+    if trovato is None:
+        return iter(())
+    lettore = csv.DictReader(io.TextIOWrapper(z.open(trovato), encoding="utf-8-sig", errors="replace", newline=""))
+    lettore.fieldnames = [c.strip() for c in lettore.fieldnames or []]  # Renfe mette spazi nelle intestazioni
+    return ({c: (v or "").strip() for c, v in r.items() if isinstance(c, str)} for r in lettore)
+
+
+def data(testo):
+    testo = testo.strip()
+    return date(int(testo[:4]), int(testo[4:6]), int(testo[6:8]))
+
+
+def minuti(testo):
+    """'26:30:00' > 1590. Oltre le 24 vuol dire il giorno dopo. Vuoto se manca."""
+    parti = (testo or "").strip().split(":")
+    if len(parti) < 2:
+        return None
+    return int(parti[0]) * 60 + int(parti[1])
+
+
+def numero(testo):
+    try:
+        return round(float(testo), 5)
+    except (TypeError, ValueError):
+        return None
+
+
+def calendario(z, inizio):
+    """{servizio: maschera dei 28 giorni}, più il primo e l'ultimo giorno coperti dal file."""
+    periodi, eccezioni = [], []
+    for r in righe(z, "calendar.txt"):
+        giorni = [r[g].strip() == "1" for g in SETTIMANA]
+        if any(giorni):
+            periodi.append((r["service_id"], giorni, data(r["start_date"]), data(r["end_date"])))
+    for r in righe(z, "calendar_dates.txt"):
+        eccezioni.append((r["service_id"], data(r["date"]), r["exception_type"].strip() == "1"))
+    estremi = [p[2] for p in periodi] + [p[3] for p in periodi] + [e[1] for e in eccezioni if e[2]]
+    if not estremi:
+        return {}, None, None, inizio
+    primo, ultimo = min(estremi), max(estremi)
+
+    def maschere(da):
+        m = defaultdict(int)
+        for servizio, giorni, dal, al in periodi:
+            for i in range(GIORNI):
+                g = da + timedelta(i)
+                if dal <= g <= al and giorni[g.weekday()]:
+                    m[servizio] |= 1 << i
+        for servizio, g, aggiunto in eccezioni:
+            i = (g - da).days
+            if 0 <= i < GIORNI:
+                m[servizio] = m[servizio] | 1 << i if aggiunto else m[servizio] & ~(1 << i)
+        return {s: v for s, v in m.items() if v}
+
+    # Se il file non arriva alla fine del periodo di prova, si usano le sue ultime 4 settimane
+    # allineate al lunedì: meglio un periodo diverso, dichiarato, che un periodo monco.
+    da = inizio
+    if ultimo < inizio + timedelta(GIORNI - 1) or primo > inizio:
+        da = max(primo, ultimo - timedelta(GIORNI - 1)) if ultimo < inizio + timedelta(GIORNI - 1) else primo
+        da -= timedelta(da.weekday())
+    return maschere(da), primo, ultimo, da
+
+
+def leggi(id_fonte, percorso, uscita, inizio):
+    z = zipfile.ZipFile(percorso)
+    conti = Counter()
+    servizi, primo, ultimo, da = calendario(z, inizio)
+
+    aziende = {r.get("agency_id") or "": (r["agency_name"], r["agency_timezone"]) for r in righe(z, "agency.txt")}
+    unica = next(iter(aziende.values())) if aziende else ("", "")
+    linee = {}
+    for r in righe(z, "routes.txt"):
+        tipo = int(r["route_type"] or -1)
+        if tipo not in TRENI:
+            conti["linee non treno"] += 1
+            continue
+        azienda = aziende.get(r.get("agency_id") or "", unica)
+        linee[r["route_id"]] = [tipo, (r.get("route_short_name") or "").strip(),
+                                (r.get("route_long_name") or "").strip(), azienda[0], azienda[1]]
+
+    corse = {}
+    for r in righe(z, "trips.txt"):
+        if r["route_id"] not in linee:
+            continue
+        if r["service_id"] not in servizi:
+            conti["corse fuori periodo"] += 1
+            continue
+        destinazione = (r.get("trip_headsign") or "").strip()
+        num = (r.get("trip_short_name") or "").strip() or (destinazione if destinazione.isdigit() else "")
+        corse[r["trip_id"]] = [r["route_id"], num,
+                               servizi[r["service_id"]]]
+
+    fermate = defaultdict(list)
+    nome = next(n for n in z.namelist() if n.split("/")[-1] == "stop_times.txt")
+    testo = io.TextIOWrapper(z.open(nome), encoding="utf-8-sig", errors="replace", newline="")
+    testata = next(csv.reader([next(testo)]))
+    col = {c.strip(): i for i, c in enumerate(testata)}
+    iv, ia, ip, ist, iseq = (col[c] for c in ("trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"))
+    isali, iscendi = col.get("pickup_type"), col.get("drop_off_type")
+    # I file nazionali hanno decine di milioni di righe di bus: si scartano prima di leggerle per intero.
+    # Non si può fare se l'identificativo stesso contiene virgole o virgolette, come in Estonia.
+    if iv == 0 and not any("," in v or '"' in v for v in corse):
+        testo = (riga for riga in testo if riga.partition(",")[0].strip('"') in corse)
+    lettore = csv.reader(testo)
+    if id_fonte == "es-renfe":  # Renfe riempie i campi di spazi; per gli altri il controllo sarebbe solo lento
+        lettore = ([v.strip() for v in r] for r in lettore)
+    for r in lettore:
+        if r and r[iv] in corse:
+            a, p = minuti(r[ia]), minuti(r[ip])
+            fermate[r[iv]].append((int(r[iseq]), r[ist], a if a is not None else p, p if p is not None else a,
+                                   int(isali is None or r[isali] != "1"), int(iscendi is None or r[iscendi] != "1")))
+
+    usate = {f[1] for elenco in fermate.values() for f in elenco}
+    tutte = {}
+    for r in righe(z, "stops.txt"):
+        tutte[r["stop_id"]] = (r["stop_name"], numero(r["stop_lat"]), numero(r["stop_lon"]), r.get("parent_station") or "")
+    stazioni, codice = {}, {}
+    for s in usate:
+        madre = tutte[s][3] if s in tutte else ""
+        capo = madre if madre in tutte else s
+        codice[s] = capo
+        n, lat, lon, _ = tutte.get(capo, (capo, None, None, ""))
+        if lat is None or (abs(lat) < 1 and abs(lon) < 1):
+            conti["stazioni senza coordinate"] += 1
+            lat = lon = None
+        stazioni[capo] = [n, lat, lon]
+
+    # Corse uguali in giorni diversi diventano una sola, con i giorni sommati.
+    uniche = {}
+    for viaggio, elenco in fermate.items():
+        elenco.sort()
+        linea, num, maschera = corse[viaggio]
+        # SNCF scrive il servizio nel codice della fermata: "StopPoint:OCETGV INOUI-87686006"
+        servizio = ""
+        if elenco[0][1].startswith("StopPoint:OCE"):
+            servizio = elenco[0][1][13:].rpartition("-")[0]
+        passi = tuple((codice[f[1]], *f[2:]) for f in elenco)
+        if len(passi) < 2:
+            continue
+        conti["corse"] += 1
+        conti["corse oltre le 24"] += any((p[2] or 0) >= 1440 for p in passi)
+        conti["corse con fermate a senso unico"] += any(
+            (not p[3] and i < len(passi) - 1) or (not p[4] and i > 0) for i, p in enumerate(passi))
+        conti["fermate senza orario"] += sum(p[1] is None for p in passi)
+        chiave = (linea, num, passi, servizio)
+        uniche[chiave] = uniche.get(chiave, 0) | maschera
+    risultato = {
+        "versione": VERSIONE, "id": id_fonte, "inizio_chiesto": inizio.isoformat(), "inizio": da.isoformat(),
+        "dal": primo and primo.isoformat(), "al": ultimo and ultimo.isoformat(),
+        "conti": dict(conti), "stazioni": stazioni, "linee": linee,
+        "corse": [[k[0], k[1], m, k[2], k[3]] for k, m in uniche.items()],
+    }
+    provvisorio = Path(uscita).with_suffix(".parziale")
+    provvisorio.write_text(json.dumps(risultato, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    provvisorio.replace(uscita)
+    return f"{id_fonte:14} {len(uniche):6} corse {len(stazioni):6} stazioni, dal {primo} al {ultimo}, usato da {da}"

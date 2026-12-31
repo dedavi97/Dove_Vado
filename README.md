@@ -1,14 +1,14 @@
 # Dove_Volo
 
-Un sito per costruire viaggi in più tappe con **voli diretti in Europa**: parti da A, voli a B, poi a C, poi torni ad A o a un aeroporto vicino. È il fratello di [Dove_Arrivo](https://github.com/dedavi97/Dove_Arrivo), che fa lo stesso con i treni regionali italiani.
+Un sito per costruire viaggi in più tappe con **voli e treni diretti in Europa**: parti da A, voli a B, poi a C, poi torni ad A o a un aeroporto vicino. È il fratello di [Dove_Arrivo](https://github.com/dedavi97/Dove_Arrivo), che fa lo stesso con i treni regionali italiani.
 
 **Il sito:** [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/)
 
-**Stato:** versione 0.6.0. Si sceglie una partenza, si aggiungono tappe e si chiude il giro con un ritorno alla partenza o vicino, con chilometri e tempi nel riepilogo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
+**Stato:** versione 0.7.0. Si sceglie una partenza, si aggiungono tappe in aereo o in treno diretto e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
 
 ## Come funziona
 
-Un programma Python sul PC raccoglie i dati in un unico file JSON. Il sito è statico: legge quel file, senza server e senza account.
+Un programma Python sul PC raccoglie i dati in due file JSON, uno per i voli e uno per i treni. Il sito è statico: legge quei file, senza server e senza account.
 
 ## Aprire il sito sul PC
 
@@ -20,6 +20,8 @@ Serve Python 3, senza installare altro. Avvia `Apri_Sito.bat`: il sito si apre n
 |---|---|---|
 | Rotte, voli a settimana, giorni | File giornalieri di [omaxim/airline-route-data](https://github.com/omaxim/airline-route-data), ricavati da flightsfrom.com | Nessuna licenza indicata |
 | Aeroporti | [OurAirports](https://ourairports.com/data/) | Pubblico dominio |
+| Treni | 47 orari pubblici, elencati con licenza in `scanner/treni/fonti.json`; molti attraverso [Transitous](https://transitous.org/sources/) | Diversa per ogni fonte |
+| Posizione delle città | [GeoNames](https://www.geonames.org/) | CC BY 4.0 |
 | Sfondo della mappa | [Natural Earth](https://www.naturalearthdata.com/), disegnato con [Leaflet](https://leafletjs.com/) | Pubblico dominio; Leaflet BSD-2 |
 | Rotte stagionali e annunciate | Pagine degli aeroporti su [Wikipedia](https://en.wikipedia.org/) | CC BY-SA |
 
@@ -27,7 +29,9 @@ Dove_Volo è un progetto personale, aperto e gratuito. Scarica solo file pubblic
 
 ## Aggiornare i dati
 
-Serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Se rispondi `S` pubblica solo il file `dati/dove_volo.json`; con qualsiasi altra risposta non cambia nulla.
+Serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Prima chiede anche se aggiornare i treni: la prima volta scarica circa 1,3 GB, poi solo i file cambiati. Se rispondi `S` pubblica solo `dati/dove_volo.json` e, se li hai aggiornati, i treni in `dati/treni.json`; con qualsiasi altra risposta non cambia nulla.
+
+Ogni aeroporto è legato alla sua città, anche se è lontana: Beauvais è Parigi. Per cambiare un legame, per esempio dire che un aeroporto vale per due città, modifica `dati/correzioni_citta.json` e avvia `Rifai_Citta.bat`: ci mette pochi secondi, mostra i legami e non pubblica nulla.
 
 Per i test automatici avvia `Esegui_Test.bat`. I test del sito richiedono Node; senza Node vengono saltati e te lo dice.
 

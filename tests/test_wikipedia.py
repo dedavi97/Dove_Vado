@@ -244,6 +244,14 @@ class TestStati(unittest.TestCase):
         self.assertEqual(r["stato"], "attiva")
         self.assertIsNone(r["compagnie"][0]["voli_sett"])
 
+    def test_normale_su_wikipedia_ma_l_altro_capo_e_completo_e_non_vola(self):
+        # Il caso Groningen-Guernsey: di qui mancano dei giorni, ma a Guernsey non manca nulla
+        giornate = giornate_piene("BGY", "OTP")
+        giornate[0]["flights"]["TRN"] = [["OTP", "FR", "FR1", "06:00", "07:25", "60", "60"]]
+        dati, _ = crea(giornate, rotte_wiki={("TRN", "BGY"): wiki(normale=True)})
+        self.assertFalse(dati["aeroporti"]["TRN"]["settimana_completa"])
+        self.assertIsNone(rotta_di(dati, "TRN", "BGY"))
+
     def test_normale_su_wikipedia_e_aeroporto_mai_visto_da_omaxim_non_entra(self):
         dati, _ = crea(giornate_piene(), rotte_wiki={("BGY", "MAD"): wiki(normale=True)})
         self.assertIsNone(rotta_di(dati, "BGY", "MAD"))

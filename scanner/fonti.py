@@ -5,10 +5,12 @@ import io
 import json
 import urllib.error
 import urllib.request
+import zipfile
 
 UA = "Dove_Volo/{} (progetto personale, non commerciale; https://github.com/dedavi97/Dove_Volo)"
 URL_AEROPORTI = "https://davidmegginson.github.io/ourairports-data/airports.csv"
 URL_ELENCO_GIORNI = "https://api.github.com/repos/omaxim/airline-route-data/contents/days"
+URL_GEONAMES = "https://download.geonames.org/export/dump/cities15000.zip"
 # Il file del 4 ottobre 2026 preso dal suo commit: se omaxim lo sovrascrive, lo storico non cambia.
 COMMIT_STORICO = "a7a0ceb1e6d69c13e68c591072ec7a8bb10d4db4"
 URL_STORICO = f"https://raw.githubusercontent.com/omaxim/airline-route-data/{COMMIT_STORICO}/airline_routes.json"
@@ -45,6 +47,22 @@ class Scaricatore:
                 raise
             avvisi.append(f"OurAirports non raggiungibile ({errore}): uso l'ultima copia scaricata.")
         return list(csv.DictReader(io.StringIO(percorso.read_text(encoding="utf-8"), newline="")))
+
+    def geonames(self, avvisi):
+        """Il file delle citta', o None. Cambia pochissimo: se c'e' gia' una copia si usa quella."""
+        percorso = self.cache / "cities15000.zip"
+        if percorso.exists() and zipfile.is_zipfile(percorso):
+            return percorso
+        try:
+            percorso = self._salva(percorso.name, self._leggi(URL_GEONAMES))
+        except ERRORI_RETE as errore:
+            avvisi.append(f"GeoNames non raggiungibile ({errore}): i gruppi di aeroporti restano quelli di prima.")
+            return None
+        if not zipfile.is_zipfile(percorso):
+            avvisi.append("Il file di GeoNames e' rovinato: i gruppi di aeroporti restano quelli di prima.")
+            percorso.unlink()
+            return None
+        return percorso
 
     def giornate(self, avvisi):
         """File giornalieri di omaxim, o None se non si riescono a scaricare."""

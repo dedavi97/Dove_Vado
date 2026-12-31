@@ -4,15 +4,20 @@
   --superficie: #161B22;
   --terra: #1D232C;
   --bordo: #2A313C;
+  --confine: #3B4554;
+  --nome-paese: #6F7B8C;
   --testo: #E6EDF3;
   --secondario: #9AA4B2;
   --attiva: #4FA3FF;
+  --treno: #F07FC4;
+  --attiva-chiaro: #A9D2FF; /* aeroporti e stazioni non ancora collegati al viaggio: non grigi, o si confondono coi nomi */
+  --treno-chiaro: #F9C2E2;
   --stagionale: #F2A33A;
   --ritorno: #3DD68C;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-codice: "JetBrains Mono", ui-monospace, Consolas, monospace;
   --tocco: 44px;
-  --altezza-pannello: 45%;
+  --altezza-pannello: 50%;
   color-scheme: dark;
 }
 
@@ -33,6 +38,16 @@ body {
 
 button, input, select { font: inherit; color: inherit; }
 a { color: var(--testo); }
+
+/* Barre di scorrimento sottili: quelle di Windows tolgono 15 px al pannello */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--confine); }
+::-webkit-scrollbar-thumb:hover { background: var(--secondario); }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--confine) transparent; }
+}
+
 :focus-visible { outline: 2px solid var(--testo); outline-offset: 2px; }
 
 .nascosto {
@@ -44,22 +59,22 @@ a { color: var(--testo); }
   white-space: nowrap;
 }
 
-/* Barra in alto. Telefono: marchio e schede, poi ricerca o catena. Computer: una riga sola. */
+/* In alto solo il nome e le schede: tutto cio' che riguarda il viaggio sta nel pannello */
 .testata {
   position: relative;
   z-index: 20;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   column-gap: 12px;
-  padding: env(safe-area-inset-top) 12px 8px;
+  padding: env(safe-area-inset-top) 12px 0;
   border-bottom: 1px solid var(--bordo);
+  background: var(--superficie);
 }
-.marchio { display: flex; flex: none; align-items: baseline; gap: 6px; order: 1; }
+.marchio { display: flex; flex: none; flex-direction: column; line-height: 1.2; }
 .marchio h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
 .versione { color: var(--secondario); font: 500 11px var(--font-codice); }
 
-.schede { display: flex; flex: none; order: 2; margin-left: auto; }
+.schede { display: flex; flex: none; margin-left: auto; }
 .scheda {
   min-width: var(--tocco);
   min-height: var(--tocco);
@@ -75,14 +90,14 @@ a { color: var(--testo); }
 .scheda:hover { color: var(--testo); }
 .scheda[aria-selected="true"] { border-bottom-color: var(--testo); color: var(--testo); }
 
-.ricerca { position: relative; flex: 1 1 100%; order: 3; }
+.ricerca { position: relative; padding: 0 12px; }
 .ricerca input {
   width: 100%;
   height: var(--tocco);
   padding: 0 46px 0 12px;
   border: 1px solid var(--bordo);
   border-radius: 10px;
-  background: var(--superficie);
+  background: var(--sfondo);
   font-size: 16px; /* sotto i 16px iOS ingrandisce la pagina */
 }
 .ricerca input::placeholder { color: var(--secondario); }
@@ -90,7 +105,7 @@ a { color: var(--testo); }
 .togli-partenza {
   position: absolute;
   top: 0;
-  right: 0;
+  right: 12px;
   width: var(--tocco);
   height: var(--tocco);
   border: 0;
@@ -104,20 +119,12 @@ a { color: var(--testo); }
 .togli-partenza:hover { color: var(--testo); }
 
 .suggerimenti {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  max-height: min(55dvh, 360px);
-  margin: 0;
+  margin: 6px 0 0;
   padding: 4px;
-  overflow-y: auto;
   list-style: none;
   border: 1px solid var(--bordo);
   border-radius: 10px;
-  background: var(--superficie);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+  background: var(--sfondo);
 }
 .suggerimento {
   display: grid;
@@ -134,71 +141,16 @@ a { color: var(--testo); }
 .suggerimento-vuoto { padding: 12px 8px; color: var(--secondario); }
 
 .codice { font: 600 14px var(--font-codice); }
-.nascosta-in-pagina { display: none !important; }
+.icona { flex: none; width: 18px; height: 18px; fill: currentColor; }
+.icona-aereo { color: var(--attiva); }
+.icona-treno { color: var(--treno); }
 
-/* Il giro: catena delle tappe e totali */
-.giro { flex: 1 1 100%; order: 4; min-width: 0; }
-.giro-riga { display: flex; align-items: center; gap: 4px; }
-.catena {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
-}
-.catena::-webkit-scrollbar { display: none; }
-.catena li { display: flex; flex: none; align-items: center; gap: 3px; }
-.catena li + li::before { content: ">"; color: var(--secondario); }
-.tappa {
-  display: flex;
-  align-items: center;
-  min-height: var(--tocco);
-  padding-left: 10px;
-  border: 1px solid var(--testo);
-  border-radius: 22px;
-}
-.tappa-togli {
-  width: 30px;
-  min-height: var(--tocco);
-  border: 0;
-  background: none;
-  color: var(--secondario);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-}
-.tappa-togli:hover { color: var(--testo); }
-.tappa-prossima {
-  display: flex;
-  align-items: center;
-  min-height: var(--tocco);
-  padding: 0 10px;
-  border: 1px dashed var(--bordo);
-  border-radius: 22px;
-  color: var(--secondario);
-  font-size: 13px;
-  white-space: nowrap;
-}
-.ricomincia {
-  flex: none;
-  min-height: var(--tocco);
-  padding: 0 4px 0 8px;
-  border: 0;
-  background: none;
-  color: var(--secondario);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.ricomincia:hover { color: var(--testo); }
-.giro-totale { margin: 2px 0 0; color: var(--secondario); font-size: 13px; }
-.giro-totale:empty { display: none; }
-.messaggio-giro { margin: 4px 0 0; color: var(--stagionale); font-size: 13px; }
+/* Il segno del mezzo: stessa grandezza, l'aereo tondo e il treno quadrato come sulla mappa */
+.tessera { display: flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; }
+.tessera-aereo { border-radius: 50%; background: rgb(79 163 255 / 0.16); }
+.tessera-treno { border-radius: 8px; background: rgb(240 127 196 / 0.16); }
+
+.giro-totale { margin: 0; padding: 0 12px 10px 42px; color: var(--secondario); font-size: 13px; }
 
 /* Mappa */
 .principale { position: relative; flex: 1; min-height: 0; }
@@ -225,6 +177,17 @@ a { color: var(--testo); }
   font: 500 12px var(--font);
 }
 .leaflet-tooltip.etichetta::before { display: none; }
+.icona-mappa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--testo);
+  border-radius: 50%;
+  background: var(--sfondo);
+}
+.icona-mappa-treno { border-radius: 6px; }
+.icona-mappa-ritorno { border-color: var(--ritorno); }
+.icona-mappa .icona { width: 14px; height: 14px; }
 
 .legenda {
   position: absolute;
@@ -242,11 +205,18 @@ a { color: var(--testo); }
   font-size: 12px;
 }
 .voce-legenda { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.linea { display: block; flex: none; width: 18px; height: 0; border-top: 2px solid var(--attiva); }
+.linea { position: relative; display: block; flex: none; width: 18px; height: 0; border-top: 2px solid var(--attiva); }
+.linea-treno { border-top-color: var(--treno); }
+.linea-attiva::after, .linea-treno::after { position: absolute; top: -5px; left: 5px; width: 8px; height: 8px; background: var(--treno); content: ""; }
+.linea-chiara { border-top-color: transparent; }
+.linea-chiara::before, .linea-chiara::after { position: absolute; top: -5px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--attiva-chiaro); content: ""; }
+.linea-chiara::after { left: 11px; border-radius: 0; background: var(--treno-chiaro); }
+.linea-attiva::after { border-radius: 50%; background: var(--attiva); }
 .linea-stagionale { border-top: 2px dashed var(--stagionale); }
 .linea-giro { border-top: 3px solid var(--testo); }
-.linea-dentro { border-top-color: var(--ritorno); }
-.linea-fuori { border-top-color: var(--secondario); }
+.linea-dentro { border-top: 3px solid var(--ritorno); }
+.linea-fuori { border-top-color: transparent; }
+.linea-fuori::after { position: absolute; top: -3px; left: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--attiva-chiaro); opacity: 0.5; content: ""; }
 
 /* Pannello in basso, trascinabile */
 .pannello {
@@ -264,6 +234,7 @@ a { color: var(--testo); }
   border-radius: 14px 14px 0 0;
   background: var(--superficie);
 }
+.pannello.coperto { visibility: hidden; }
 .pannello.animato { transition: height 0.2s ease; }
 
 .pannello-testa { display: flex; flex: none; align-items: center; }
@@ -286,7 +257,7 @@ a { color: var(--testo); }
   border-radius: 2px;
   background: var(--bordo);
 }
-.pannello-titolo { font-size: 15px; font-weight: 600; }
+.pannello-titolo { display: block; font-size: 17px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
 
 .azione {
   flex: none;
@@ -302,13 +273,155 @@ a { color: var(--testo); }
   cursor: pointer;
 }
 .azione:hover { background: rgb(61 214 140 / 0.1); }
-.azione-testa { margin-right: 12px; }
+/* Un nome lungo si accorcia, non esce dal pannello */
+.vuoto-azioni .azione { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.azioni-testa { display: flex; flex: none; gap: 8px; padding: 0 12px 8px; }
+.azioni-testa .azione { flex: 1; min-width: 0; padding: 0 8px; }
+.mostra-viaggio { display: flex; flex: none; align-items: center; gap: 8px; min-height: var(--tocco); padding: 0 16px 0 8px; border: 0; background: none; color: var(--secondario); font-size: 13px; font-weight: 500; cursor: pointer; }
+.mostra-viaggio:hover { color: var(--testo); }
+.mostra-viaggio::after { width: 7px; height: 7px; margin-top: 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-135deg); content: ""; }
+.mostra-viaggio[aria-expanded="true"]::after { margin-top: -4px; transform: rotate(45deg); }
+.azione-piena { background: var(--ritorno); color: var(--sfondo); }
+.azione-piena:hover { background: var(--ritorno); filter: brightness(1.1); }
 .azione-neutra { border-color: var(--secondario); color: var(--testo); }
 .azione-neutra:hover { background: rgb(255 255 255 / 0.06); }
 .azioni-rientro { display: flex; flex: none; gap: 8px; padding: 0 12px 8px; }
 .azioni-rientro .azione { flex: 1; min-width: 0; padding: 0 8px; }
 
-.filtri { display: flex; flex: none; gap: 6px; padding: 0 12px 8px; }
+/* Con cosa si prosegue, e da dove. Bianco come il giro: il blu vuol dire "attiva". */
+.buco { flex: none; margin: 0 12px 8px; padding: 10px; border: 1px dashed var(--testo); border-radius: 10px; }
+.buco p { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.buco-scelte { display: flex; flex-wrap: wrap; gap: 6px; }
+.buco-scelte .azione { padding: 0 12px; font-size: 13px; }
+.buco-scelta { display: inline-flex; align-items: center; gap: 6px; }
+.mezzi { display: flex; flex: none; gap: 6px; padding: 0 12px 8px; }
+.mezzo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--tocco);
+  padding: 0 11px;
+  border: 1px solid var(--bordo);
+  border-radius: 22px;
+  background: none;
+  color: var(--secondario);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mezzo[aria-pressed="true"] { border-color: var(--testo); color: var(--testo); }
+.mezzo .icona { width: 16px; height: 16px; }
+
+.itinerario { margin: 0; padding: 0 0 8px 12px; list-style: none; }
+.tappa { position: relative; display: flex; align-items: center; min-height: var(--tocco); }
+.tappa::after { position: absolute; top: 0; bottom: 0; left: 10px; width: 2px; background: var(--testo); content: ""; }
+.tappa:first-child::after { top: 50%; }
+.tappa:last-child::after { bottom: 50%; }
+.tappa::before { flex: none; width: 10px; height: 10px; margin: 0 14px 0 6px; border-radius: 50%; background: var(--testo); content: ""; }
+.tappa-testo { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; }
+.tappa-nome { font-size: 15px; font-weight: 600; }
+.tappa-dove { color: var(--secondario); font-size: 13px; }
+.tappa-dove:empty { display: none; }
+.tappa-codice { color: var(--secondario); font-size: 12px; }
+.tappa-togli {
+  flex: none;
+  width: var(--tocco);
+  height: var(--tocco);
+  border: 0;
+  background: none;
+  color: var(--secondario);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tappa-togli:hover { color: var(--testo); }
+.tratta { margin-left: 10px; padding-left: 14px; border-left: 2px solid var(--testo); }
+.tratta-buco { display: flex; align-items: center; min-height: var(--tocco); border-left-style: dashed; }
+.tratta summary { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: var(--tocco); padding-right: 40px; list-style: none; cursor: pointer; }
+.tratta summary::-webkit-details-marker { display: none; }
+.tratta summary::after { width: 7px; height: 7px; position: absolute; top: 17px; right: 18px; border: solid var(--secondario); border-width: 0 2px 2px 0; transform: rotate(45deg); content: ""; }
+.tratta details[open] summary::after { top: 21px; transform: rotate(-135deg); }
+.tratta .tessera { width: 24px; height: 24px; }
+.tratta .tessera .icona { width: 14px; height: 14px; }
+.tratta .tessera-treno { border-radius: 6px; }
+.tratta .meta-avvertenza { margin: 0; }
+.tratta-tempi { font-size: 13px; }
+.tratta-resto { padding: 0 12px 10px 32px; }
+.spostamento { display: flex; align-items: center; gap: 4px; margin-left: 10px; padding: 4px 0 6px 14px; border-left: 2px dotted var(--secondario); font-size: 13px; }
+.omino { display: flex; }
+.spostamento-dove { color: var(--secondario); }
+.tratta-dettagli { display: block; color: var(--secondario); font-size: 13px; }
+
+/* I comandi restano in vista dove c'e' altezza; da telefono scorrono via e lasciano posto alle mete */
+.comandi { display: grid; gap: 8px; padding: 4px 12px 10px; background: var(--superficie); }
+.strumenti { display: flex; flex-wrap: wrap; gap: 8px; }
+.cerca-meta {
+  flex: 1 1 100%;
+  min-width: 0;
+  height: var(--tocco);
+  padding: 0 14px;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+  background: var(--sfondo);
+  font-size: 16px;
+}
+.cerca-meta::placeholder { color: var(--secondario); }
+.strumenti-larghi .cerca-meta { flex: 1 1 0; order: -1; }
+.chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: var(--tocco);
+  min-height: var(--tocco);
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--sfondo);
+  color: var(--testo);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.chip:hover { background: var(--bordo); }
+.chip-icona { padding: 0; }
+.chip[aria-expanded="true"] { border-color: var(--secondario); }
+
+.filtri { display: grid; gap: 8px; margin: 0 12px 10px; padding: 10px; border: 1px solid var(--bordo); border-radius: 10px; }
+.gruppo-mezzi { display: flex; gap: 6px; }
+.scelta-mezzo { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 12px; background: var(--sfondo); }
+.scelta-mezzo button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: var(--tocco);
+  padding: 0 4px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--secondario);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.scelta-mezzo button[aria-pressed="true"] { background: var(--bordo); color: var(--testo); }
+.scelta-mezzo button:focus-visible { outline-offset: -2px; }
+.quante { color: var(--secondario); font-size: 12px; font-weight: 500; }
+.scelta { display: grid; grid-template-columns: 120px 1fr; align-items: center; color: var(--secondario); font-size: 13px; }
+.scelta select, .opzione select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tocco);
+  padding: 0 8px;
+  border: 1px solid var(--bordo);
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--testo);
+  font-size: 14px;
+}
 .pillola {
   display: inline-flex;
   flex: none;
@@ -326,18 +439,6 @@ a { color: var(--testo); }
 }
 .pillola-attive[aria-pressed="true"] { border-color: var(--attiva); color: var(--attiva); }
 .pillola-stagionali[aria-pressed="true"] { border-color: var(--stagionale); color: var(--stagionale); }
-.pillola-paese { flex: 1; min-width: 0; padding: 0; }
-.pillola-paese select {
-  width: 100%;
-  min-height: 42px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 22px;
-  background: var(--superficie);
-  color: var(--testo);
-  cursor: pointer;
-}
-
 .ritorno { flex: none; padding: 0 12px; }
 .raggio-testo { display: block; font-size: 14px; font-weight: 500; }
 .raggio {
@@ -351,8 +452,10 @@ a { color: var(--testo); }
 
 .avviso { flex: none; margin: 0 12px 8px; color: var(--secondario); font-size: 13px; }
 
-.scorrimento { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.scorrimento { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .vuoto { margin: 0; padding: 12px 12px 20px; color: var(--secondario); }
+
+.vuoto-azioni { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 20px; }
 
 .lista { margin: 0; padding: 0; list-style: none; }
 .riga-meta { display: flex; align-items: stretch; border-top: 1px solid var(--bordo); }
@@ -362,9 +465,9 @@ a { color: var(--testo); }
   width: var(--tocco);
   height: var(--tocco);
   margin-right: 8px;
-  border: 1px solid var(--bordo);
+  border: 1px solid transparent;
   border-radius: 50%;
-  background: none;
+  background: var(--bordo);
   color: var(--testo);
   font-size: 20px;
   line-height: 1;
@@ -374,27 +477,35 @@ a { color: var(--testo); }
 .meta {
   display: grid;
   flex: 1;
-  grid-template-columns: 40px 1fr auto;
-  column-gap: 6px;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 8px;
   min-width: 0;
-  min-height: 64px;
-  padding: 8px 8px 8px 12px;
+  min-height: 60px;
+  padding: 10px 8px 10px 12px;
   border: 0;
   background: none;
   text-align: left;
   cursor: pointer;
 }
 .meta:hover { background: rgb(255 255 255 / 0.03); }
-.meta[aria-pressed="true"] { background: var(--bordo); }
-.meta .codice { color: var(--attiva); }
-.meta.stagionale .codice { color: var(--stagionale); }
-.meta-nome { font-weight: 500; }
+.meta[aria-expanded="true"] { background: var(--bordo); }
+.segno { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--secondario); }
+.segno .codice { font-size: 11px; }
+.meta.stagionale .segno .icona { color: var(--stagionale); }
+.meta.stagionale .tessera { background: rgb(242 163 58 / 0.16); }
+.meta-nome { display: block; font-weight: 500; }
+/* Chiusa: due righe, sempre alte uguali. Aperta si legge tutto. */
+/* Se il paese non ci sta sparisce intero, invece di restare tagliato a meta'. */
+.meta-paese { display: inline-block; white-space: pre; }
+.meta-stretta .meta-nome { height: 1.4em; overflow: hidden; }
+.meta-stretta .meta-centro > .meta-dettagli { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta-paese { color: var(--secondario); font-weight: 400; }
 .meta-dettagli { display: block; margin-top: 2px; color: var(--secondario); font-size: 13px; }
-.meta-destra { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.meta-voli { font-size: 13px; font-weight: 500; white-space: nowrap; }
+.meta-avvertenza { display: block; margin-top: 2px; color: var(--stagionale); font-size: 13px; }
+.meta .giorni, .tratta .giorni { margin-top: 6px; }
+.meta-voli { color: var(--secondario); font-size: 12px; font-weight: 500; white-space: nowrap; }
 
-.meta.ritorno-riga .codice { color: var(--ritorno); }
 .meta-vicino { display: block; margin-top: 2px; color: var(--ritorno); font-size: 13px; font-weight: 500; }
 .scegli {
   flex: none;
@@ -413,18 +524,44 @@ a { color: var(--testo); }
 }
 .scegli:hover { background: rgb(61 214 140 / 0.1); }
 
-.riepilogo { padding: 12px; border-top: 1px solid var(--bordo); }
-.riepilogo h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
-.tratte { margin: 0; padding: 0; list-style: none; }
-.tratta { padding: 8px 10px; border: 1px solid var(--bordo); border-radius: 10px; }
-.tratta + .tratta { margin-top: 6px; }
-.tratta-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.tratta-nome { font-weight: 500; }
-.tratta-tempi { flex: none; font-size: 13px; font-weight: 600; text-align: right; white-space: nowrap; }
-.tratta-citta { display: block; margin-top: 1px; color: var(--secondario); font-size: 13px; }
-.tratta-stagionale { color: var(--stagionale); }
-.tratta .giorni { margin-top: 6px; }
-.tratta-dettagli { display: block; margin-top: 2px; color: var(--secondario); font-size: 13px; }
+.gruppo { padding: 14px 12px 8px; border-top: 1px solid var(--bordo); }
+.gruppo h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.gruppo p { margin: 2px 0 0; color: var(--secondario); font-size: 13px; }
+.gruppo-vuoto h3 { color: var(--secondario); }
+.gruppo-vuoto h3 { font-size: 13px; }
+.gruppo-vuoto { padding: 8px 12px; }
+
+/* L'ultima tappa e il ritorno: una linea con i colori dei mezzi, la meta in mezzo e casa in fondo */
+.poi-casa { grid-column: 1 / -1; margin-top: 6px; }
+.striscia { display: flex; align-items: center; margin-top: 8px; }
+.striscia-punto { flex: none; width: 10px; height: 10px; border: 2px solid var(--testo); border-radius: 50%; }
+.striscia-casa { border-color: var(--ritorno); background: var(--ritorno); }
+.striscia-tratta { display: flex; flex: 1; align-items: center; min-width: 0; color: var(--attiva); }
+.striscia-treno { color: var(--treno); }
+.striscia-stagionale { color: var(--stagionale); }
+.striscia-tratta::before, .striscia-tratta::after { flex: 1; min-width: 4px; border-top: 2px solid currentColor; content: ""; }
+.striscia-stagionale::before, .striscia-stagionale::after { border-top-style: dashed; }
+.striscia-targhetta { display: flex; flex: none; align-items: center; gap: 3px; padding: 0 4px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.striscia-targhetta .icona { width: 15px; height: 15px; color: inherit; }
+.striscia-nomi { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; margin-top: 3px; color: var(--secondario); font-size: 12px; }
+.striscia-meta { color: var(--testo); text-align: center; }
+.meta-cammino .icona { width: 14px; height: 14px; vertical-align: -2px; }
+.striscia-arrivo { color: var(--ritorno); font-weight: 500; text-align: right; }
+.meta-casa { display: flex; flex-wrap: wrap; grid-column: 2 / -1; gap: 0 10px; margin-top: 4px; color: var(--ritorno); font-size: 13px; }
+.meta-casa strong { font-weight: 500; }
+.meta-casa .pezzo { white-space: nowrap; }
+.meta-casa .icona { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; color: inherit; }
+.ritorno-avvertenza { grid-column: 2 / -1; }
+.gruppo .azione { margin-top: 8px; }
+
+/* Verde come i ritorni: accende il filtro delle mete da cui poi si torna */
+.ultima-tappa { flex: 1; min-width: 0; justify-content: flex-start; text-align: left; }
+.ultima-tappa .icona { width: 20px; height: 20px; color: var(--ritorno); }
+.ultima-tappa-testo { flex: 1; min-width: 0; line-height: 1.25; }
+.ultima-tappa-casa { display: block; overflow: hidden; color: var(--secondario); font-size: 11px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.ultima-tappa[aria-pressed="true"] { border-color: var(--ritorno); background: rgb(61 214 140 / 0.12); }
+
+.riepilogo { padding: 0 12px 12px; }
 .riepilogo-totale {
   display: flex;
   justify-content: space-between;
@@ -437,6 +574,10 @@ a { color: var(--testo); }
   font-weight: 600;
 }
 .riepilogo-fine { margin: 8px 0 0; color: var(--ritorno); font-size: 14px; font-weight: 500; }
+.statistiche { margin: 10px 0 0; }
+.statistica { display: grid; grid-template-columns: 128px 1fr; gap: 8px; align-items: center; min-height: 36px; padding: 6px 0; border-top: 1px solid var(--bordo); font-size: 13px; }
+.statistica dt { display: flex; align-items: center; gap: 8px; color: var(--secondario); }
+.statistica dd { margin: 0; }
 .riepilogo-nota { margin: 6px 0 0; color: var(--secondario); font-size: 12px; }
 
 .giorni { display: flex; gap: 3px; }
@@ -461,9 +602,14 @@ a { color: var(--testo); }
 .domande dt { margin-top: 12px; font-weight: 600; }
 .domande dd { margin: 2px 0 0; color: var(--secondario); }
 
+.dettagli { margin-top: 12px; }
+.dettagli summary { min-height: var(--tocco); font-weight: 600; line-height: var(--tocco); cursor: pointer; }
+
 .opzione { display: block; margin-top: 16px; padding: 12px; border: 1px solid var(--bordo); border-radius: 10px; cursor: pointer; }
+.opzioni-iniziali { width: 100%; margin: 16px 0 8px; }
 .opzione-nome { display: block; font-weight: 500; }
 .opzione-spiega { display: block; margin-top: 2px; color: var(--secondario); font-size: 13px; }
+.opzione select { margin-top: 8px; }
 .opzione-spunta { display: flex; align-items: flex-start; gap: 12px; min-height: var(--tocco); }
 .opzione-spunta input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--ritorno); }
 
@@ -471,26 +617,28 @@ a { color: var(--testo); }
 .changelog ul { margin: 0; padding-left: 20px; color: var(--secondario); font-size: 14px; }
 .changelog li { margin-bottom: 3px; }
 
-/* Schermi larghi: tutto su una riga in alto, il pannello diventa una colonna a sinistra */
+/* Da telefono la legenda sta su una riga: la linea bianca si spiega da sola */
+@media (max-width: 899px) {
+  .mostra-viaggio { margin-top: 9px; }
+  #legenda-giro { display: none; }
+}
+
+/* Schermi larghi: a sinistra una colonna con tutto, e la mappa a tutta altezza. Le altre schede si aprono nella colonna. */
 @media (min-width: 900px) {
-  .testata { flex-wrap: nowrap; padding-top: 6px; padding-bottom: 6px; }
-  .ricerca { flex: 0 1 380px; order: 2; }
-  .giro { flex: 1 1 auto; order: 2; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
-  .giro-riga { flex: 1 1 auto; min-width: 0; }
-  .giro-totale { flex: none; margin: 0; order: 3; }
-  .messaggio-giro { flex: 1 1 100%; order: 4; margin: 2px 0 4px; }
-  .schede { order: 3; }
-  .scheda { padding: 0 12px; font-size: 14px; }
+  .testata { position: absolute; top: 0; left: 0; width: 400px; height: 56px; border-right: 1px solid var(--bordo); }
+  .scheda { padding: 0 10px; font-size: 14px; }
+  .pagina { position: absolute; z-index: 15; top: 56px; bottom: 0; left: 0; width: 400px; border-right: 1px solid var(--bordo); background: var(--superficie); }
   .mappa { left: 400px; }
   .legenda { left: 410px; }
   .pannello {
-    top: 0;
+    top: 56px;
     right: auto;
     width: 400px;
     height: auto !important;
     border-width: 0 1px 0 0;
     border-radius: 0;
   }
+  .comandi { position: sticky; z-index: 2; top: 0; }
   .maniglia { cursor: default; touch-action: auto; }
   .maniglia-segno { display: none; }
 }

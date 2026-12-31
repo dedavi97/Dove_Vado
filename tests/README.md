@@ -30,18 +30,62 @@ Serve solo Python, e finge le risposte di Wikipedia:
 | Senza Wikipedia | Si conserva ciò che si sapeva; gli annunci scaduti non restano |
 | Richieste | Percorso completo, rinvii, errori di rete, cache della giornata |
 
+## Città: `test_citta.py`
+
+Serve solo Python, con un file GeoNames finto:
+
+| Gruppo | Cosa controlla |
+|---|---|
+| Gruppi | Aeroporti con lo stesso nome insieme, un aeroporto per due città, isole da sole, omonimi lontani ignorati |
+| Correzioni | File sbagliato rifiutato, nome non trovato segnalato, il file vero si legge |
+| Aggiornamento | Le correzioni sopravvivono, senza GeoNames restano i gruppi di prima, un file senza città resta valido |
+
+## File dei treni: `test_treni.py`
+
+Serve solo Python, con orari finti:
+
+| Gruppo | Cosa controlla |
+|---|---|
+| Luoghi | Stazioni della stessa città insieme, stazione dell'aeroporto a parte, centri piccoli senza aeroporto fuori |
+| Durate | Più veloce, più frequente, treni rari e velocità impossibili ignorati, vuote e mai zero |
+| Contenuto | Formato, file sbagliati rifiutati, nessun orario nel file, orari in scadenza, differenze |
+| Scaricamento | Solo le novità, copia conservata se una fonte non risponde o manda altro |
+| Flusso | Una fonte guasta non ferma le altre, senza conferma non si scrive nulla |
+| File vero | Solo città dell'area, Gallarate collegata a Milano, i 14 collegamenti di controllo nei due versi, Madrid-Lisbona assente |
+
+## Orari dei treni: `test_orari_treni.py`
+
+Serve solo Python, con file di orari finti creati al momento:
+
+| Gruppo | Cosa controlla |
+|---|---|
+| Lettura | Notturni oltre le 24, fermate dove si può solo scendere, orario mancante vuoto e mai zero, autobus esclusi |
+| Confini | Un treno spezzato si ricuce, due treni diversi no, lo stesso treno in due fonti conta una volta anche con fusi diversi |
+
 ## Sito: `sito.test.mjs`
 
-Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, senza browser:
+Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete.js` e `sito/nomi.js`, senza browser:
 
 - ricerca in italiano e in inglese, per codice e per nome dell'aeroporto;
 - mete, somma dei voli e unione dei giorni;
 - rotte nascoste invisibili, frequenze vuote e mai zero;
 - filtri, testi, linee curve e file dati sbagliato;
-- togliere una tappa: ultima, in mezzo con e senza volo diretto, partenza, A > B > A;
+- togliere una tappa: ultima, partenza, A > B > A, in mezzo con la tratta che resta da scegliere e i modi diretti veri;
 - chiudere il giro: distanze, ritorni dentro e fuori dal raggio, limite esatto, rotte nascoste, riepilogo, km e tempi totali;
+- aerei e treni: da dove si riparte e la città proposta, perché non c'è nulla, durata frequente e più veloce, durata massima e quanti treni nasconde, durata e km vuoti e mai zero;
+- giro misto: spostamenti e totali, una tappa tolta in mezzo;
+- collegamenti in un verso solo segnalati, e i casi veri Vienna-Venezia, Salisburgo-Venezia, Groningen-Guernsey;
+- treni sotto un giorno a settimana nascosti, e quanto spesso passano gli altri, scritto come per i voli;
+- aerei e treni in una lista sola, nome della tappa come città, ricerca e filtro per mezzo;
+- nomi sulla mappa: aumentano ingrandendo, non si sovrappongono, evitano le mete, restano al loro posto;
+- torna a casa sui dati veri: i gruppi non si sovrappongono;
+- spostamenti: dentro la stessa città non contano, tra città diverse sì, e l'opzione li riaccende;
+- ultima tappa sui dati veri: da ogni meta il diretto verso casa esiste, chi ha un volo attivo c'è sempre, valgono raggio e vicinanza;
+- statistiche: tornano con i totali, la tratta più rara, frequenze sconosciute mai zero;
+- opzioni: distanza tra stazione e aeroporto sul caso vero Udine-Trieste, luogo proposto, treni rari, ordine, quanti nomi;
+- senza il file dei treni, o con un file rotto, restano i soli aerei;
 - changelog letto dal file vero, impostazioni salvate, rovinate o senza memoria;
-- il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio TRN > OTP > TBS che si chiude, e nessun nome doppio tra aeroporti.
+- il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.
 
 ## Cosa i test automatici non coprono
 

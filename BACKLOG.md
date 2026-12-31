@@ -6,7 +6,18 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
-| 17 | 2026-11-01 | Sito | Funzione | Aperto | M | Chiudere il giro con una tappa intermedia: quando scegli il rientro, mostrare anche gli aeroporti raggiungibili dall'ultima tappa che hanno un volo diretto verso la base (la partenza o un aeroporto nel raggio). Richiesta di Davide. |
+| 39 | 2026-12-29 | Sito | Funzione | Aperto | M | Export dell'itinerario. Richiesta di Davide. Da decidere il formato, per esempio testo da copiare, PDF o calendario. |
+| 34 | 2026-12-29 | Treni | Verifica | Aperto | P | Vienna-Milano non c'è in nessuna delle fonti controllate (Austria, Trenitalia, Trenord, Svizzera, DELFI, Italo). Non confermato se nel 2027 il notturno circoli: da riguardare al prossimo aggiornamento. |
+| 36 | 2026-12-29 | Dati | Verifica | Aperto | M | Collegamenti in un verso solo, segnalati da Davide: 503 voli su 18.601 (34 attivi, gli altri quasi tutti stagionali) e 2.310 treni su 55.628. Il sito li segnala. Da capire a campione quanti sono errori. |
+| 22 | 2026-12-29 | Treni | Funzione | In corso | M | Tappa 6, rifiniture. Unione in `main` fatta con la 0.7.0 su richiesta di Davide; resta la prova su un telefono vero, insieme al 14. |
+| 23 | 2026-12-29 | Treni | Miglioria | Aperto | M | Treni spezzati al confine: restano pezzi non ricuciti (Venezia-Vienna è salita da 17 a 26 giorni su 28 nella 0.7.0-treni.5) e treni contati due volte quando le fonti hanno orari diversi. |
+| 24 | 2026-12-29 | Progetto | Decisione | In discussione | - | Rapporto con Dove_Arrivo. |
+| 25 | 2026-12-29 | Progetto | Decisione | Prossimo, dopo la prova su telefono | M | Cambiare nome al progetto senza perdere nulla, chiesto da Davide. Il nome lo sceglie Davide. Dove compare oggi e a cosa stare attenti:<br>- repo GitHub: rinominandolo GitHub rimanda da solo dal vecchio indirizzo, ma quello del sito (`dedavi97.github.io/Dove_Volo`) cambia e il vecchio smette di funzionare;<br>- cartella sul PC di casa e di lavoro: i file solo locali e la cache dei treni (1,7 GB) vanno spostati con lei, e la memoria di Claude Code è legata al percorso;<br>- `index.html`, README, documenti, `.bat`, User-Agent dello scanner;<br>- `dove_volo_impostazioni` in `sito/logica.js`: cambiandolo si perdono le opzioni salvate nei browser, quindi va letto anche il vecchio;<br>- `dove_volo_dati`, `dove_volo_treni` e `dove_volo_correzioni_citta`, i tipi dei file, e il nome `dati/dove_volo.json`: si cambiano insieme in scanner, sito e test, oppure si lasciano. |
+| 50 | 2026-12-31 | Sito | Funzione | Aperto | M | Salvare i viaggi nel browser, senza account, e riprenderli dopo aver chiuso la pagina. Oggi "Riprendi" ricorda solo l'ultimo tolto con Ricomincia, e solo finché la pagina resta aperta. Da decidere: quanti e per quanto tempo, se dare un nome, e cosa mostrare quando una tratta salvata non è più nei dati. Richiesta di Davide. |
+| 28 | 2026-12-29 | Progetto | Decisione | In discussione | G | Autobus a lunga percorrenza. Idea di Davide, da valutare dopo i treni. |
+| 46 | 2026-12-31 | Sito | Funzione | Aperto, dopo gli autobus (28) | G | Spostamenti scritti a mano: noleggio, passaggio, autobus privato, bici, qualunque cosa. L'utente mette un nome e la tappa d'arrivo, il sito li disegna sulla mappa e li mette nell'itinerario. Da decidere: arrivo solo tra i luoghi già noti o anche un punto qualsiasi, durata e km facoltativi. Idea di Davide. |
+| 29 | 2026-12-29 | Dati | Verifica | Aperto | P | Aeroporti che oggi fanno città da soli ma servono una città vicina: Hahn (Francoforte), Shannon (Limerick), Billund, East Midlands. Da rivedere con i treni in `dati/correzioni_citta.json`. |
+| 26 | 2026-12-29 | Sito | Decisione | In discussione | G | Revamp grafico. In parte già fatto con le 0.7.0-treni.17 e 18 (48, 49): da vedere se serve altro dopo la prova su telefono. |
 | 1 | 2026-11-01 | Dati | Verifica | Aperto, tocca a Davide | P | Controllare le rotte di Torino nell'allegato del report sul PC di casa. Non blocca la 0.1.0. |
 | 15 | 2026-11-01 | Dati | Miglioria | Aperto | P | Rotte normali su Wikipedia da aeroporti che omaxim non vede mai (circa 340 nell'ultima prova): oggi sono escluse, perché senza conferma possono essere vecchie. Si perdono alcune rotte vere di aeroporti piccoli. |
 | 16 | 2026-11-01 | Dati | Miglioria | Aperto | P | Filtro "voli sospesi" di Wikipedia: scarta anche pagine con sospensioni parziali (LED, MSQ, DME, LGG...), che perdono solo le stagionali da Wikipedia. Restano alcune stagionali ucraine (11) da pagine che non lo dichiarano. |
@@ -18,6 +29,28 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 49 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.18 | M | "Ricomincia" accanto a "Torna a casa" e barra in alto ridotta: il viaggio sta tutto nel pannello, da PC mappa a tutta altezza. Richiesta di Davide. |
+| 48 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.17 | M | Schermata riordinata: la domanda fa da titolo, comandi su due righe, itinerario a una riga per tratta, mete subito in vista da telefono. Richiesta di Davide. |
+| 47 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.17 | P | Spostamento tra aeroporto e stazione segnato solo tra città diverse, con un'opzione per vederlo sempre. Dubbio di Davide. |
+| 45 | 2026-12-31 | Sito | Funzione | Chiuso in 0.7.0-treni.16 | M | Filtro "Ultima tappa": solo mete da cui poi c'è un diretto per casa o vicino, al posto del gruppo "Con una tappa in mezzo". Richiesta di Davide. |
+| 44 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.15 | P | Barra di scorrimento sottile. Richiesta di Davide. |
+| 43 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.14 | P | Ritorni con una tappa leggibili a colpo d'occhio, in lista e sulla mappa. Richiesta di Davide. |
+| 21 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.13 | M | Tappa 5, "Torna a casa" con quattro gruppi: volo diretto, treno diretto, vicino a casa, con una tappa in mezzo. |
+| 17 | 2026-11-01 | Sito | Funzione | Chiuso in 0.7.0-treni.13 | M | Ritorno con una tappa in mezzo: i posti raggiungibili dall'ultima tappa che hanno un collegamento diretto verso casa o entro il raggio, in aereo e in treno. Richiesta di Davide. |
+| 33 | 2026-12-29 | Sito | Funzione | Chiuso in 0.7.0-treni.12 | M | Statistiche del viaggio nel riepilogo: tempo e km per mezzo, paesi, città, tratta più lunga e più rara, spostamenti. Richiesta di Davide. |
+| 42 | 2026-12-31 | Sito | Funzione | Chiuso in 0.7.0-treni.11 | M | In Opzioni le scelte prima implicite: distanza tra stazione e aeroporto, luogo proposto, treni rari, ordine, mezzo ricordato, nomi e stazioni sulla mappa. Richiesta di Davide. |
+| 41 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.10 | P | Punti azzurri e rosa chiari al posto del grigio, che si confondeva con i nomi. Richiesta di Davide. |
+| 37 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.9 | M | Mappa più riconoscibile: nomi di paesi e città in italiano, che aumentano ingrandendo, senza servizi esterni. Richiesta di Davide. |
+| 40 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.8 | P | Aggiungendo una tappa lo zoom della mappa resta quello attuale. Richiesta di Davide. |
+| 38 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.7 | M | Richieste di Davide: scelta aerei o treni sempre in vista, durata massima in Opzioni, aspetto diverso ma stesse informazioni per i due mezzi, omino al posto di "per conto tuo". |
+| 32 | 2026-12-29 | Sito | Funzione | Chiuso in 0.7.0-treni.6 | G | Sito centrato sul viaggio: itinerario in verticale, tappe come città, una lista sola per aerei e treni, filtri chiusi. Da provare. Comprende in parte il 26. |
+| 35 | 2026-12-29 | Treni | Correzione | Chiuso in 0.7.0-treni.4 | P | Togliendo una tappa il sito metteva un treno mai scelto. Ora chiede. Insieme: partenza da una stazione, Ricomincia visibile, treni rari nascosti. |
+| 20 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.3 | G | Tappa 4, selettore Aereo / Treno e percorso misto. |
+| 30 | 2026-12-29 | Treni | Decisione | Chiuso in 0.7.0-treni.3 | M | Aeroporti singoli, e luoghi vicini in elenco con la distanza: 50 km, allargabile. La città con cui l'aeroporto è venduto c'è sempre. |
+| 27 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.3 | P | Filtro sulla durata del treno, all'inizio fino a 6 ore. |
+| 31 | 2026-12-29 | Treni | Miglioria | Chiuso in 0.7.0-treni.3 | P | Nomi italiani per le città solo di treno. Le meno note restano come nei dati, vedi 13. |
+| 19 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.2 | G | Tappa 3, scanner treni: tutte le fonti usabili e citate, file dati separato, riepilogo delle differenze, `Aggiorna_Dati.bat` esteso. |
+| 18 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.1 | G | Tappa 2, città: aeroporti raggruppati per città, correzioni manuali, tappe per città. Ancora solo aerei. |
 | 8 | 2026-11-01 | Scanner e sito | Funzione | Chiuso in 0.6.0 | G | Stagionali: Wikipedia + storico nello scanner, stato `annunciata`, prova del file con OurAirports + Wikipedia. |
 | 9 | 2026-11-01 | Sito | Funzione | Chiuso in 0.5.0 | M | Impostazioni, Aiuto, Informazioni con fonti e changelog. Anticipato su richiesta di Davide, insieme a barra compatta, totali e nomi degli aeroporti. |
 | 7 | 2026-11-01 | Sito | Funzione | Chiuso in 0.4.0 | M | Chiudi il giro: raggio, ritorni, riepilogo. |

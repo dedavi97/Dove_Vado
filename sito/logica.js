@@ -247,13 +247,14 @@ export function leggiChangelog(testo) {
 }
 
 export const IMPOSTAZIONI_INIZIALI = {
-  raggio: 150, vicino: 50, puntoProposto: "mete", durata: 0, minimoGiorni: 4,
+  raggio: 150, vicino: 50, puntoProposto: "mete", aeroportiCitta: true, durata: 0, minimoGiorni: 4,
   stagionali: true, ordine: "importanza", ricordaMezzo: false, abitanti: 50000, abitantiAutobus: 50000, nomi: "normali", spostamentiCitta: false,
 };
 // Cosa puo' valere ogni impostazione: [minimo, massimo] per i cursori, a passi di 10 km, o l'elenco delle scelte.
 const CURSORI = { raggio: [0, 400], vicino: [10, 150] };
 const SCELTE = {
   puntoProposto: ["mete", "vicinanza"],
+  aeroportiCitta: [true, false], // da una citta' si riparte da tutti i suoi aeroporti
   durata: [0, 2, 4, 6, 10], // ore; 0 = nessun limite: con 6 Venezia-Salisburgo si vedeva e il ritorno no
   minimoGiorni: [1, 4, 12, 20], // giorni con un treno, un autobus o un traghetto su 28
   stagionali: [true, false],

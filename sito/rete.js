@@ -192,11 +192,18 @@ function quanteMete(rete, id, mezzo) {
   return mezzo === "aereo" ? rete.luoghi[id].partenze : (rete.terra[mezzo]?.da[id] || []).length;
 }
 
+// Tutti gli aeroporti della citta' in cui ci si trova, dovunque si sia atterrati: da Orly anche Charles de Gaulle e Beauvais.
+export function aeroportiCitta(rete, id) {
+  const citta = rete.dati.citta || {};
+  const sue = citta[id] ? [citta[id]] : Object.values(citta).filter((c) => c.aeroporti.includes(id));
+  return [...new Set(sue.flatMap((c) => c.aeroporti))].filter((a) => rete.luoghi[a]);
+}
+
 // Da dove posso ripartire con un mezzo: il luogo stesso, le citta' o gli aeroporti venduti insieme anche se lontani,
 // e quelli entro il raggio. `scelto` e' il punto proposto; gli altri si scelgono dall'elenco.
 export function puntiDiPartenza(rete, id, mezzo, raggio = VICINO_KM, proposto = "mete") {
   const qui = rete.luoghi[id];
-  const venduti = new Set(rete.venduto[id] || []);
+  const venduti = new Set([...(rete.venduto[id] || []), ...(mezzo === "aereo" ? aeroportiCitta(rete, id) : [])].filter((v) => v !== id));
   const punti = [];
   for (const luogo of Object.values(rete.luoghi)) {
     const mete = quanteMete(rete, luogo.id, mezzo);
@@ -229,13 +236,42 @@ export function perCheNulla(rete, id, mezzo, raggio) {
   return `Nei nostri dati non ci sono ${mezzo === "treno" ? "stazioni con treni" : "fermate con autobus"} diretti entro ${raggio} km.`;
 }
 
+// I voli da piu' aeroporti della stessa citta', con ogni meta una volta sola. Dove c'e' scelta, `partenze` ha un volo per aeroporto
+// e la riga li riassume: il sito dice da dove si parte, ma sceglie chi viaggia.
+function unisciPartenze(rete, aeroporti) {
+  const perMeta = new Map();
+  for (const da of aeroporti) {
+    for (const m of meteDaLuogo(rete, da, "aereo")) perMeta.set(m.id, [...(perMeta.get(m.id) || []), { ...m, da }]);
+  }
+  return [...perMeta.values()].map((tutte) => {
+    // Se da un aeroporto si vola adesso, quelli dove e' fermo non cambiano la riga, ma restano tra cui scegliere.
+    const attive = tutte.filter((m) => m.stato === "attiva");
+    const valide = attive.length ? attive : tutte;
+    if (tutte.length === 1) return tutte[0];
+    const compagnie = new Map();
+    for (const c of valide.flatMap((m) => m.compagnie)) {
+      const nota = compagnie.get(c.nome);
+      compagnie.set(c.nome, nota ? { ...nota, voli_sett: (nota.voli_sett || 0) + (c.voli_sett || 0) || null } : c);
+    }
+    const durate = valide.map((m) => m.durata).filter(Boolean);
+    return {
+      ...valide[0], partenze: tutte, durata: durate.length ? Math.min(...durate) : null,
+      compagnie: [...compagnie.values()].sort((a, b) => (b.voli_sett || 0) - (a.voli_sett || 0)),
+      voliSett: valide.reduce((n, m) => n + (m.voliSett || 0), 0) || null,
+      giorni: valide.reduce((g, m) => (g && m.giorni ? g.map((v, i) => v || m.giorni[i]) : g || m.giorni), null),
+      stagionaleWiki: valide.every((m) => m.stagionaleWiki), soloAndata: tutte.every((m) => m.soloAndata),
+    };
+  });
+}
+
 // Tutti i mezzi in una lista sola. Prima cio' che c'e' adesso, poi le citta' piu' collegate; aereo e treno per Roma vicini.
-// `ordine`: "importanza", "durata" o "nome".
-export function meteInsieme(rete, da, escluso, ordine = "importanza") {
-  const mete = rete.mezzi.flatMap((mezzo) => (da[mezzo] ? meteDaLuogo(rete, da[mezzo], mezzo) : [])
-    .filter((m) => m.id !== escluso)
+// `ordine`: "importanza", "durata" o "nome". `altri`: gli altri aeroporti da cui si puo' ripartire.
+export function meteInsieme(rete, da, escluso, ordine = "importanza", altri = []) {
+  const qui = new Set([escluso, ...altri, ...(altri.length ? [da.aereo] : [])]); // da Orly a Charles de Gaulle non si va in volo
+  const mete = rete.mezzi.flatMap((mezzo) => (mezzo === "aereo" && altri.length ? unisciPartenze(rete, [da.aereo, ...altri]) : da[mezzo] ? meteDaLuogo(rete, da[mezzo], mezzo) : [])
+    .filter((m) => !qui.has(m.id))
     .map((m) => ({
-      ...m, da: da[mezzo], chiave: `${mezzo} ${m.id}`,
+      da: da[mezzo], ...m, chiave: `${mezzo} ${m.id}`,
       // La navetta per l'aeroporto della citta' in cui sono non e' un viaggio: resta, ma in fondo.
       importanza: rete.venduto[da[mezzo]]?.includes(m.id) || stessaCitta(rete.luoghi[da[mezzo]], rete.luoghi[m.id]) ? 0 : rete.luoghi[m.id].importanza,
     })));
@@ -368,10 +404,10 @@ function versoCasa(rete, partenza, raggio) {
 
 // Le mete da cui poi si torna a casa, o entro il raggio, con un altro collegamento diretto: per ogni luogo il ritorno migliore,
 // cioe' attivo adesso, proprio fino a casa, poi il piu' comodo. E' una condizione, non un ordine: le mete restano come sono.
-export function portanoACasa(rete, { ultima, da, partenza, mete, raggio, vicino = VICINO_KM }) {
+export function portanoACasa(rete, { ultima, da, partenza, mete, raggio, vicino = VICINO_KM, altri = [] }) {
   const { arrivi, partono } = versoCasa(rete, partenza, raggio);
   // Ripartire da dove sono gia' sarebbe un ritorno diretto con un giro a vuoto.
-  const esclusi = new Set([ultima, ...Object.values(da), ...(rete.venduto[ultima] || [])]);
+  const esclusi = new Set([ultima, ...Object.values(da), ...altri, ...(rete.venduto[ultima] || [])]);
   const origini = [...partono.keys()].filter((id) => !esclusi.has(id)).map((id) => rete.luoghi[id]);
   const meglio = (a, b) => a.fermo - b.fermo || a.lontano - b.lontano || a.costo - b.costo || 0;
   const ritorni = new Map();

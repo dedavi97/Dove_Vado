@@ -2,6 +2,14 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.16.0 · 31 dicembre 2026
+
+Da una città si riparte da tutti i suoi aeroporti.
+
+- Se arrivi a Parigi Orly trovi anche i voli da Charles de Gaulle e Beauvais, con ogni meta una volta sola.
+- In ogni riga leggi da dove si parte. Se c'è più di un aeroporto, con il "+" scegli quale.
+- In "Filtri" puoi tenerne uno solo, e in "Opzioni" puoi tornare a com'era prima.
+
 ## 0.15.0 · 31 dicembre 2026
 
 I dati si aggiornano da soli, una volta a settimana.

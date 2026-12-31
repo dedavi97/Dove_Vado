@@ -110,6 +110,7 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - autobus: luoghi uniti a quelli dei treni, città piccole nascoste e contate ma trovate dalla ricerca, frequenza e durata vuote e mai zero, ritorno a casa anche in un paesino, ognuno dei due file può mancare, e sui dati veri Tallinn-Riga, Milano e la velocità di "Ultima tappa";
 - traghetti: porti uniti alle città, navi estive come le stagionali, durata e giorni vuoti e mai zero, il file può mancare, e i casi veri;
 - partenze tutte insieme, senza doppioni e con i porti sempre in vista;
+- più aeroporti nella stessa città: voli uniti, somme giuste, nessun doppione;
 - condividere: liste lunghe divise senza perdere tratte, statistiche, testo in ordine con gli spostamenti, nome del file, mappa che contiene tutto il viaggio;
 - viaggi salvati: riletti uguali, memoria assente o rovinata, luoghi e tratte spariti dai dati, nome proposto;
 - spostamenti a mano: dati puliti, totali, durata mancante mai zero, tappe tolte;
@@ -131,6 +132,7 @@ Si avvia con `Prova_Sito.bat` e dura circa 30 secondi. Serve Node 22 o più nuov
 | `autobus` | Partenza in autobus, avviso sulle città nascoste, limite tolto dalle Opzioni, viaggio chiuso |
 | `traghetti` | Partenza da un porto, solo traghetti, viaggio chiuso, Genova |
 | `mano` | Spostamento scritto a mano: come tappa, per tornare a casa e per una tratta vuota |
+| `aeroporti` | Arrivando a Parigi: voli da tutti i suoi aeroporti, ogni meta una volta, scelta dell'aeroporto |
 | `condividi` | Viaggio con tutti i mezzi: ogni pezzo pronto da solo, poi un viaggio da venti tratte diviso in più immagini. Le immagini finiscono tra le schermate come `*_condividi_IMMAGINE_*.png` |
 | `home` | La casetta porta alla prima schermata da ovunque, senza perdere il viaggio |
 | `salvati` | Salvare, aggiornare, riaprire dopo aver ricaricato la pagina, togliere e rimettere, tratta sparita dai dati |

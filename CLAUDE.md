@@ -373,6 +373,15 @@ Dalla 0.12.0, in `main` dalla 0.12.3. Quanti se ne vuole, senza scadenza, con no
 - Il segnalibro è pieno solo se il viaggio è salvato così com'è (`stato.salvato`). Niente salvataggio automatico delle modifiche: si sceglie tra "Aggiorna" e "Salva come nuovo".
 - "Riprendi" compare solo se il viaggio tolto con Ricomincia non era salvato.
 
+## Più aeroporti nella stessa città
+
+Dalla 0.16.0, ramo `feature/aeroporti-citta`, che parte da quello dell'aggiornamento automatico. Chiesto da Davide: la tappa è Parigi, non Orly.
+
+- `aeroportiCitta` in `sito/rete.js`: quelli venduti con la stessa città, anche lontani (Beauvais). `stato.da.aereo` resta l'aeroporto principale, `stato.altri` sono gli altri.
+- `unisciPartenze` fa una riga per meta, mai doppioni. Se si parte da più aeroporti la meta ha `partenze`, e "+" o "Scegli" chiede da quale (`chiediAeroporto`): il sito non decide.
+- Non vale per l'aeroporto da cui inizia il viaggio, che è stato scelto. Opzione `aeroportiCitta`, e "Aerei da" nei Filtri per tenerne uno.
+- "Casa" resta l'aeroporto di partenza: partendo da Orly, tornare a Charles de Gaulle è "vicino a casa".
+
 ## Condividere
 
 Dalla 0.13.0, in `main` dalla 0.14.0. Davide ha chiesto l'immagine della lista e quella della mappa: stanno in una sola, alta e stretta, con i totali e la mappa in alto e l'itinerario sotto. Dalla 0.14.0 si può scegliere un pezzo solo (Davide): mappa, lista, statistiche o testo.

@@ -152,7 +152,15 @@ async function apriPagina({ comando, ascolta }, indirizzo, formato, nome) {
       await scrivi("partenza", codice);
       await tocca(id("suggerimento-0"));
     },
-    aggiungi: (chiave) => tocca(`document.querySelector('.meta[data-chiave="${chiave}"]')?.parentElement.querySelector(".aggiungi")`),
+    // Se per quella meta si parte da piu' aeroporti, prende il primo: quello in cui si e'.
+    aggiungi: async (chiave) => {
+      await tocca(`document.querySelector('.meta[data-chiave="${chiave}"]')?.parentElement.querySelector(".aggiungi")`);
+      if (await js(`Boolean(document.querySelector(".scegli-da-voce"))`)) await tocca(`document.querySelector(".scegli-da-voce")`);
+    },
+    scegli: async () => {
+      await tocca(`document.querySelector(".scegli")`);
+      if (await js(`Boolean(document.querySelector(".scegli-da-voce"))`)) await tocca(`document.querySelector(".scegli-da-voce")`);
+    },
     opzione: (chiave, valore) => js(`(() => {
       const c = document.querySelector('[data-opzione="${chiave}"]');
       if (c.type === "checkbox") c.checked = ${testo(valore)}; else c.value = ${testo(String(valore))};
@@ -300,6 +308,33 @@ const SCENARI = {
     ok(await p.js(`document.querySelectorAll(".scegli").length > 0`), "e da li' si torna davvero a casa");
   },
 
+  async aeroporti(p, ok) {
+    const piu = (chiave) => p.tocca(`document.querySelector('.meta[data-chiave="${chiave}"]').parentElement.querySelector(".aggiungi")`);
+    await p.vai();
+    await p.conTreni();
+    await p.parti("ORY");
+    const daSolo = await p.quante("aereo");
+    await p.js(`${p.id("ricomincia")}.click()`);
+    await p.parti("TRN");
+    const orly = await p.js(`Boolean(document.querySelector('.meta[data-chiave="aereo ORY"]'))`);
+    await p.aggiungi(orly ? "aereo ORY" : "aereo CDG");
+    const insieme = await p.quante("aereo");
+    ok(insieme > daSolo + 20, `arrivando a Parigi i voli partono da tutti i suoi aeroporti (${insieme} invece di ${daSolo})`);
+    const chiavi = (await p.mete()).map((m) => m.chiave);
+    ok(new Set(chiavi).size === chiavi.length && !chiavi.includes("aereo ORY") && !chiavi.includes("aereo CDG"), "ogni meta una volta sola");
+    await p.tocca(`document.querySelector('[data-mezzo="aereo"]')`);
+    await p.foto("lista");
+    await piu("aereo MAD");
+    ok((await p.tappe()).length === 2 && (await p.js(`document.querySelectorAll(".scegli-da-voce").length`)) > 1, "se si puo' partire da piu' aeroporti lo chiede");
+    await dorme(500);
+    ok(await p.js(`[...document.querySelectorAll(".scegli-da-voce")].every((b) => b.getBoundingClientRect().bottom <= innerHeight)`), "le scelte si vedono tutte");
+    await p.foto("scelta");
+    await p.tocca(`[...document.querySelectorAll(".scegli-da-voce")].find((b) => /${orly ? "CDG" : "ORY"}/.test(b.textContent))`);
+    ok((await p.tappe()).join() === "Torino,Parigi,Madrid", "scelto l'aeroporto la tappa si aggiunge");
+    ok(new RegExp(`${orly ? "CDG" : "ORY"} > MAD`).test(await p.js(`${p.id("itinerario")}.textContent`)), "e si parte da quello scelto");
+    await p.foto("aggiunta");
+  },
+
   async ritorno(p, ok) {
     await p.vai();
     await p.conTreni();
@@ -312,7 +347,7 @@ const SCENARI = {
     await p.tocca(`document.querySelector(".gruppo .azione")`);
     ok((await p.titolo()) === "Dove vai da Vienna?" && (await p.js(`${p.id("ultima-tappa")}.getAttribute("aria-pressed")`)) === "true", "'Scegli un'ultima tappa' apre la lista con il filtro acceso");
     await p.tocca(p.id("chiudi-giro"));
-    await p.tocca(`document.querySelector(".scegli")`);
+    await p.scegli();
     ok((await p.titolo()) === "Il tuo viaggio, completo" && (await p.visibile("statistiche")), "scelto il ritorno c'e' il riepilogo");
     ok((await p.tappe()).length === 4, "il ritorno e' l'ultima tappa");
     await p.foto("completo");
@@ -403,7 +438,7 @@ const SCENARI = {
     await p.tocca(p.id("chiudi-giro"));
     ok(/Autobus diretto/.test(await p.js(`${p.id("lista")}.innerText`)), "c'e' il gruppo 'Autobus diretto'");
     await p.foto("ritorno");
-    await p.tocca(`document.querySelector(".scegli")`);
+    await p.scegli();
     ok((await p.titolo()) === "Il tuo viaggio, completo", "e il viaggio si chiude");
     await p.foto("completo");
   },
@@ -429,7 +464,7 @@ const SCENARI = {
     await p.tocca(p.id("chiudi-giro"));
     ok(/Traghetto diretto/.test(await p.js(`${p.id("lista")}.innerText`)), "c'e' il gruppo 'Traghetto diretto'");
     await p.foto("ritorno");
-    await p.tocca(`document.querySelector(".scegli")`);
+    await p.scegli();
     ok((await p.titolo()) === "Il tuo viaggio, completo", "e il viaggio si chiude");
     await p.foto("completo");
     await p.tocca(p.id("ricomincia"));
@@ -501,7 +536,7 @@ const SCENARI = {
     await p.tocca(`document.querySelector('[data-mezzo="autobus"]')`);
     await p.tocca(`document.querySelector(".aggiungi")`);
     await p.tocca(p.id("chiudi-giro"));
-    if (await p.js(`Boolean(document.querySelector(".scegli"))`)) await p.tocca(`document.querySelector(".scegli")`);
+    if (await p.js(`Boolean(document.querySelector(".scegli"))`)) await p.scegli();
     else {
       await p.tocca(`[...document.querySelectorAll("#lista .azione")].find((b) => /spostamento tuo/.test(b.textContent))`);
       await p.tocca(`document.querySelector("#mano [type=submit]")`);

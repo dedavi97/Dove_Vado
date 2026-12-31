@@ -1,10 +1,10 @@
 // La pagina: legge i dati, disegna mappa, giro e lista, risponde ai tocchi.
 import {
-  controllaDati, filtraMete, IMPOSTAZIONI_INIZIALI, leggiChangelog, leggiImpostazioni, meteNascoste, nomePaese, paesiDelleMete, salvaImpostazioni, testoData,
+  controllaDati, distanzaKm, filtraMete, IMPOSTAZIONI_INIZIALI, leggiChangelog, leggiImpostazioni, meteNascoste, nomePaese, paesiDelleMete, salvaImpostazioni, testoData,
   testoDurata, testoGiorni, testoKm, testoStato, testoTotale, testoTratte, testoVicino,
 } from "./logica.js";
 import {
-  cercaLuoghi, controllaTerra, creaRete, elencoMezzi, gruppiRitorno, luoghiDiPartenza, MANO, meteInsieme, modiDiretti, nomeFermata, nomeTappa, perCheNulla, portanoACasa, puntiDiPartenza, puntiTratta, riepilogoGiro, spostamentoAMano, statisticheGiro, stessaCitta, TERRA, terraDa,
+  aeroportiCitta, cercaLuoghi, controllaTerra, creaRete, elencoMezzi, gruppiRitorno, luoghiDiPartenza, MANO, meteInsieme, modiDiretti, nomeFermata, nomeTappa, perCheNulla, portanoACasa, puntiDiPartenza, puntiTratta, riepilogoGiro, spostamentoAMano, statisticheGiro, stessaCitta, TERRA, terraDa,
   testoFrequenza, testoLuogo, togliTappa, trattaDaScegliere, veloceDaDire, VICINO_MASSIMO, VICINO_PASSO,
 } from "./rete.js";
 
@@ -190,6 +190,9 @@ const stato = {
   mezzo: "", // con cosa si parte da casa: decide i punti sulla mappa, "" sono tutti. Poi i mezzi stanno insieme
   da: perMezzo(() => null), // da dove si riparte con ogni mezzo: l'ultima tappa, o un posto vicino
   punti: perMezzo(() => []), // tra cui scegliere
+  altri: [], // gli altri aeroporti della citta': i loro voli stanno nella stessa lista
+  aeroporti: null, // "tutti" o "uno" se scelto nei filtri, altrimenti decide l'opzione
+  daScegliere: null, // la chiave della meta di cui si sta scegliendo l'aeroporto di partenza
   mano: null, // il modulo dello spostamento a mano, se aperto: { indice: la tratta da riempire o null, arrivo: id o null }
   filtriAperti: false,
   cercaAperta: false,
@@ -704,7 +707,7 @@ function segnoMeta(meta) {
 
 // Due righe per scegliere; il resto compare toccando la meta. Le avvertenze invece si vedono sempre.
 function rigaMeta(meta, casa = null, ritorno = null) {
-  const scelta = meta.chiave === stato.selezionata;
+  const scelta = meta.chiave === stato.selezionata && meta.chiave !== stato.daScegliere; // i dettagli sono gia' divisi per aeroporto
   const viaTerra = meta.mezzo !== "aereo";
   const riga = crea("button", `meta${scelta ? "" : " meta-stretta"}${meta.stato === "attiva" ? "" : " stagionale"}${casa ? " ritorno-riga" : ""}`);
   riga.type = "button";
@@ -718,14 +721,14 @@ function rigaMeta(meta, casa = null, ritorno = null) {
   centro.append(nome);
   if (casa) centro.append(crea("span", "meta-vicino", testoVicino(meta.distanza, casa)));
   const durata = testoDurata(meta.durata);
-  const breve = [durata && viaTerra ? `circa ${durata}` : durata, nomiCompagnie(meta, 2)].filter(Boolean).join(" · ");
+  const breve = [testoPartenze(meta), durata && viaTerra ? `circa ${durata}` : durata, nomiCompagnie(meta, 2)].filter(Boolean).join(" · ");
   centro.append(crea("span", "meta-dettagli", breve));
   const avvertenze = [testoStato(meta), testoSoloAndata(meta)].filter(Boolean).join(" · ");
   if (avvertenze) centro.append(crea("span", "meta-avvertenza", avvertenze));
   if (scelta) {
     const veloce = veloceDaDire(meta);
     const altro = [
-      `Da ${nomePunto(meta.da, meta.mezzo)}`,
+      meta.partenze ? "" : `Da ${nomePunto(meta.da, meta.mezzo)}`,
       meta.km ? `${viaTerra ? "circa " : ""}${testoKm(meta.km)}` : "",
       veloce ? `il più veloce ${testoDurata(veloce)}` : "",
       meta.voliSett || meta.compagnie.length > 2 ? testoCompagnie(meta) : "",
@@ -745,7 +748,31 @@ function rigaMeta(meta, casa = null, ritorno = null) {
 
   const voce = crea("li", "riga-meta");
   voce.append(riga, azione);
+  if (stato.daScegliere === meta.chiave) voce.append(sceltaAeroporto(meta, casa));
   return voce;
+}
+
+// "da ORY o CDG": solo quando la lista mette insieme piu' aeroporti.
+function testoPartenze(meta) {
+  if (meta.mezzo !== "aereo" || !stato.altri.length) return "";
+  const da = (meta.partenze || [meta]).map((m) => m.da);
+  return `da ${da.join(", ").replace(/, (?=[^,]*$)/, " o ")}`;
+}
+
+function sceltaAeroporto(meta, casa) {
+  const blocco = crea("div", "scegli-da");
+  blocco.append(crea("p", null, `Da quale aeroporto parti per ${meta.citta}?`));
+  for (const partenza of meta.partenze) {
+    const km = partenza.da === ultimaTappa() ? 0 : distanzaKm(luogo(ultimaTappa()), luogo(partenza.da));
+    const bottone = crea("button", "scegli-da-voce");
+    bottone.type = "button";
+    const dettagli = [km ? `a ${km} km` : luogo(ultimaTappa()).tipo === "aeroporto" ? "dove arrivi" : "", testoDurata(partenza.durata), nomiCompagnie(partenza, 2), testoStato(partenza)];
+    bottone.append(crea("span", "codice", partenza.da), crea("span", null, luogo(partenza.da).nome), crea("span", "meta-voli", testoFrequenza(partenza)),
+      crea("span", "meta-dettagli", dettagli.filter(Boolean).join(" · ")));
+    bottone.addEventListener("click", () => (casa ? scegliRitorno(partenza) : aggiungiTappa(partenza)));
+    blocco.append(bottone);
+  }
+  return blocco;
 }
 
 function mostraVuoto(testo, azioni = []) {
@@ -795,7 +822,7 @@ function disegnaAvviso() {
         frasi.push(`${nome} partono da ${nomePunto(da, mezzo)}, a ${distanza} km da qui.`);
       }
     }
-    if (vale("aereo") && stato.da.aereo && !stato.dati.aeroporti[stato.da.aereo].settimana_completa && stato.mete.some((m) => m.voliSett)) {
+    if (vale("aereo") && stato.da.aereo && [stato.da.aereo, ...stato.altri].some((a) => !stato.dati.aeroporti[a].settimana_completa) && stato.mete.some((m) => m.voliSett)) {
       frasi.push("Qui manca qualche giorno nei dati dei voli: possono essere più di così.");
     }
     if (vale("treno") && stato.da.treno && stato.rete.terra.treno.file.copertura[luogo(stato.da.treno).paese] !== "buona") {
@@ -820,6 +847,8 @@ function riempiPunti(campo, mezzo) {
   const scelte = stato.punti[mezzo].map(({ luogo: punto, distanza }) => (
     [punto.id, `${nomePunto(punto.id, mezzo)}${distanza ? ` · ${distanza} km` : ""}`]
   ));
+  const insieme = mezzo === "aereo" ? tuttiGliAeroporti() : [];
+  if (insieme.length > 1) scelte.unshift(["*", `Tutti gli aeroporti della città · ${insieme.length}`]);
   if (!scelte.length) scelte.push(["", "Nessuna qui vicino"]);
   if (stato.raggioVicino < VICINO_MASSIMO) scelte.push(["+", `Cerca entro ${stato.raggioVicino + VICINO_PASSO} km...`]);
   campo.replaceChildren(...scelte.map(([valore, nome]) => {
@@ -827,7 +856,7 @@ function riempiPunti(campo, mezzo) {
     opzione.value = valore;
     return opzione;
   }));
-  campo.value = stato.da[mezzo] || "";
+  campo.value = mezzo === "aereo" && stato.altri.length ? "*" : stato.da[mezzo] || "";
 }
 
 // I filtri stanno chiusi: il pulsante dice quanti sono accesi, cosi' una lista corta non sembra un buco nei dati.
@@ -893,7 +922,7 @@ function disegnaLista() {
 let ritorniCalcolati = { chiave: null };
 
 const chiaveRitorni = () => JSON.stringify([
-  stato.tappe, stato.da, stato.raggio, impostazioni.vicino, impostazioni.minimoGiorni, impostazioni.abitantiAutobus, stato.rete.mezzi,
+  stato.tappe, stato.da, stato.altri, stato.raggio, impostazioni.vicino, impostazioni.minimoGiorni, impostazioni.abitantiAutobus, stato.rete.mezzi,
 ]);
 
 // I gruppi. Si ricalcolano solo se cambia qualcosa: lista e mappa li chiedono piu' volte di seguito.
@@ -918,7 +947,7 @@ function ritornoDa(meta) {
     casaCalcolata = {
       chiave,
       ritorni: portanoACasa(stato.rete, {
-        ultima: ultimaTappa(), da: stato.da, partenza: partenza(), mete: stato.mete, raggio: stato.raggio, vicino: impostazioni.vicino,
+        ultima: ultimaTappa(), da: stato.da, partenza: partenza(), mete: stato.mete, raggio: stato.raggio, vicino: impostazioni.vicino, altri: stato.altri,
       }),
     };
   }
@@ -1649,6 +1678,12 @@ function caricaChangelog() {
 
 // ---------------------------------------------------------------- azioni
 
+// Gli aeroporti della citta' da cui parte almeno un volo.
+function tuttiGliAeroporti() {
+  const citta = new Set(aeroportiCitta(stato.rete, ultimaTappa()));
+  return stato.punti.aereo.map((p) => p.luogo.id).filter((id) => citta.has(id));
+}
+
 // Da dove si riparte con ogni mezzo. Un punto scelto a mano resta finche' e' ancora tra quelli possibili.
 function aggiornaPartenza(preferiti = {}) {
   for (const mezzo of stato.rete.mezzi) {
@@ -1656,7 +1691,11 @@ function aggiornaPartenza(preferiti = {}) {
     stato.punti[mezzo] = punti;
     stato.da[mezzo] = punti.some((p) => p.luogo.id === preferiti[mezzo]) ? preferiti[mezzo] : scelto?.luogo.id || null;
   }
-  stato.mete = meteInsieme(stato.rete, stato.da, ultimaTappa(), impostazioni.ordine);
+  // Chi parte da casa ha scelto il suo aeroporto; chi arriva e' in una citta', e riparte da tutti i suoi.
+  const tutti = stato.aeroporti ? stato.aeroporti === "tutti" : impostazioni.aeroportiCitta && (stato.tappe.length > 1 || luogo(ultimaTappa()).tipo === "citta");
+  const insieme = tuttiGliAeroporti();
+  stato.altri = tutti && insieme.includes(stato.da.aereo) ? insieme.filter((a) => a !== stato.da.aereo) : [];
+  stato.mete = meteInsieme(stato.rete, stato.da, ultimaTappa(), impostazioni.ordine, stato.altri);
 }
 
 // Ridisegna tutto dopo un cambio del giro: le mete sono sempre quelle dell'ultima tappa.
@@ -1666,6 +1705,7 @@ function aggiornaGiro(inquadraTutto = true) {
   pagina.viaggi.hidden = true;
   stato.mano = null;
   stato.raggioVicino = impostazioni.vicino;
+  stato.aeroporti = null;
   stato.filtriAperti = false;
   stato.cercaAperta = false;
   stato.filtri.versoCasa = false;
@@ -1690,6 +1730,7 @@ function inizioPannello() {
 
 function ridisegna(inquadraTutto = true) {
   stato.selezionata = null;
+  stato.daScegliere = null;
   stato.filtri.paese = "";
   disegnaTestata();
   disegnaFiltroPaese();
@@ -1729,11 +1770,30 @@ function accoda(meta) {
   stato.tappe = [...prime, { id: meta.id, mezzo: meta.mezzo, da: meta.da }];
 }
 
+// Se per quella meta si vola da piu' aeroporti della citta', prima si sceglie quale: il sito non lo decide.
+function chiediAeroporto(meta) {
+  if (!meta.partenze) return false;
+  const aperta = stato.daScegliere === meta.chiave;
+  stato.daScegliere = aperta ? null : meta.chiave;
+  stato.selezionata = stato.daScegliere;
+  const { scrollTop } = pagina.scorrimento;
+  disegnaPannello();
+  pagina.scorrimento.scrollTop = scrollTop;
+  disegnaRotte(false);
+  if (aperta) return true;
+  if (!schermoLargo() && fermata === 0) vaiAFermata(1);
+  const scelta = pagina.lista.querySelector(".scegli-da"); // da telefono lo spazio e' poco: la domanda dice gia' per dove
+  if (schermoLargo()) scelta.parentElement.scrollIntoView({ block: "nearest" });
+  else scelta.scrollIntoView({ block: "start" });
+  return true;
+}
+
 function aggiungiTappa(meta) {
   if (stato.mano) { // col modulo aperto, toccare la mappa sceglie dove si arriva
     scegliArrivoAMano(meta.id);
     return;
   }
+  if (chiediAeroporto(meta)) return;
   accoda(meta);
   aggiornaGiro(false);
 }
@@ -1767,6 +1827,7 @@ function scegliRitorno(meta) {
     scegliArrivoAMano(meta.id);
     return;
   }
+  if (chiediAeroporto(meta)) return;
   accoda(meta);
   stato.fase = "chiuso";
   stato.ritornoAggiunto = true;
@@ -1861,6 +1922,7 @@ function ricomincia() {
   stato.raggio = impostazioni.raggio;
   stato.da = perMezzo(() => null);
   stato.punti = perMezzo(() => []);
+  stato.altri = [];
   stato.filtriAperti = false;
   stato.cercaAperta = false;
   stato.mete = [];
@@ -1882,6 +1944,7 @@ function ricomincia() {
 
 function selezionaMeta(chiave) {
   stato.selezionata = stato.selezionata === chiave ? null : chiave;
+  stato.daScegliere = null;
   const { scrollTop } = pagina.scorrimento; // ridisegnando la lista si tornerebbe in cima
   disegnaPannello();
   pagina.scorrimento.scrollTop = scrollTop;
@@ -1946,7 +2009,8 @@ for (const [mezzo, campo] of Object.entries(pagina.punto)) {
       cercaPiuLontano();
       return;
     }
-    aggiornaPartenza({ ...stato.da, [mezzo]: campo.value });
+    if (mezzo === "aereo") stato.aeroporti = campo.value === "*" ? "tutti" : "uno";
+    aggiornaPartenza(campo.value === "*" ? { ...stato.da } : { ...stato.da, [mezzo]: campo.value });
     ridisegna();
   });
 }
@@ -2099,6 +2163,7 @@ function applicaImpostazioni(nuove) {
     if (schermoLargo()) disegnaPartenze(); // la mappa e' li' accanto: l'effetto si vede subito
     return;
   }
+  if (cambia("aeroportiCitta")) stato.aeroporti = null;
   aggiornaPartenza(cambia("vicino", "puntoProposto") ? {} : { ...stato.da });
   stato.selezionata = null;
   disegnaFiltroPaese();

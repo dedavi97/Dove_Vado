@@ -483,6 +483,23 @@ const SCENARI = {
     ok(!(await p.visibile("buco")) && (await p.tappe()).length === 3, "la tratta vuota e' riempita");
   },
 
+  async home(p, ok) {
+    await p.vai();
+    await p.conTreni();
+    ok(await p.js(`!document.body.innerText.includes("Dove_Volo") && document.title === "Dove Volo"`), "il nome e' senza trattino basso");
+    await p.parti("TRN");
+    await p.aggiungi("aereo OTP");
+    await p.tocca(p.id("scheda-aiuto"));
+    await p.foto("aiuto");
+    await p.tocca(p.id("home"));
+    ok((await p.titolo()) === "Da dove parti?" && !(await p.visibile("vista-aiuto")), "da un'altra scheda la casetta porta alla prima schermata");
+    await p.tocca(p.id("home"));
+    ok(/Riprendi/.test(await p.js(`${p.id("vuoto-azioni")}.innerText`)), "toccandola due volte il viaggio non si perde");
+    await p.foto("inizio");
+    await p.tocca(`document.querySelector("#vuoto-azioni .azione")`);
+    ok((await p.tappe()).join() === "Torino,Bucarest", "e si riprende");
+  },
+
   async salvati(p, ok) {
     await p.vai();
     await p.conTreni();

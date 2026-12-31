@@ -2,6 +2,11 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.12.2 · 31 dicembre 2026
+
+- In alto c'è una casetta che riporta alla prima schermata da qualunque punto. Il viaggio in corso si recupera con "Riprendi".
+- Il nome del sito si scrive "Dove Volo", senza trattino basso.
+
 ## 0.12.1 · 31 dicembre 2026
 
 - Il sito si apre con tutti i luoghi sulla mappa: aeroporti, stazioni, fermate e porti.

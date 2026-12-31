@@ -126,6 +126,7 @@ Si avvia con `Prova_Sito.bat` e dura circa 30 secondi. Serve Node 22 o più nuov
 | `autobus` | Partenza in autobus, avviso sulle città nascoste, limite tolto dalle Opzioni, viaggio chiuso |
 | `traghetti` | Partenza da un porto, solo traghetti, viaggio chiuso, Genova |
 | `mano` | Spostamento scritto a mano: come tappa, per tornare a casa e per una tratta vuota |
+| `home` | La casetta porta alla prima schermata da ovunque, senza perdere il viaggio |
 | `salvati` | Salvare, aggiornare, riaprire dopo aver ricaricato la pagina, togliere e rimettere, tratta sparita dai dati |
 | `senza_autobus` | Senza il file degli autobus restano gli altri mezzi |
 | `senza_terra` | Senza i file di treni, autobus e traghetti resta il sito con i soli aerei |

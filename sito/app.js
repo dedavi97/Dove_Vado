@@ -1905,6 +1905,18 @@ function apriScheda(scheda) {
 for (const scheda of SCHEDE) {
   document.getElementById(`scheda-${scheda}`).addEventListener("click", () => apriScheda(scheda));
 }
+// La casetta porta alla prima schermata da qualunque punto. Il viaggio in corso non si perde: c'e' "Riprendi", o e' tra i salvati.
+document.getElementById("home").addEventListener("click", () => {
+  apriScheda("giro");
+  if (!stato.rete) return;
+  if (!schermoLargo()) vaiAFermata(1);
+  if (partenza()) {
+    ricomincia();
+    return;
+  }
+  mappa.setView(CENTRO_EUROPA, 4); // gia' li': "Riprendi" deve restare
+  pagina.scorrimento.scrollTop = 0;
+});
 window.addEventListener("hashchange", mostraScheda);
 window.addEventListener("popstate", mostraScheda);
 

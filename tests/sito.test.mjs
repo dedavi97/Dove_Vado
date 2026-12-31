@@ -435,8 +435,8 @@ test("dati veri: quattro fonti, stati validi, nessuna rotta ucraina attiva", () 
 
 test("controllo dei dati: file sbagliati rifiutati", () => {
   assert.equal(controllaDati(DATI), DATI);
-  assert.throws(() => controllaDati(null), /Dove_Volo/);
-  assert.throws(() => controllaDati({ tipo: "altro" }), /Dove_Volo/);
+  assert.throws(() => controllaDati(null), /Dove Volo/);
+  assert.throws(() => controllaDati({ tipo: "altro" }), /Dove Volo/);
   assert.throws(() => controllaDati({ tipo: "dove_volo_dati", versione_formato: 2 }), /non gestito/);
 });
 

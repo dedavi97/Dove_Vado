@@ -216,6 +216,8 @@ Come è stato realizzato, oltre il disegno:
 - **Togliere una tappa:** il sito non sceglie mai una tratta: le altre tappe restano e quella mancante è da scegliere (vedi sotto). Togliendo la partenza, la tappa dopo diventa partenza.
 - Scegliere un aeroporto dal campo Partenza inizia un giro nuovo. Ricomincia e la ✕ del campo azzerano tutto, senza chiedere conferma; "Riprendi" rimette l'ultimo viaggio tolto.
 - **Annulla il rientro** torna ad aggiungere tappe, da entrambe le fasi. Toglie il ritorno solo se era stato scelto con "Scegli" (`stato.ritornoAggiunto`); una tappa aggiunta col "+" resta. "Cambia il ritorno" invece torna alla scelta.
+- **Casetta in alto (0.12.2, chiesta da Davide):** prima schermata da ovunque, come Ricomincia. Se si è già lì non azzera, o si perderebbe "Riprendi".
+- Nel sito il nome si scrive "Dove Volo". Repo, indirizzo, cartella e tipi dei file restano `Dove_Volo` fino alla 1.0 (BACKLOG #25).
 - Con il dito niente pulsanti + e − sulla mappa: si ingrandisce con due dita.
 - **Fasi del giro** (`stato.fase` in `sito/app.js`): `tappe` si aggiungono tappe, `ritorno` si sceglie come tornare, `chiuso` c'è il riepilogo. Il ritorno è l'ultima voce di `stato.tappe`.
 - "Torna a casa" (`chiudiGiro`) compare da due tappe in su. Se l'ultima tappa è già la partenza (TRN > OTP > TRN) si passa subito al riepilogo.

@@ -79,6 +79,9 @@ a { color: var(--testo); }
 .marchio h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
 .versione { color: var(--secondario); font: 500 11px var(--font-codice); }
 
+.home { display: flex; flex: none; align-items: center; justify-content: center; width: var(--tocco); height: var(--tocco); margin: 0 -8px; padding: 0; border: 0; background: none; color: var(--secondario); cursor: pointer; }
+.home:hover { color: var(--testo); }
+.home .icona { width: 22px; height: 22px; }
 .schede { display: flex; flex: none; margin-left: auto; }
 .scheda {
   min-width: var(--tocco);

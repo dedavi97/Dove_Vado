@@ -328,6 +328,11 @@ a { color: var(--testo); }
 .foglio-testa h2 { margin: 0; font-size: 17px; }
 .foglio-anteprima { flex: 1 1 auto; min-height: 60px; overflow-y: auto; border: solid var(--bordo); border-width: 1px 0; background: var(--sfondo); }
 .foglio-anteprima img { display: block; width: 100%; height: auto; }
+.foglio-anteprima img + img { margin-top: 12px; }
+.foglio-anteprima pre { margin: 0; padding: 16px; font: inherit; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.foglio-pezzi { display: flex; flex: none; gap: 5px; padding: 0 12px 10px; }
+.foglio-pezzo { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; border: 1px solid var(--bordo); border-radius: 12px; background: none; color: var(--secondario); font-size: 12px; font-weight: 600; cursor: pointer; }
+.foglio-pezzo[aria-pressed="true"] { border-color: var(--testo); color: var(--testo); }
 .foglio-stato { flex: none; margin: 0; padding: 10px 16px 0; font-size: 13px; }
 .foglio-stato:empty { display: none; }
 .foglio-azioni { display: flex; flex: none; flex-wrap: wrap; gap: 8px; padding: 12px; }

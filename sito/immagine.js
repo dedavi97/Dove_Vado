@@ -1,14 +1,17 @@
-// L'immagine da condividere: la mappa del viaggio, sotto l'itinerario come sul sito, e in fondo i totali. Tutto in una sola, alta e stretta.
+// Le immagini da condividere: la mappa con sotto l'itinerario come sul sito, oppure un pezzo solo (mappa, lista, statistiche).
 // Si disegna da capo e non si fotografa la pagina: cosi' e' uguale da telefono e da PC, e la mappa inquadra sempre tutto il viaggio.
-import { AVVISO, INDIRIZZO } from "./condividi.js";
+import { AVVISO, dividiRighe, INDIRIZZO } from "./condividi.js";
 import { scegliNomi } from "./nomi.js";
 import { nomeTappa, puntiTratta } from "./rete.js";
 
 const LARGO = 540;
 const MARGINE = 24;
 const MAPPA_ALTA = 400;
+const MAPPA_DA_SOLA = 600;
+const ALTO_MASSIMO = 1450; // oltre si divide: e' poco piu' alta di uno schermo di telefono, e si legge anche rimpicciolita
 const PIXEL_MASSIMI = 16e6; // oltre, i telefoni Apple restituiscono un'immagine vuota
 const ZOOM_MASSIMO = 7;
+const TAPPE_FITTE = 10; // da qui in su, sulla mappa segni piu' piccoli e solo i nomi e le icone che ci stanno
 const INTER = "Inter, system-ui, sans-serif";
 const font = (peso, corpo) => `${peso} ${corpo}px ${INTER}`;
 const CODICE = '600 13px "JetBrains Mono", ui-monospace, monospace';
@@ -80,18 +83,19 @@ export function inquadratura(punti, largo, alto, bordo = 46) {
 
 const siToccano = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
-// Le etichette delle tappe: intorno al punto, dove non coprono altre etichette, altri punti o le icone.
-function piazzaEtichette(penna, tappe, occupati, largo, alto) {
+// Le etichette delle tappe: intorno al punto, dove non coprono altre etichette, altri punti o le icone. Con `soloLibere` quelle senza posto saltano.
+function piazzaEtichette(penna, tappe, occupati, largo, alto, soloLibere) {
   penna.font = font(600, 13);
-  return tappe.map(({ nome, x, y }) => {
+  return tappe.flatMap(({ nome, x, y }) => {
     const l = penna.measureText(nome).width + 14;
     const posti = [[x + 10, y - 11], [x - 10 - l, y - 11], [x - l / 2, y - 32], [x - l / 2, y + 10], [x + 8, y + 8], [x - 8 - l, y + 8], [x + 8, y - 30], [x - 8 - l, y - 30]]
       .map(([a, b]) => [Math.max(4, Math.min(largo - l - 4, a)), Math.max(4, Math.min(alto - 26, b))])
       .map(([a, b]) => [a, b, a + l, b + 22]);
     const coperti = (r) => occupati.filter((o) => siToccano(r, o)).length;
     const riquadro = posti.reduce((m, r) => (coperti(r) < coperti(m) ? r : m));
+    if (soloLibere && coperti(riquadro)) return [];
     occupati.push(riquadro);
-    return { nome, riquadro };
+    return [{ nome, riquadro }];
   });
 }
 
@@ -127,15 +131,29 @@ function disegnaMappa(penna, { rete, tappe, tratte, confini, nomi, colori, forme
   penna.stroke();
 
   const sulFoglio = linee.map((l) => ({ ...l, pixel: l.punti.map(([lat, lon]) => proietta(lat, lon)) }));
-  const centri = sulFoglio.map(({ mezzo, pixel }) => {
+  const fitta = tappe.length >= TAPPE_FITTE;
+  const [punto, segno] = fitta ? [4, 9] : [6, 12]; // raggio delle tappe e delle icone
+  const quadrato = ({ x, y }, r) => [x - r - 1, y - r - 1, x + r + 1, y + r + 1];
+  let centri = sulFoglio.map(({ mezzo, pixel }) => {
     const c = pixel.length > 2 ? pixel[Math.floor(pixel.length / 2)] : { x: (pixel[0].x + pixel[1].x) / 2, y: (pixel[0].y + pixel[1].y) / 2 };
-    return { mezzo, ...c };
+    return { mezzo, ...c, lunga: Math.hypot(pixel[0].x - pixel.at(-1).x, pixel[0].y - pixel.at(-1).y) };
   });
   const visti = new Set();
   const punti = posti.map((p) => ({ nome: nomeTappa(p), ...proietta(p.lat, p.lon) }));
   const daScrivere = punti.filter(({ nome }) => !visti.has(nome) && visti.add(nome));
-  const occupati = [...punti.map(({ x, y }) => [x - 7, y - 7, x + 7, y + 7]), ...centri.map(({ x, y }) => [x - 13, y - 13, x + 13, y + 13])];
-  const etichette = piazzaEtichette(penna, daScrivere, occupati, largo, alto);
+  const occupati = punti.map((p) => quadrato(p, punto));
+  let etichette = [];
+  if (fitta) { // prima i nomi, che dicono di piu', poi le icone delle tratte piu' lunghe
+    etichette = piazzaEtichette(penna, daScrivere, occupati, largo, alto, true);
+    centri = centri.sort((a, b) => b.lunga - a.lunga).filter((c) => {
+      const libera = !occupati.some((o) => siToccano(quadrato(c, segno), o));
+      if (libera) occupati.push(quadrato(c, segno));
+      return libera;
+    });
+  } else {
+    occupati.push(...centri.map((c) => quadrato(c, segno)));
+    etichette = piazzaEtichette(penna, daScrivere, occupati, largo, alto, false);
+  }
 
   if (nomi) {
     const caratteri = { paese: font(600, 11), citta: font(500, 12) };
@@ -181,20 +199,20 @@ function disegnaMappa(penna, { rete, tappe, tratte, confini, nomi, colori, forme
   };
   for (const { pixel, spostamento } of sulFoglio) {
     if (spostamento) linea([spostamento.da, spostamento.a].map((p) => proietta(p.lat, p.lon)), 1, 0.7);
-    linea(pixel, 3, 1);
+    linea(pixel, fitta ? 2 : 3, 1);
   }
   for (const { mezzo, x, y } of centri) {
-    tracciaForma(penna, mezzo, x, y, 12);
+    tracciaForma(penna, mezzo, x, y, segno);
     penna.fillStyle = colori.sfondo;
     penna.fill();
     penna.strokeStyle = colori.giro;
     penna.lineWidth = 2;
     penna.stroke();
-    icona(penna, forme[mezzo], x, y + giuIcona(mezzo, 12), latoIcona(mezzo, 12), colori[mezzo]);
+    icona(penna, forme[mezzo], x, y + giuIcona(mezzo, segno), latoIcona(mezzo, segno), colori[mezzo]);
   }
   for (const { x, y } of punti) {
     penna.beginPath();
-    penna.arc(x, y, 6, 0, Math.PI * 2);
+    penna.arc(x, y, punto, 0, Math.PI * 2);
     penna.fillStyle = colori.giro;
     penna.fill();
     penna.strokeStyle = colori.sfondo;
@@ -229,7 +247,7 @@ function scrivi(penna, testo, x, y, largo, { carattere, colore, passo }) {
     penna.fillText(riga, x, y + alto);
     alto += passo;
   };
-  for (const parola of testo.split(" ")) {
+  for (const parola of testo.split(/ (?!·)/)) { // una riga non comincia col puntino
     const prova = riga ? `${riga} ${parola}` : parola;
     if (riga && penna.measureText(prova).width > largo) {
       chiudi();
@@ -242,25 +260,29 @@ function scrivi(penna, testo, x, y, largo, { carattere, colore, passo }) {
   return alto;
 }
 
-// Disegna tutto e dice quanto e' alto. Si chiama due volte: la prima per misurare.
-function componi(penna, viaggio) {
-  const { titolo, righe, totale, fine, spariti, nota, colori, forme } = viaggio;
-  const utile = LARGO - MARGINE * 2;
-  let y = MARGINE;
-  y += scrivi(penna, titolo, MARGINE, y, utile, { carattere: font(700, 24), colore: colori.giro, passo: 31 });
-  y += 4;
-  y += scrivi(penna, totale, MARGINE, y, utile, { carattere: font(500, 15), colore: colori.nomeCitta, passo: 21 });
-  y += 14;
+const UTILE = LARGO - MARGINE * 2;
 
-  penna.save();
-  penna.translate(0, y);
-  penna.beginPath();
-  penna.rect(0, 0, LARGO, MAPPA_ALTA);
-  penna.clip();
-  disegnaMappa(penna, viaggio, LARGO, MAPPA_ALTA);
-  penna.restore();
-  y += MAPPA_ALTA + 18;
+// Ogni pezzo parte da `y` e restituisce dove finisce.
+function testata(penna, { titolo, totale, colori }, y, { prima, conta }) {
+  if (!prima) return y + scrivi(penna, `${titolo} · ${conta}`, MARGINE, y, UTILE, { carattere: font(600, 15), colore: colori.nomeCitta, passo: 21 }) + 14;
+  y += scrivi(penna, titolo, MARGINE, y, UTILE, { carattere: font(700, 24), colore: colori.giro, passo: 31 }) + 4;
+  return y + scrivi(penna, conta ? `${totale} · ${conta}` : totale, MARGINE, y, UTILE, { carattere: font(500, 15), colore: colori.nomeCitta, passo: 21 }) + 14;
+}
 
+function mappa(penna, viaggio, y, alto, soloMisura) {
+  if (!soloMisura) {
+    penna.save();
+    penna.translate(0, y);
+    penna.beginPath();
+    penna.rect(0, 0, LARGO, alto);
+    penna.clip();
+    disegnaMappa(penna, viaggio, LARGO, alto);
+    penna.restore();
+  }
+  return y + alto + 18;
+}
+
+function lista(penna, { colori, forme }, y, righe) {
   const asse = MARGINE + 6; // la linea bianca dell'itinerario
   const testoX = MARGINE + 30;
   let puntoPrima = null;
@@ -294,7 +316,7 @@ function componi(penna, viaggio) {
       const l = penna.measureText(km).width;
       scrivi(penna, km, testoX, y, 200, { carattere: font(400, 14), colore: colori.giro, passo: 20 });
       icona(penna, forme.piedi, testoX + l + 13, y + 8, 17, colori.nomeCitta);
-      y += scrivi(penna, `fino a ${riga.fino}`, testoX + l + 26, y, utile - 60 - l, { carattere: font(400, 14), colore: colori.nomeCitta, passo: 20 }) + 8;
+      y += scrivi(penna, `fino a ${riga.fino}`, testoX + l + 26, y, UTILE - 60 - l, { carattere: font(400, 14), colore: colori.nomeCitta, passo: 20 }) + 8;
     } else {
       const centro = y + 14;
       const dentro = testoX + 38;
@@ -327,37 +349,88 @@ function componi(penna, viaggio) {
     penna.fillStyle = colori.giro;
     penna.fill();
   }
-
-  y += 6;
-  y += scrivi(penna, fine, MARGINE, y, utile, { carattere: font(600, 16), colore: colori.ritorno, passo: 22 });
-  if (spariti) y += scrivi(penna, spariti, MARGINE, y + 4, utile, { carattere: font(500, 14), colore: colori.stagionale, passo: 20 }) + 4;
-  y += 16;
-  penna.fillStyle = colori.bordo;
-  penna.fillRect(MARGINE, y, utile, 1);
-  y += 14;
-  y += scrivi(penna, AVVISO, MARGINE, y, utile, { carattere: font(500, 13), colore: colori.giro, passo: 19 });
-  y += scrivi(penna, nota, MARGINE, y + 3, utile, { carattere: font(400, 12), colore: colori.nomeCitta, passo: 17 }) + 3;
-  y += 8;
-  y += scrivi(penna, `Dove Volo · ${INDIRIZZO}`, MARGINE, y, utile, { carattere: font(600, 14), colore: colori.giro, passo: 20 });
-  return y + MARGINE - 4;
+  return y + 6;
 }
 
-// `viaggio`: { rete, tappe, tratte, righe, titolo, totale, fine, spariti, nota, confini, nomi, colori, forme }. Da' un file PNG.
-export async function creaImmagine(viaggio) {
-  await caricaCaratteri();
-  const tela = document.createElement("canvas");
-  tela.width = LARGO;
-  tela.height = 10;
-  const alto = Math.ceil(componi(tela.getContext("2d"), viaggio));
+function statistiche(penna, { righe, colori, forme }, y) {
+  const colonna = 176;
+  for (const { mezzo, nome, testo } of righe) {
+    penna.fillStyle = colori.bordo;
+    penna.fillRect(MARGINE, y, UTILE, 1);
+    y += 12;
+    const centro = y + 11;
+    if (mezzo === "piedi") icona(penna, forme.piedi, MARGINE + 12, centro, 19, colori.nomeCitta);
+    else if (mezzo) {
+      tracciaForma(penna, mezzo, MARGINE + 12, centro, 12);
+      penna.globalAlpha = 0.22;
+      penna.fillStyle = colori[mezzo];
+      penna.fill();
+      penna.globalAlpha = 1;
+      icona(penna, forme[mezzo], MARGINE + 12, centro + giuIcona(mezzo, 12), latoIcona(mezzo, 12), colori[mezzo]);
+    }
+    const rientro = mezzo ? 34 : 0;
+    const altoNome = scrivi(penna, nome, MARGINE + rientro, y + 1, colonna - rientro - 10, { carattere: font(400, 15), colore: colori.nomeCitta, passo: 21 });
+    const altoTesto = scrivi(penna, testo, MARGINE + colonna, y + 1, UTILE - colonna, { carattere: font(500, 15), colore: colori.giro, passo: 21 });
+    y += Math.max(altoNome, altoTesto, 22) + 11;
+  }
+  return y;
+}
+
+function piede(penna, { nota, colori }, y, { pezzo, ultima }) {
+  penna.fillStyle = colori.bordo;
+  if (pezzo !== "mappa") {
+    y += 10;
+    penna.fillRect(MARGINE, y, UTILE, 1);
+    y += 14;
+  }
+  if (ultima) {
+    if (pezzo !== "mappa") y += scrivi(penna, AVVISO, MARGINE, y, UTILE, { carattere: font(500, 13), colore: colori.giro, passo: 19 }) + 3;
+    y += scrivi(penna, nota, MARGINE, y, UTILE, { carattere: font(400, 12), colore: colori.nomeCitta, passo: 17 }) + 8;
+  }
+  return y + scrivi(penna, `Dove Volo · ${INDIRIZZO}`, MARGINE, y, UTILE, { carattere: font(600, 14), colore: colori.giro, passo: 20 });
+}
+
+// Disegna un'immagine e dice quanto e' alta. Con `soloMisura` salta la mappa, che e' lenta e ha un'altezza fissa.
+// `parte`: { pezzo, righe, prima, ultima, conta }, dove `conta` e' "2 di 3" o vuoto.
+function componi(penna, viaggio, parte, soloMisura = false) {
+  const { pezzo, prima, ultima } = parte;
+  const { fine, spariti, colori } = viaggio;
+  let y = testata(penna, viaggio, MARGINE, parte);
+  if (pezzo === "mappa") y = mappa(penna, viaggio, y, MAPPA_DA_SOLA, soloMisura);
+  if (pezzo === "viaggio" && prima) y = mappa(penna, viaggio, y, MAPPA_ALTA, soloMisura);
+  if (pezzo === "statistiche") y = statistiche(penna, { righe: viaggio.numeri, colori, forme: viaggio.forme }, y);
+  if (pezzo === "viaggio" || pezzo === "lista") {
+    y = lista(penna, viaggio, y, parte.righe);
+    if (ultima) y += scrivi(penna, fine, MARGINE, y, UTILE, { carattere: font(600, 16), colore: colori.ritorno, passo: 22 });
+  }
+  if (ultima && spariti && pezzo !== "mappa") y += scrivi(penna, spariti, MARGINE, y + 4, UTILE, { carattere: font(500, 14), colore: colori.stagionale, passo: 20 }) + 4;
+  return piede(penna, viaggio, y, parte) + MARGINE - 4;
+}
+
+function disegna(viaggio, parte, prova) {
+  const alto = Math.ceil(componi(prova, viaggio, parte, true));
   const scala = Math.min(2, Math.sqrt(PIXEL_MASSIMI / (LARGO * alto)));
+  const tela = document.createElement("canvas");
   tela.width = Math.round(LARGO * scala);
   tela.height = Math.round(alto * scala);
   const penna = tela.getContext("2d");
   penna.scale(scala, scala);
   penna.fillStyle = viaggio.colori.superficie;
   penna.fillRect(0, 0, LARGO, alto);
-  componi(penna, viaggio);
+  componi(penna, viaggio, parte);
   return new Promise((fatto, errore) => {
     tela.toBlob((file) => (file ? fatto(file) : errore(new Error("immagine vuota"))), "image/png");
   });
+}
+
+// `viaggio`: { rete, tappe, tratte, righe, numeri, titolo, totale, fine, spariti, nota, confini, nomi, colori, forme }.
+// `pezzo`: "viaggio" (mappa e lista), "mappa", "lista" o "statistiche". Da' uno o piu' file PNG.
+export async function creaImmagini(viaggio, pezzo) {
+  await caricaCaratteri();
+  const prova = document.createElement("canvas").getContext("2d");
+  const misura = (righe, prima, ultima) => componi(prova, viaggio, { pezzo, righe, prima, ultima, conta: prima && ultima ? "" : "9 di 9" }, true);
+  const parti = pezzo === "viaggio" || pezzo === "lista" ? dividiRighe(viaggio.righe, misura, ALTO_MASSIMO) : [[]];
+  return Promise.all(parti.map((righe, i) => disegna(viaggio, {
+    pezzo, righe, prima: i === 0, ultima: i === parti.length - 1, conta: parti.length > 1 ? `${i + 1} di ${parti.length}` : "",
+  }, prova)));
 }

@@ -12,7 +12,7 @@ import {
   cercaLuoghi, controllaTerra, creaRete, elencoMezzi, gruppiRitorno, luoghiDiPartenza, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
   modiDiretti, spostamentoAMano, testoFrequenza, testoLuogo, terraDa, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
-import { nomeFile, righeViaggio, testoViaggio } from "../sito/condividi.js";
+import { dividiRighe, nomeFile, righeStatistiche, righeViaggio, testoViaggio } from "../sito/condividi.js";
 import { inquadratura } from "../sito/immagine.js";
 import { controllaNomi, scegliNomi } from "../sito/nomi.js";
 import { aggiungiLuoghi, leggiViaggi, nomeProposto, rimettiViaggio, salvaViaggio, stessoViaggio, togliViaggio, tratteSparite } from "../sito/viaggi.js";
@@ -1169,7 +1169,30 @@ test("condividi: il testo ha tutte le tratte in ordine, e gli spostamenti", () =
   assert.match(scritto.dettagli, /scritto a mano/, "chi riceve non l'ha scritto lui");
 });
 
+test("condividi: una lista lunga si divide sulle tappe, senza perdere niente", () => {
+  const lunga = (tratte) => Array.from({ length: tratte * 2 + 1 }, (_, i) => ({ tipo: i % 2 ? "tratta" : "tappa", n: i }));
+  const misura = (righe, prima, ultima) => righe.length * 50 + (prima ? 400 : 0) + (ultima ? 100 : 0);
+  assert.equal(dividiRighe(lunga(6), misura, 1450).length, 1);
+  for (const tratte of [1, 13, 20, 47]) {
+    const parti = dividiRighe(lunga(tratte), misura, 1450);
+    parti.forEach((righe, i) => {
+      assert.ok(misura(righe, i === 0, i === parti.length - 1) <= 1450);
+      assert.equal(righe[0].tipo, "tappa");
+      if (i) assert.equal(righe[0], parti[i - 1].at(-1), "la tappa del taglio si ripete");
+    });
+    assert.deepEqual(parti.flatMap((righe, i) => righe.slice(i ? 1 : 0).map((r) => r.n)), lunga(tratte).map((r) => r.n));
+  }
+  assert.equal(dividiRighe(lunga(3), () => 9999, 1450).length, 3, "una tratta troppo alta non blocca tutto");
+});
+
+test("condividi: le statistiche a righe, con il segno del mezzo", () => {
+  const righe = righeStatistiche(statisticheGiro(RETE, MISTO), MISTO.length);
+  assert.ok(righe.some((r) => r.mezzo === "aereo") && righe.some((r) => r.mezzo === "treno"));
+  assert.ok(righe.every((r) => r.nome && r.testo && !/undefined|null/.test(r.testo)));
+});
+
 test("condividi: nome del file pulito", () => {
+  assert.equal(nomeFile("Torino", "lista-1-di-3"), "dove-volo-torino-lista-1-di-3.png");
   assert.equal(nomeFile("Torino > Città di Castello: 2/3"), "dove-volo-torino-citta-di-castello-2-3.png");
   assert.equal(nomeFile("???"), "dove-volo-viaggio.png");
 });

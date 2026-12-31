@@ -51,7 +51,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `sito/rete.js` | Aerei, treni e autobus insieme: luoghi, da dove si riparte, mete, giro misto, ritorni e riepilogo. Testato |
 | `sito/viaggi.js` | I viaggi salvati nel browser: lettura, scrittura, controlli. Testato |
 | `sito/condividi.js` | Il viaggio a parole: le righe dell'itinerario, usate da pagina, immagine e testo. Testato |
-| `sito/immagine.js` | L'immagine da condividere, disegnata su un canvas |
+| `sito/immagine.js` | Le immagini da condividere, disegnate su un canvas |
 | `sito/app.js` | Mappa, lista, ricerca, pannello |
 | `sito/stile.css` | Stile: i colori stanno solo qui, come variabili |
 | `sito/mondo.json` | Sfondo della mappa, il mondo intero, creato da `tools/prepara_mappa.py` |
@@ -370,11 +370,14 @@ Dalla 0.12.0, in `main` dalla 0.12.3. Quanti se ne vuole, senza scadenza, con no
 
 ## Condividere
 
-Dalla 0.13.0, ramo `feature/condividi`. Davide ha chiesto l'immagine della lista e quella della mappa: stanno in una sola, alta e stretta, con la mappa in alto, l'itinerario sotto e i totali in fondo.
+Dalla 0.13.0, ramo `feature/condividi`. Davide ha chiesto l'immagine della lista e quella della mappa: stanno in una sola, alta e stretta, con i totali e la mappa in alto e l'itinerario sotto. Dalla 0.14.0 si può scegliere un pezzo solo (Davide): mappa, lista, statistiche o testo.
 
 - Solo a viaggio completo. Niente PDF né calendario: senza orari servono a poco.
 - L'immagine si disegna da capo, non si fotografa la pagina: è uguale da telefono e da PC. Le frasi vengono da `descriviTappa` e `descriviTratta`, le stesse dell'itinerario; forme e misure invece sono ripetute in `immagine.js`: un mezzo nuovo va aggiunto anche lì.
 - Chi riceve non è chi ha fatto il viaggio: "scritto da te" diventa "scritto a mano", "Torni" diventa "Ritorno".
+- **Liste lunghe (0.14.0):** oltre `ALTO_MASSIMO` si divide in più immagini (`dividiRighe`), sempre su una tappa, che si ripete in cima a quella dopo. Una sola altissima verrebbe rimpicciolita dalle app di messaggi. Da `TAPPE_FITTE` in su la mappa scrive solo nomi e icone che non si coprono.
+- Negli appunti sta un'immagine sola: se sono di più, dal PC si copiano una alla volta.
+- Le statistiche del pannello e dell'immagine vengono dalla stessa `righeStatistiche`.
 - `INDIRIZZO` in `sito/condividi.js` è scritto a mano: va cambiato con il nome del progetto (BACKLOG #25).
 - Il telefono lascia condividere solo nell'istante del tocco: per questo l'immagine si prepara all'apertura del foglio, non al tocco su "Condividi".
 

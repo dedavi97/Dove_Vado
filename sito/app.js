@@ -8,8 +8,8 @@ import {
   testoFrequenza, testoLuogo, togliTappa, trattaDaScegliere, veloceDaDire, VICINO_MASSIMO, VICINO_PASSO,
 } from "./rete.js";
 
-import { descriviTappa, descriviTratta, nomeFile, righeViaggio, testoCompagnie, testoViaggio } from "./condividi.js";
-import { creaImmagine } from "./immagine.js";
+import { descriviTappa, descriviTratta, nomeFile, righeStatistiche, righeViaggio, testoCompagnie, testoViaggio } from "./condividi.js";
+import { creaImmagini } from "./immagine.js";
 import { controllaNomi, scegliNomi } from "./nomi.js";
 import { aggiungiLuoghi, leggiViaggi, nomeProposto, pulisciNome, percorsoIntero, rimettiViaggio, salvaViaggio, stessoViaggio, togliViaggio, tratteSparite } from "./viaggi.js";
 
@@ -120,7 +120,8 @@ const pagina = {
   condividiTesta: document.getElementById("condividi-testa"),
   condividiFondo: document.getElementById("condividi-fondo"),
   foglio: document.getElementById("foglio"),
-  foglioImmagine: document.getElementById("foglio-immagine"),
+  foglioPezzi: document.getElementById("foglio-pezzi"),
+  foglioAnteprima: document.getElementById("foglio-anteprima"),
   foglioStato: document.getElementById("foglio-stato"),
   foglioInvia: document.getElementById("foglio-invia"),
   foglioScarica: document.getElementById("foglio-scarica"),
@@ -1140,29 +1141,14 @@ function disegnaItinerario() {
 }
 
 function disegnaStatistiche() {
-  const s = statisticheGiro(stato.rete, stato.tappe, impostazioni.spostamentiCitta);
-  const voce = (nome, testo, segno) => {
+  const righe = righeStatistiche(statisticheGiro(stato.rete, stato.tappe, impostazioni.spostamentiCitta), stato.tappe.length);
+  pagina.statistiche.replaceChildren(...righe.map(({ mezzo, nome, testo }) => {
     const riga = crea("div", "statistica");
-    const titolo = crea("dt", null, nome);
-    if (segno) titolo.prepend(segno);
+    const titolo = crea("dt", null, mezzo === MANO ? "Per conto tuo" : nome);
+    if (mezzo) titolo.prepend(mezzo === "piedi" ? icona("piedi") : tessera(mezzo));
     riga.append(titolo, crea("dd", null, testo));
     return riga;
-  };
-  const percorso = ({ da, a }) => `${nomeTappa(da)} > ${nomeTappa(a)}`;
-  const voci = s.perMezzo.length < 2 ? [] : s.perMezzo.map((m) => voce( // con un mezzo solo sarebbero i totali ripetuti
-    { aereo: "Aereo", treno: "Treno", autobus: "Autobus", traghetto: "Traghetto", mano: "Per conto tuo" }[m.mezzo], `${testoTratte(m.tratte)} · ${testoTotale(m)}`, tessera(m.mezzo),
-  ));
-  voci.push(voce(s.paesi.length === 1 ? "1 paese" : `${s.paesi.length} paesi`, s.paesi.map(nomePaese).join(", ")));
-  if (s.citta.length) voci.push(voce(s.citta.length === 1 ? "1 città" : `${s.citta.length} città`, `${s.citta.join(", ")}, oltre alla partenza`));
-  if (s.piuLunga && stato.tappe.length > 2) voci.push(voce("Tratta più lunga", `${percorso(s.piuLunga)}, ${testoKm(s.piuLunga.meta.km)}`));
-  if (s.menoFrequente) {
-    voci.push(voce("Tratta più rara", `${percorso(s.menoFrequente)}, ${testoFrequenza(s.menoFrequente.meta)}${s.frequenzaParziale ? " o più: mancano dei giorni nei dati" : ""}`));
-  }
-  if (s.senzaFrequenza) voci.push(voce("Frequenza non nota", `${testoTratte(s.senzaFrequenza)}: controlla bene i giorni prima di partire`));
-  if (s.spostamenti.quanti) {
-    voci.push(voce("Spostamenti", `${s.spostamenti.quanti}, in tutto ${testoKm(s.spostamenti.km)}`, icona("piedi")));
-  }
-  pagina.statistiche.replaceChildren(...voci);
+  }));
 }
 
 // Una domanda alla volta, sotto all'itinerario: dove vai, come torni, o quale tratta manca.
@@ -1334,18 +1320,23 @@ function confermaMano(evento) {
 
 const testoSparite = (quante) => `${contaSparite(quante)}, e i totali non ${quante === 1 ? "la" : "le"} contano.`;
 
-// Tutto cio' che finisce nell'immagine e nel testo.
+const TITOLO_MASSIMO = 110;
+
+// Tutto cio' che finisce nelle immagini e nel testo.
 function viaggioDaCondividere() {
   const { rete, tappe, dati } = stato;
   const riepilogo = riepilogoGiro(rete, tappe);
   const sparite = tratteSparite(rete, tappe);
+  const [proposto, intero] = [nomeProposto, percorsoIntero].map((f) => f(nomiTappe(tappe)));
   const [casa, arrivo] = [partenza(), ultimaTappa()].map((id) => nomeTappa(luogo(id)));
   const lontano = riepilogo.distanzaFinale ? `, a ${testoKm(riepilogo.distanzaFinale)} ${casa === arrivo ? "dalla partenza" : `da ${casa}`}` : "";
   return {
     rete, tappe, tratte: riepilogo.tratte.map((t) => (t.spostamento && !daSegnare(t.spostamento.da, t.spostamento.a) ? { ...t, spostamento: null } : t)),
     righe: righeViaggio(rete, tappe, riepilogo.tratte, daSegnare),
     // Il nome scelto da chi l'ha salvato, altrimenti il percorso intero: nell'immagine c'e' posto.
-    titolo: stato.salvato && stato.salvato.nome !== nomeProposto(nomiTappe(tappe)) ? stato.salvato.nome : percorsoIntero(nomiTappe(tappe)),
+    // Oltre le tre righe circa resta "Torino > … > Torino".
+    titolo: stato.salvato && stato.salvato.nome !== proposto ? stato.salvato.nome : intero.length > TITOLO_MASSIMO ? proposto : intero,
+    numeri: righeStatistiche(statisticheGiro(rete, tappe, impostazioni.spostamentiCitta), tappe.length),
     totale: `${testoTratte(riepilogo.tratte.length)} · ${testoTotale(riepilogo)}`,
     fine: `Ritorno a ${arrivo}${lontano}.`,
     spariti: sparite ? testoSparite(sparite) : "",
@@ -1356,62 +1347,119 @@ function viaggioDaCondividere() {
   };
 }
 
-let foglioAperto = null; // { file, testo, titolo, indirizzo }
+const PEZZI = {
+  viaggio: "mappa e itinerario", mappa: "la mappa", lista: "l'itinerario", statistiche: "le statistiche", testo: "il viaggio scritto",
+};
+let foglioAperto = null; // { viaggio, testo, pezzo, file: [], indirizzi: [], daCopiare }
 
-// L'immagine si prepara subito: il telefono lascia condividere solo nell'istante del tocco, senza attese.
-async function apriFoglio() {
+function apriFoglio() {
   const viaggio = viaggioDaCondividere();
-  const foglio = { file: null, testo: testoViaggio(viaggio), titolo: viaggio.titolo, indirizzo: null };
-  foglioAperto = foglio;
-  pagina.foglioImmagine.hidden = true;
-  pagina.foglioStato.textContent = "Preparo l'immagine...";
-  for (const bottone of [pagina.foglioInvia, pagina.foglioScarica, pagina.foglioCopiaImmagine]) bottone.hidden = true;
+  foglioAperto = { viaggio, testo: testoViaggio(viaggio), pezzo: null, file: [], indirizzi: [], daCopiare: 0 };
   pagina.foglio.showModal();
-  try {
-    const immagine = await creaImmagine(viaggio);
-    if (foglioAperto !== foglio) return; // chiuso nel frattempo
-    foglio.file = new File([immagine], nomeFile(viaggio.titolo), { type: "image/png" });
-    foglio.indirizzo = URL.createObjectURL(foglio.file);
-    pagina.foglioImmagine.src = foglio.indirizzo;
-    pagina.foglioImmagine.alt = `Il viaggio ${viaggio.titolo}: mappa, itinerario e totali`;
-    pagina.foglioImmagine.hidden = false;
+  scegliPezzo("viaggio");
+}
+
+function liberaImmagini() {
+  foglioAperto.indirizzi.forEach((indirizzo) => URL.revokeObjectURL(indirizzo));
+  Object.assign(foglioAperto, { file: [], indirizzi: [], daCopiare: 0 });
+  pagina.foglioAnteprima.replaceChildren();
+}
+
+// Le immagini si preparano subito: il telefono lascia condividere solo nell'istante del tocco, senza attese.
+async function scegliPezzo(pezzo) {
+  const foglio = foglioAperto;
+  if (foglio.pezzo === pezzo) return;
+  foglio.pezzo = pezzo;
+  liberaImmagini();
+  for (const bottone of pagina.foglioPezzi.children) bottone.setAttribute("aria-pressed", String(bottone.dataset.pezzo === pezzo));
+  for (const bottone of [pagina.foglioInvia, pagina.foglioScarica, pagina.foglioCopiaImmagine, pagina.foglioCopiaTesto]) bottone.hidden = true;
+  pagina.foglioAnteprima.scrollTop = 0;
+  if (pezzo === "testo") {
+    pagina.foglioAnteprima.append(crea("pre", null, foglio.testo));
     pagina.foglioStato.textContent = "";
-    pagina.foglioScarica.hidden = false;
-    pagina.foglioInvia.hidden = !navigator.canShare?.({ files: [foglio.file] });
-    pagina.foglioCopiaImmagine.hidden = window.matchMedia("(pointer: coarse)").matches || !window.ClipboardItem || !navigator.clipboard?.write;
-  } catch {
-    if (foglioAperto === foglio) pagina.foglioStato.textContent = "Non riesco a preparare l'immagine: puoi copiare il testo.";
+    pagina.foglioInvia.hidden = !navigator.share;
+    pagina.foglioCopiaTesto.hidden = false;
+    return;
   }
+  pagina.foglioStato.textContent = "Preparo l'immagine...";
+  const { titolo } = foglio.viaggio;
+  try {
+    const immagini = await creaImmagini(foglio.viaggio, pezzo);
+    if (foglioAperto !== foglio || foglio.pezzo !== pezzo) return; // chiuso, o scelto altro nel frattempo
+    const quante = immagini.length;
+    foglio.file = immagini.map((immagine, i) => {
+      const coda = [pezzo === "viaggio" ? "" : pezzo, quante > 1 ? `${i + 1}-di-${quante}` : ""].filter(Boolean).join("-");
+      return new File([immagine], nomeFile(titolo, coda), { type: "image/png" });
+    });
+    foglio.indirizzi = foglio.file.map((file) => URL.createObjectURL(file));
+    pagina.foglioAnteprima.replaceChildren(...foglio.indirizzi.map((indirizzo, i) => {
+      const immagine = crea("img");
+      immagine.src = indirizzo;
+      immagine.alt = `${titolo}: ${PEZZI[pezzo]}${quante > 1 ? `, ${i + 1} di ${quante}` : ""}`;
+      return immagine;
+    }));
+    pagina.foglioStato.textContent = quante > 1 ? `Il viaggio è lungo: sono ${quante} immagini, così si legge bene.` : "";
+    pagina.foglioScarica.textContent = quante > 1 ? `Scarica ${quante} immagini` : "Scarica immagine";
+    pagina.foglioScarica.hidden = false;
+    pagina.foglioInvia.hidden = !navigator.canShare?.({ files: foglio.file });
+    pagina.foglioCopiaImmagine.hidden = window.matchMedia("(pointer: coarse)").matches || !window.ClipboardItem || !navigator.clipboard?.write;
+    scriviCopia();
+  } catch {
+    if (foglioAperto === foglio && foglio.pezzo === pezzo) pagina.foglioStato.textContent = "Non riesco a preparare l'immagine: puoi mandare il testo.";
+  }
+}
+
+// Negli appunti sta un'immagine sola: se sono di piu' si copiano una alla volta.
+function scriviCopia() {
+  const { file, daCopiare } = foglioAperto;
+  pagina.foglioCopiaImmagine.textContent = file.length > 1 ? `Copia la ${daCopiare + 1} di ${file.length}` : "Copia immagine";
 }
 
 function svuotaFoglio() {
-  if (foglioAperto?.indirizzo) URL.revokeObjectURL(foglioAperto.indirizzo);
+  liberaImmagini();
   foglioAperto = null;
-  pagina.foglioImmagine.removeAttribute("src");
 }
 
 async function inviaFoglio() {
-  const { file, titolo } = foglioAperto;
+  const { pezzo, file, testo, viaggio: { titolo } } = foglioAperto;
   try {
-    await navigator.share({ files: [file], title: titolo });
+    await navigator.share(pezzo === "testo" ? { text: testo, title: titolo } : { files: file, title: titolo });
   } catch (errore) {
-    if (errore.name !== "AbortError") pagina.foglioStato.textContent = "Non riesco a condividere da qui: scarica l'immagine e mandala tu.";
+    if (errore.name === "AbortError") return;
+    pagina.foglioStato.textContent = `Non riesco a condividere da qui: ${pezzo === "testo" ? "copia il testo e mandalo" : "scarica l'immagine e mandala"} tu.`;
   }
 }
 
-function scaricaFoglio() {
-  const link = crea("a");
-  link.href = foglioAperto.indirizzo;
-  link.download = foglioAperto.file.name;
-  link.click();
-  pagina.foglioStato.textContent = "Immagine scaricata.";
+async function scaricaFoglio() {
+  const { file, indirizzi } = foglioAperto;
+  for (const [i, indirizzo] of indirizzi.entries()) {
+    if (i) await new Promise((fatto) => { setTimeout(fatto, 300); }); // tutti insieme, il browser ne tiene uno solo
+    const link = crea("a");
+    link.href = indirizzo;
+    link.download = file[i].name;
+    link.click();
+  }
+  pagina.foglioStato.textContent = file.length > 1 ? "Immagini scaricate." : "Immagine scaricata.";
 }
 
-async function copiaDalFoglio(cosa) {
+async function copiaTesto() {
   try {
-    if (cosa === "testo") await navigator.clipboard.writeText(foglioAperto.testo);
-    else await navigator.clipboard.write([new ClipboardItem({ "image/png": foglioAperto.file })]);
-    pagina.foglioStato.textContent = cosa === "testo" ? "Testo copiato: ora incollalo dove vuoi." : "Immagine copiata: ora incollala dove vuoi.";
+    await navigator.clipboard.writeText(foglioAperto.testo);
+    pagina.foglioStato.textContent = "Testo copiato: ora incollalo dove vuoi.";
+  } catch {
+    pagina.foglioStato.textContent = "Questo browser non permette di copiare.";
+  }
+}
+
+async function copiaImmagine() {
+  const foglio = foglioAperto;
+  const { file, daCopiare } = foglio;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": file[daCopiare] })]);
+    if (foglioAperto !== foglio || foglio.file !== file) return;
+    pagina.foglioStato.textContent = file.length > 1 ? `Copiata la ${daCopiare + 1} di ${file.length}: incollala, poi copia la prossima.` : "Immagine copiata: ora incollala dove vuoi.";
+    foglio.daCopiare = (daCopiare + 1) % file.length;
+    scriviCopia();
   } catch {
     pagina.foglioStato.textContent = "Questo browser non permette di copiare.";
   }
@@ -1903,10 +1951,14 @@ for (const [mezzo, campo] of Object.entries(pagina.punto)) {
   });
 }
 for (const bottone of [pagina.condividiTesta, pagina.condividiFondo]) bottone.addEventListener("click", apriFoglio);
+pagina.foglioPezzi.addEventListener("click", (evento) => {
+  const { pezzo } = evento.target.dataset;
+  if (pezzo) scegliPezzo(pezzo);
+});
 pagina.foglioInvia.addEventListener("click", inviaFoglio);
 pagina.foglioScarica.addEventListener("click", scaricaFoglio);
-pagina.foglioCopiaImmagine.addEventListener("click", () => copiaDalFoglio("immagine"));
-pagina.foglioCopiaTesto.addEventListener("click", () => copiaDalFoglio("testo"));
+pagina.foglioCopiaImmagine.addEventListener("click", copiaImmagine);
+pagina.foglioCopiaTesto.addEventListener("click", copiaTesto);
 pagina.foglioChiudi.addEventListener("click", () => pagina.foglio.close());
 pagina.foglio.addEventListener("close", svuotaFoglio);
 pagina.segna.addEventListener("click", () => (pagina.salva.hidden ? apriSalva() : chiudiSalva()));

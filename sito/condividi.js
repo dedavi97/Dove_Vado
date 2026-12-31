@@ -1,5 +1,5 @@
 // Il viaggio a parole: le stesse righe per l'itinerario del sito, per l'immagine e per il testo da mandare. Senza pagina.
-import { normalizza, testoDurata, testoGiorni, testoKm, testoStato } from "./logica.js";
+import { nomePaese, normalizza, testoDurata, testoGiorni, testoKm, testoStato, testoTotale, testoTratte } from "./logica.js";
 import { MANO, nomeFermata, nomeTappa, testoFrequenza, veloceDaDire } from "./rete.js";
 
 // Cambia quando cambia il nome del progetto. E' fisso: dal PC, con Apri_Sito.bat, l'indirizzo della pagina non servirebbe a nessuno.
@@ -55,6 +55,50 @@ export function righeViaggio(rete, tappe, tratte, daSegnare) {
   });
 }
 
+// Il viaggio in numeri, a righe: { mezzo, nome, testo }. `mezzo` dice quale segno disegnare accanto, "piedi" per gli spostamenti.
+export function righeStatistiche(s, quanteTappe) {
+  const percorso = ({ da, a }) => `${nomeTappa(da)} > ${nomeTappa(a)}`;
+  const nomi = { aereo: "Aereo", treno: "Treno", autobus: "Autobus", traghetto: "Traghetto", [MANO]: "Per conto proprio" };
+  const righe = s.perMezzo.length < 2 ? [] : s.perMezzo.map((m) => ( // con un mezzo solo sarebbero i totali ripetuti
+    { mezzo: m.mezzo, nome: nomi[m.mezzo], testo: `${testoTratte(m.tratte)} · ${testoTotale(m)}` }));
+  const aggiungi = (nome, testo, mezzo = null) => righe.push({ mezzo, nome, testo });
+  aggiungi(s.paesi.length === 1 ? "1 paese" : `${s.paesi.length} paesi`, s.paesi.map(nomePaese).join(", "));
+  if (s.citta.length) aggiungi(s.citta.length === 1 ? "1 città" : `${s.citta.length} città`, `${s.citta.join(", ")}, oltre alla partenza`);
+  if (s.piuLunga && quanteTappe > 2) aggiungi("Tratta più lunga", `${percorso(s.piuLunga)}, ${testoKm(s.piuLunga.meta.km)}`);
+  if (s.menoFrequente) {
+    aggiungi("Tratta più rara", `${percorso(s.menoFrequente)}, ${testoFrequenza(s.menoFrequente.meta)}${s.frequenzaParziale ? " o più: mancano dei giorni nei dati" : ""}`);
+  }
+  if (s.senzaFrequenza) aggiungi("Frequenza non nota", `${testoTratte(s.senzaFrequenza)}: controlla bene i giorni prima di partire`);
+  if (s.spostamenti.quanti) aggiungi("Spostamenti", `${s.spostamenti.quanti}, in tutto ${testoKm(s.spostamenti.km)}`, "piedi");
+  return righe;
+}
+
+// Una lista lunga si divide in piu' immagini: le app di messaggi rimpiccioliscono quelle troppo alte e non si leggerebbe niente.
+// Si taglia solo su una tappa, che si ripete in cima all'immagine dopo. `misura(righe, prima, ultima)` dice quanto sarebbe alta un'immagine.
+export function dividiRighe(righe, misura, massimo) {
+  const tappe = righe.flatMap((r, i) => (r.tipo === "tappa" ? [i] : []));
+  const fine = tappe.length - 1;
+  const dividi = (limite) => {
+    const parti = [];
+    for (let da = 0; da < fine;) {
+      const fetta = (a) => righe.slice(tappe[da], tappe[a] + 1);
+      let a = da + 1; // almeno una tratta, anche se e' troppo alta
+      while (a < fine && misura(fetta(a + 1), da === 0, a + 1 === fine) <= limite) a += 1;
+      parti.push(fetta(a));
+      da = a;
+    }
+    return parti;
+  };
+  let parti = dividi(massimo);
+  // A parita' di immagini si fanno alte uguali, invece di lasciare l'ultima quasi vuota.
+  for (let limite = massimo - 40; parti.length > 1 && limite > 0; limite -= 40) {
+    const prova = dividi(limite);
+    if (prova.length > parti.length) break;
+    parti = prova;
+  }
+  return parti;
+}
+
 const NOMI_MEZZI = { aereo: "in aereo", treno: "in treno", autobus: "in autobus", traghetto: "in traghetto", [MANO]: "per conto proprio" };
 export const AVVISO = "Controlla ogni tratta prima di prenotare: i dati possono contenere errori.";
 
@@ -81,8 +125,8 @@ export function testoViaggio({ titolo, righe, totale, fine, indirizzo = INDIRIZZ
   return [...testo, "", totale, fine, "", AVVISO, `Dove Volo · https://${indirizzo}/`].join("\n");
 }
 
-// "dove-volo-torino-bucarest-torino.png"
-export function nomeFile(titolo) {
+// "dove-volo-torino-bucarest-torino.png"; con la coda "dove-volo-torino-bucarest-torino-lista-1-di-3.png"
+export function nomeFile(titolo, coda = "") {
   const pulito = normalizza(titolo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60).replace(/-$/, "");
-  return `dove-volo-${pulito || "viaggio"}.png`;
+  return `dove-volo-${pulito || "viaggio"}${coda && `-${coda}`}.png`;
 }

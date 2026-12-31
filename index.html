@@ -187,13 +187,20 @@
       <h2 id="foglio-titolo">Condividi il viaggio</h2>
       <button id="foglio-chiudi" class="tappa-togli" type="button" aria-label="Chiudi">&times;</button>
     </div>
-    <div class="foglio-anteprima"><img id="foglio-immagine" alt="" hidden></div>
+    <div id="foglio-pezzi" class="foglio-pezzi" role="group" aria-label="Cosa condividere">
+      <button class="foglio-pezzo" type="button" data-pezzo="viaggio">Viaggio</button>
+      <button class="foglio-pezzo" type="button" data-pezzo="mappa">Mappa</button>
+      <button class="foglio-pezzo" type="button" data-pezzo="lista">Lista</button>
+      <button class="foglio-pezzo" type="button" data-pezzo="statistiche">Statistiche</button>
+      <button class="foglio-pezzo" type="button" data-pezzo="testo">Testo</button>
+    </div>
+    <div id="foglio-anteprima" class="foglio-anteprima" tabindex="0" aria-label="Anteprima"></div>
     <p id="foglio-stato" class="foglio-stato" role="status"></p>
     <div class="foglio-azioni">
       <button id="foglio-invia" class="azione azione-piena" type="button" hidden>Condividi</button>
       <button id="foglio-copia-immagine" class="azione azione-neutra" type="button" hidden>Copia immagine</button>
       <button id="foglio-scarica" class="azione azione-neutra" type="button" hidden>Scarica immagine</button>
-      <button id="foglio-copia-testo" class="azione azione-neutra" type="button">Copia testo</button>
+      <button id="foglio-copia-testo" class="azione azione-neutra" type="button" hidden>Copia testo</button>
     </div>
   </dialog>
 
@@ -374,9 +381,10 @@
 
       <h3>Condividere un viaggio</h3>
       <ul class="elenco">
-        <li><strong>A viaggio completo</strong> tocca "Condividi": il sito prepara un'immagine sola, con la mappa in alto, l'itinerario sotto e i totali in fondo.</li>
+        <li><strong>A viaggio completo</strong> tocca "Condividi": il sito prepara un'immagine con i totali e la mappa in alto e l'itinerario sotto.</li>
+        <li><strong>Un pezzo solo:</strong> puoi mandare anche solo la mappa, la lista, le statistiche o il testo.</li>
+        <li><strong>Viaggi lunghi:</strong> la lista si divide in più immagini numerate, così resta leggibile. Si mandano tutte insieme.</li>
         <li><strong>Dal telefono</strong> la mandi con le app che usi già. Dal computer la copi o la scarichi.</li>
-        <li><strong>Copia testo</strong> dà lo stesso viaggio scritto, per un messaggio o un'email.</li>
       </ul>
 
       <h3>Salvare un viaggio</h3>

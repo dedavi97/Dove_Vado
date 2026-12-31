@@ -2,6 +2,14 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.14.0 · 31 dicembre 2026
+
+Scegli tu cosa condividere.
+
+- Il viaggio intero, oppure solo la mappa, la lista, le statistiche o il testo.
+- I viaggi lunghi si dividono in più immagini numerate, che restano leggibili.
+- Con tante tappe la mappa scrive solo i nomi che ci stanno.
+
 ## 0.13.0 · 31 dicembre 2026
 
 Il viaggio si condivide.

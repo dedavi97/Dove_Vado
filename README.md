@@ -4,7 +4,7 @@ Un sito per costruire viaggi in più tappe con **voli diretti in Europa**: parti
 
 **Il sito:** [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/)
 
-**Stato:** sito pubblico alla versione 0.6.0. Sul ramo `feature/treni` c'è la 0.7.0-treni.16, di prova: ogni tappa si può raggiungere in aereo o in treno diretto. Si sceglie una partenza, si aggiungono tappe e si chiude il giro con un ritorno alla partenza o vicino, con chilometri e tempi nel riepilogo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
+**Stato:** sito pubblico alla versione 0.6.0. Sul ramo `feature/treni` c'è la 0.7.0-treni.17, di prova: ogni tappa si può raggiungere in aereo o in treno diretto. Si sceglie una partenza, si aggiungono tappe e si chiude il giro con un ritorno alla partenza o vicino, con chilometri e tempi nel riepilogo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
 
 ## Come funziona
 

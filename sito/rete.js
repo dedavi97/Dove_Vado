@@ -317,6 +317,11 @@ export function portanoACasa(rete, { ultima, da, partenza, mete, raggio, vicino 
   return ritorni;
 }
 
+// Atterrare a Malpensa e ripartire da Milano non e' uno spostamento: in mezzo c'e' la visita a Milano. Da Trieste a Udine si'.
+export function stessaCitta(a, b) {
+  return a.paese === b.paese && nomeTappa(a) === nomeTappa(b);
+}
+
 // Ogni tratta con il suo mezzo, gli spostamenti in mezzo, i totali e quanto si arriva lontano dalla partenza.
 export function riepilogoGiro(rete, tappe) {
   const tratte = tappe.slice(1).map((tappa, i) => {
@@ -325,7 +330,7 @@ export function riepilogoGiro(rete, tappe) {
     const da = rete.luoghi[tappa.da];
     return {
       da, a: rete.luoghi[tappa.id], mezzo: tappa.mezzo, meta: trattaNelGiro(rete, tappa.da, tappa.id, tappa.mezzo),
-      spostamento: prima.id === da.id ? null : { da: prima, a: da, km: distanzaKm(prima, da) },
+      spostamento: prima.id === da.id ? null : { da: prima, a: da, km: distanzaKm(prima, da), interno: stessaCitta(prima, da) },
     };
   });
   const [partenza, ultima] = [tappe[0].id, tappe[tappe.length - 1].id].map((id) => rete.luoghi[id]);
@@ -346,7 +351,7 @@ function giorniASettimana(meta) {
 }
 
 // Il viaggio in numeri, oltre ai totali. Cio' che i dati non dicono resta fuori o e' segnato come minimo.
-export function statisticheGiro(rete, tappe) {
+export function statisticheGiro(rete, tappe, ancheInterni = false) {
   const { tratte } = riepilogoGiro(rete, tappe);
   const note = tratte.filter((t) => t.meta);
   const perMezzo = ["aereo", "treno"].map((mezzo) => {
@@ -365,7 +370,7 @@ export function statisticheGiro(rete, tappe) {
   const piuLunga = note.reduce((m, t) => ((t.meta.km || 0) > (m?.meta.km || 0) ? t : m), null);
   const conGiorni = note.map((t) => ({ ...t, giorni: giorniASettimana(t.meta) })).filter((t) => t.giorni !== null && t.giorni < 7);
   const menoFrequente = conGiorni.reduce((m, t) => (!m || t.giorni < m.giorni ? t : m), null);
-  const spostamenti = tratte.map((t) => t.spostamento).filter(Boolean);
+  const spostamenti = tratte.map((t) => t.spostamento).filter((s) => s && (ancheInterni || !s.interno));
   return {
     perMezzo,
     paesi: [...new Set(luoghi.map((l) => l.paese))],

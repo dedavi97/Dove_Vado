@@ -79,6 +79,7 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - aerei e treni in una lista sola, nome della tappa come città, ricerca e filtro per mezzo;
 - nomi sulla mappa: aumentano ingrandendo, non si sovrappongono, evitano le mete, restano al loro posto;
 - torna a casa sui dati veri: i gruppi non si sovrappongono;
+- spostamenti: dentro la stessa città non contano, tra città diverse sì, e l'opzione li riaccende;
 - ultima tappa sui dati veri: da ogni meta il diretto verso casa esiste, chi ha un volo attivo c'è sempre, valgono raggio e vicinanza;
 - statistiche: tornano con i totali, la tratta più rara, frequenze sconosciute mai zero;
 - opzioni: distanza tra stazione e aeroporto sul caso vero Udine-Trieste, luogo proposto, treni rari, ordine, quanti nomi;

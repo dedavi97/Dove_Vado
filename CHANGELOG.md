@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.17 · 31 dicembre 2026
+
+Versione di prova: una schermata più ordinata.
+
+- Da telefono le mete si vedono subito. La domanda, per esempio "Dove vai da Tbilisi?", è il titolo del pannello, e i comandi stanno in due righe.
+- L'itinerario è più corto: una riga per tratta. Toccala per vedere compagnie e giorni. A viaggio completo è già tutto aperto.
+- La ricerca tra le mete è dietro alla lente. Toccando i nomi in alto rivedi l'itinerario.
+- Lo spostamento tra aeroporto e stazione è segnato solo se cambi città, come da Trieste a Udine. Da Malpensa a Milano non più, perché a Milano ci stai andando comunque. In Opzioni puoi rimetterlo.
+
 ## 0.7.0-treni.16 · 31 dicembre 2026
 
 Versione di prova: scegliere l'ultima tappa sapendo che da lì si torna.

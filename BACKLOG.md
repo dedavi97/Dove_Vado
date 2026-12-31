@@ -14,6 +14,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 | 24 | 2026-12-29 | Progetto | Decisione | In discussione | - | Rapporto con Dove_Arrivo. |
 | 25 | 2026-12-29 | Progetto | Decisione | In discussione | - | Nome del progetto. |
 | 28 | 2026-12-29 | Progetto | Decisione | In discussione | G | Autobus a lunga percorrenza. Idea di Davide, da valutare dopo i treni. |
+| 46 | 2026-12-31 | Sito | Funzione | Aperto, dopo gli autobus (28) | G | Spostamenti scritti a mano: noleggio, passaggio, autobus privato, bici, qualunque cosa. L'utente mette un nome e la tappa d'arrivo, il sito li disegna sulla mappa e li mette nell'itinerario. Da decidere: arrivo solo tra i luoghi già noti o anche un punto qualsiasi, durata e km facoltativi. Idea di Davide. |
 | 29 | 2026-12-29 | Dati | Verifica | Aperto | P | Aeroporti che oggi fanno città da soli ma servono una città vicina: Hahn (Francoforte), Shannon (Limerick), Billund, East Midlands. Da rivedere con i treni in `dati/correzioni_citta.json`. |
 | 26 | 2026-12-29 | Sito | Decisione | In discussione | G | Revamp grafico, a parte e dopo i treni. |
 | 1 | 2026-11-01 | Dati | Verifica | Aperto, tocca a Davide | P | Controllare le rotte di Torino nell'allegato del report sul PC di casa. Non blocca la 0.1.0. |
@@ -27,6 +28,8 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 48 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.17 | M | Schermata riordinata: la domanda fa da titolo, comandi su due righe, itinerario a una riga per tratta, mete subito in vista da telefono. Richiesta di Davide. |
+| 47 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.17 | P | Spostamento tra aeroporto e stazione segnato solo tra città diverse, con un'opzione per vederlo sempre. Dubbio di Davide. |
 | 45 | 2026-12-31 | Sito | Funzione | Chiuso in 0.7.0-treni.16 | M | Filtro "Ultima tappa": solo mete da cui poi c'è un diretto per casa o vicino, al posto del gruppo "Con una tappa in mezzo". Richiesta di Davide. |
 | 44 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.15 | P | Barra di scorrimento sottile. Richiesta di Davide. |
 | 43 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.14 | P | Ritorni con una tappa leggibili a colpo d'occhio, in lista e sulla mappa. Richiesta di Davide. |

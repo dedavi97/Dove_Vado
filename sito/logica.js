@@ -238,7 +238,7 @@ export function leggiChangelog(testo) {
 
 export const IMPOSTAZIONI_INIZIALI = {
   raggio: 150, vicino: 50, puntoProposto: "mete", durata: 0, minimoGiorni: 4,
-  stagionali: true, ordine: "importanza", ricordaMezzo: false, abitanti: 50000, nomi: "normali",
+  stagionali: true, ordine: "importanza", ricordaMezzo: false, abitanti: 50000, nomi: "normali", spostamentiCitta: false,
 };
 // Cosa puo' valere ogni impostazione: [minimo, massimo] per i cursori, a passi di 10 km, o l'elenco delle scelte.
 const CURSORI = { raggio: [0, 400], vicino: [10, 150] };
@@ -251,6 +251,7 @@ const SCELTE = {
   ricordaMezzo: [true, false],
   abitanti: [0, 20000, 50000, 200000],
   nomi: ["nessuno", "pochi", "normali", "tanti"],
+  spostamentiCitta: [true, false], // anche quelli dentro la stessa citta'
 };
 const CHIAVE_IMPOSTAZIONI = "dove_volo_impostazioni";
 

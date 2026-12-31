@@ -9,7 +9,7 @@ import {
   testoDurata, testoGiorni, testoKm, testoMete, testoStato, testoTotale, testoTratte, testoVicino, treniTroppoLunghi,
 } from "../sito/logica.js";
 import {
-  cercaLuoghi, controllaTreni, creaRete, gruppiRitorno, portanoACasa, meteDaLuogo, meteInsieme, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
+  cercaLuoghi, controllaTreni, creaRete, gruppiRitorno, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
   modiDiretti, testoFrequenza, testoLuogo, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 import { controllaNomi, scegliNomi } from "../sito/nomi.js";
@@ -846,6 +846,18 @@ test("torna a casa, dati veri: i gruppi non si sovrappongono e coprono tutto", (
   // Da Milano citta' tornare a Linate e' tornare a casa, anche con il raggio a zero.
   const milano = Object.values(rete.luoghi).find((l) => l.tipo === "citta" && l.nome === "Milano").id;
   assert.ok(ritorniDa(rete, "OTP", milano, { raggio: 0 }).gruppi.aereo.some((m) => m.id === "MXP"));
+});
+
+test("spostamenti: dentro la stessa citta' non si segnano, tra citta' diverse si'", () => {
+  const rete = reteVera();
+  const citta = (nome) => Object.values(rete.luoghi).find((l) => l.tipo === "citta" && l.nome === nome);
+  assert.ok(stessaCitta(rete.luoghi.MXP, citta("Milano")));
+  assert.ok(!stessaCitta(rete.luoghi.TRS, citta("Udine")));
+  assert.ok(!stessaCitta(rete.luoghi.BGY, citta("Milano")), "Bergamo e' una citta' a se'");
+  const milano = citta("Milano").id;
+  const tappe = [{ id: "OTP", mezzo: null, da: null }, { id: "MXP", mezzo: "aereo", da: "OTP" }, { id: citta("Torino").id, mezzo: "treno", da: milano }];
+  assert.equal(statisticheGiro(rete, tappe).spostamenti.quanti, 0);
+  assert.equal(statisticheGiro(rete, tappe, true).spostamenti.quanti, 1);
 });
 
 test("ultima tappa, dati veri: da ogni meta trovata un diretto porta davvero a casa o nel raggio", () => {

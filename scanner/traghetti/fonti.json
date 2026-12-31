@@ -1,0 +1,15 @@
+[
+  {"id": "fi", "da_autobus": "fi", "nome": "Finlandia (Tallink Silja, Viking Line)"},
+  {"id": "se", "da_treni": "se", "nome": "Svezia (Gotland)"},
+  {"id": "dk", "da_treni": "dk", "nome": "Danimarca (Bornholm)"},
+  {"id": "no", "da_autobus": "no", "nome": "Norvegia (Hurtigruten, Havila, Fjord Line)", "solo_andata": ["Hurtigruten", "Havila"]},
+  {"id": "gb-scozia", "da_autobus": "gb-scozia", "nome": "Scozia (CalMac, NorthLink)"},
+  {"id": "gr", "da_treni": "gr", "nome": "Grecia (isole e Adriatico)"},
+  {"id": "de", "da_treni": "de-delfi", "nome": "Germania (Mare del Nord)"},
+  {"id": "es-fred-olsen", "paese": "ES", "nome": "Fred. Olsen Express", "url": "https://api.transitous.org/gtfs/es_Ferry-Fred.Olsen.gtfs.zip", "licenza": "non indicata", "pagina": "https://www.fredolsen.es/"},
+  {"id": "fr-brittany", "paese": "FR", "nome": "Brittany Ferries", "url": "https://api.transitous.org/gtfs/fr_horaires-des-traversees-brittany-ferries.gtfs.zip", "licenza": "Licence Ouverte 2.0", "pagina": "https://transport.data.gouv.fr/datasets/horaires-des-traversees-brittany-ferries"},
+  {"id": "fr-transmanche", "paese": "FR", "nome": "Transmanche Ferries", "url": "https://api.transitous.org/gtfs/fr_transmanche-ferries.gtfs.zip", "licenza": "Licence Ouverte 2.0", "pagina": "https://transport.data.gouv.fr/datasets/transmanche-ferries"},
+  {"id": "fr-corsica", "paese": "FR", "nome": "Corsica Ferries", "url": "https://api.transitous.org/gtfs/fr_programme-des-rotations-corsica-ferries.gtfs.zip", "licenza": "Licence Ouverte 2.0", "pagina": "https://transport.data.gouv.fr/datasets/programme-des-rotations-corsica-ferries"},
+  {"id": "it-toremar", "paese": "IT", "nome": "Toremar", "url": "https://api.transitous.org/gtfs/it_Toscana-Toremar.gtfs.zip", "licenza": "non indicata", "pagina": "https://www.toremar.it/"},
+  {"id": "pl-polsca", "paese": "PL", "nome": "POLSCA Baltic Ferries", "url": "https://api.transitous.org/gtfs/pl_POLSCA-Baltic-Ferries.gtfs.zip", "licenza": "CC BY 4.0", "pagina": "https://polsca.pl/"}
+]

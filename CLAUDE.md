@@ -19,7 +19,7 @@ Ponte tra il PC di casa e quello di lavoro: qui c'è tutto ciò che serve per la
 
 ## Il progetto
 
-Sito per costruire viaggi multi-tratta con voli e treni diretti in Europa. Esempio: parto da Torino e la mappa mostra le mete dirette; scelgo Bucarest, poi Tbilisi; con "Ultima tappa" vedo solo le mete da cui poi si torna; "Torna a casa" mostra i ritorni a Torino o entro X km (Malpensa); alla fine il riepilogo con compagnie, giorni e statistiche. La tappa è un posto in cui si va, non uno scalo.
+Sito per costruire viaggi multi-tratta con voli, treni, autobus e traghetti diretti in Europa. Esempio: parto da Torino e la mappa mostra le mete dirette; scelgo Bucarest, poi Tbilisi; con "Ultima tappa" vedo solo le mete da cui poi si torna; "Torna a casa" mostra i ritorni a Torino o entro X km (Malpensa); alla fine il riepilogo con compagnie, giorni e statistiche. La tappa è un posto in cui si va, non uno scalo.
 
 **Nella v1:** qualsiasi aeroporto di partenza; per ogni tratta compagnie, voli a settimana e giorni; stagionali tratteggiate, con periodo se noto; raggio di ritorno impostabile (default 150 km).
 
@@ -63,6 +63,8 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `scanner/treni/` | Treni: `fonti.json` (elenco e licenze), `scarica.py`, `leggi_gtfs.py`, `luoghi.py` (stazione > città), `analisi.py` (coppie e treni spezzati), `frequenza.py` (ogni quanto passa), `costruisci.py`, `differenze.py` |
 | `dati/autobus.json` | I collegamenti diretti in autobus. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py`, con tipo `dove_volo_autobus` |
 | `scanner/autobus/` | Autobus: `fonti.json`, `linee_note.json` (linee scritte a mano, con fonte e data) e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
+| `dati/traghetti.json` | I collegamenti diretti in traghetto. Lato Python solo da `scanner/treni/file_treni.py`, con tipo `dove_volo_traghetti` |
+| `scanner/traghetti/` | Traghetti: `fonti.json`, `porti.json` (porto > città), `linee_note.json` (linee di OpenStreetMap scelte a mano) e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
 | `scanner/fonti.py` | Download e cache |
 | `scanner/area.py` | Aeroporti dell'area, eliporti, alias `MLH` |
 | `scanner/settimana.py` | Ricostruzione della settimana |
@@ -83,7 +85,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 
 - Aprire il sito: `Apri_Sito.bat`.
 - Sfondo della mappa: `tools\Prepara_Mappa.bat`, serve di rado.
-- Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze, `--solo-treni` e `--solo-autobus` aggiornano solo quelli (circa un minuto a file già scaricati).
+- Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze, `--solo-treni`, `--solo-autobus` e `--solo-traghetti` aggiornano solo quelli (circa un minuto a file già scaricati).
 - Rifare i gruppi di aeroporti dopo una modifica alle correzioni: `Rifai_Citta.bat`. Non scarica le rotte e non pubblica.
 - Test automatici: `Esegui_Test.bat`. Scanner e test Python usano solo la libreria standard; i test del sito richiedono Node e vengono saltati se manca.
 - Prova del sito in Chrome: `Prova_Sito.bat`, circa 30 secondi. A ogni versione che tocca il sito va eseguita e le schermate vanno guardate. Opzioni: `tel`, `pc`, `--solo ritorno`.
@@ -192,7 +194,7 @@ Formato di un volo nei file giornalieri: `[meta, compagnia, numero, partenza, ar
 
 Tema scuro, mobile first, font Inter (codici IATA in JetBrains Mono), touch target di almeno 44 px. Colori come variabili CSS, un colore = un significato:
 - sfondo `#0E1116`, superfici `#161B22`, bordi `#2A313C`, testo `#E6EDF3`, secondario `#9AA4B2`
-- blu `#4FA3FF` = rotta aerea attiva; rosa `#F07FC4` = treno; giallo `#F5E04B` = autobus
+- blu `#4FA3FF` = rotta aerea attiva; rosa `#F07FC4` = treno; giallo `#F5E04B` = autobus; viola `#B18CFF` = traghetto
 - azzurro `#A9D2FF`, rosa `#F9C2E2` e giallo `#FBF2B0` chiari = aeroporti, stazioni e fermate da cui partire, o fuori raggio. Non grigi: a Davide si confondevano con i nomi delle città
 - arancio `#F2A33A` tratteggiato = stagionale o annunciata
 - bianco spesso = tratte già nel giro
@@ -328,6 +330,18 @@ Fatti sul ramo `feature/autobus`, uniti in `main` con la 0.8.0 il 31 dicembre 20
 - Autobus gialli a rombo, linea appena curva dalla parte opposta all'aereo, così non copre quella del treno. In lista si legge "Bus": "Autobus" non ci sta.
 - La navetta per l'aeroporto della città in cui si è già sta in fondo alla lista (`meteInsieme`), altrimenti da Londra le prime mete erano Gatwick e Heathrow.
 - In Ucraina molte linee sono di singole persone: `nomeAzienda` scrive "Operatore locale" al posto del nome.
+
+## Traghetti
+
+Fatti sul ramo `feature/traghetti`, uniti in `main` con la 0.9.0 il 31 dicembre 2026.
+
+- **Quali (Davide: "non quelli brevi, roba internazionale o grossa"):** da 50 km in su, e da 15 km tra due paesi (Calais-Dover). Valori in `scanner/traghetti/costruisci.py`.
+- **Orari veri** da 13 fonti. **Il resto da OpenStreetMap** (ODbL): 225 linee scelte a mano in `linee_note.json`, senza giorni e a volte senza durata. Dopo un anno lo scanner avvisa di ricontrollarle.
+- **Niente controllo a campione (Davide):** basta l'avviso nel sito.
+- **Ottava voce di una meta:** 1 = solo d'estate, con i giorni vuoti. Nel sito è trattata come `stagionale`. Si ottiene leggendo gli stessi file a luglio: il prossimo, o quello scorso per chi non pubblica così avanti.
+- **Porti:** `porti.json` lega il porto alla città. Un porto lontano da una città ha codice `p-…`. Coordinate precise: Hoek van Holland ed Europoort si confondevano.
+- **Sito:** viola a triangolo, in lista "Nave". Il mezzo si aggiunge in `TERRA` di `sito/rete.js`. Il gruppo "Traghetto diretto" nel ritorno c'è solo se la partenza ha un porto. Nessuna soglia sugli abitanti.
+- **Trappole:** Hurtigruten e Havila pubblicano solo il verso nord (`solo_andata`, il ritorno si aggiunge senza durata né giorni); Åland ha codice AX e va trattata come FI; Corsica Ferries a dicembre non ha orari; Baleària esclusa, file scaduto a marzo 2025.
 
 ## Trappole
 

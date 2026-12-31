@@ -36,6 +36,12 @@ export const NOMI_ITALIANI = {
   "Schaffhausen": "Sciaffusa", "Speyer": "Spira", "The Hague": "L'Aia",
   "Monaco": "Principato di Monaco", "Zaragoza": "Saragozza", "Koper": "Capodistria",
   "Muenster": "Münster",
+  // Porti e isole
+  "Piraeus": "Pireo", "Patras": "Patrasso", "Thira": "Santorini", "Kefallinia": "Cefalonia", "Mytilene": "Mitilene", "Syros Island": "Syros",
+  "Ikaria Island": "Ikaria", "Astypalaia Island": "Astypalaia", "Kasos Island": "Kasos", "Naxos, Cyclades Islands": "Naxos",
+  "Durrës": "Durazzo", "Vlorë": "Valona", "Sarandë": "Saranda", "Famagusta": "Famagosta", "Dunkirk": "Dunkerque", "Elba Island": "Isola d'Elba",
+  "Isles Of Scilly": "Isole Scilly", "Coll Island": "Coll", "Colonsay Island": "Colonsay", "Tiree, Inner Hebrides": "Tiree",
+  "Santa Cruz De La Palma": "Santa Cruz de La Palma", "San Sebastian de la Gomera": "San Sebastián de La Gomera",
 };
 
 // Citta' con piu' aeroporti: si mostra quale. Un test sui dati veri controlla che nessun nome resti doppio.
@@ -204,6 +210,7 @@ export function testoStato(meta) {
     if (!meta.stagionaleWiki && !periodo) return "";
     return ["stagionale, vola adesso", periodo].filter(Boolean).join(", ");
   }
+  if (meta.mezzo === "traghetto") return "stagionale, di solito d'estate";
   if (periodo) return `stagionale, ${periodo}`;
   return meta.vistaUltima ? `stagionale, vista il ${testoData(meta.vistaUltima)}` : "stagionale";
 }
@@ -248,7 +255,7 @@ const CURSORI = { raggio: [0, 400], vicino: [10, 150] };
 const SCELTE = {
   puntoProposto: ["mete", "vicinanza"],
   durata: [0, 2, 4, 6, 10], // ore; 0 = nessun limite: con 6 Venezia-Salisburgo si vedeva e il ritorno no
-  minimoGiorni: [1, 4, 12, 20], // giorni con un treno o un autobus su 28
+  minimoGiorni: [1, 4, 12, 20], // giorni con un treno, un autobus o un traghetto su 28
   stagionali: [true, false],
   ordine: ["importanza", "durata", "nome"],
   ricordaMezzo: [true, false],
@@ -302,8 +309,8 @@ export function filtraMete(mete, filtri) {
     if (filtri.testo && !normalizza(`${meta.citta} ${meta.id} ${nomePaese(meta.paese)}`).includes(normalizza(filtri.testo))) return false;
     if (meta.piccola && !filtri.testo) return false; // cercando si trovano anche le citta' piccole
     if (filtri.paese && meta.paese !== filtri.paese) return false;
-    if (meta.mezzo !== "aereo") return !troppoLunga(meta, filtri.durata);
-    return meta.stato === "attiva" ? filtri.attive : filtri.stagionali;
+    if (meta.stato !== "attiva") return filtri.stagionali && !troppoLunga(meta, filtri.durata);
+    return meta.mezzo === "aereo" ? filtri.attive : !troppoLunga(meta, filtri.durata);
   });
 }
 

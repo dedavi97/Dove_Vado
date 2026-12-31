@@ -77,6 +77,10 @@ Serve solo Python, con orari finti:
 | Lettura | Autobus di città scartati subito, file nazionali in comune con i treni |
 | File vero | Collegamenti di controllo nei due versi, Lux Express nei Baltici, Berna-Zurigo assente e Belgrado-Niš solo con la linea interna, solo città dell'area |
 
+## Traghetti: `test_traghetti.py`
+
+Serve solo Python, con orari finti: tratte corte dentro un paese fuori e tra due paesi dentro, porto legato alla città giusta, navi solo estive, linee scritte a mano senza giorni, ritorni aggiunti dove la fonte ha solo l'andata. Sul file vero: collegamenti di controllo e solo luoghi dell'area.
+
 ## Sito: `sito.test.mjs`
 
 Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete.js` e `sito/nomi.js`, senza browser:
@@ -100,6 +104,7 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - opzioni: distanza tra stazione e aeroporto sul caso vero Udine-Trieste, luogo proposto, treni rari, ordine, quanti nomi;
 - senza il file dei treni, o con un file rotto, restano i soli aerei;
 - autobus: luoghi uniti a quelli dei treni, città piccole nascoste e contate ma trovate dalla ricerca, frequenza e durata vuote e mai zero, ritorno a casa anche in un paesino, ognuno dei due file può mancare, e sui dati veri Tallinn-Riga, Milano e la velocità di "Ultima tappa";
+- traghetti: porti uniti alle città, navi estive come le stagionali, durata e giorni vuoti e mai zero, il file può mancare, e i casi veri;
 - changelog letto dal file vero, con frase e voci separate, impostazioni salvate, rovinate o senza memoria;
 - il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.
 
@@ -115,8 +120,9 @@ Si avvia con `Prova_Sito.bat` e dura circa 30 secondi. Serve Node 22 o più nuov
 | `ritorno` | Scelta, riepilogo, Cambia, Annulla, Ricomincia e Riprendi, tappa tolta senza inventare tratte |
 | `opzioni` | Le opzioni hanno effetto, le schede si aprono, nelle Novità è aperta solo l'ultima versione, la mappa non si sposta |
 | `autobus` | Partenza in autobus, avviso sulle città nascoste, limite tolto dalle Opzioni, viaggio chiuso |
-| `senza_autobus` | Senza il file degli autobus restano aerei e treni |
-| `senza_terra` | Senza i file di treni e autobus resta il sito con i soli aerei |
+| `traghetti` | Partenza da un porto, solo traghetti, viaggio chiuso, Genova |
+| `senza_autobus` | Senza il file degli autobus restano gli altri mezzi |
+| `senza_terra` | Senza i file di treni, autobus e traghetti resta il sito con i soli aerei |
 
 In ogni scenario: nessun errore nella pagina, niente che scorra di lato, pulsanti di almeno 44 px.
 

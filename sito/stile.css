@@ -11,9 +11,11 @@
   --attiva: #4FA3FF;
   --treno: #F07FC4;
   --autobus: #F5E04B;
+  --traghetto: #B18CFF;
   --attiva-chiaro: #A9D2FF; /* aeroporti e stazioni non ancora collegati al viaggio: non grigi, o si confondono coi nomi */
   --treno-chiaro: #F9C2E2;
   --autobus-chiaro: #FBF2B0;
+  --traghetto-chiaro: #D9C8FF;
   --stagionale: #F2A33A;
   --ritorno: #3DD68C;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -147,14 +149,17 @@ a { color: var(--testo); }
 .icona-aereo { color: var(--attiva); }
 .icona-treno { color: var(--treno); }
 .icona-autobus { color: var(--autobus); }
+.icona-traghetto { color: var(--traghetto); }
 
-/* Il segno del mezzo: stessa grandezza, l'aereo tondo, il treno quadrato e l'autobus a rombo, come sulla mappa */
+/* Il segno del mezzo: stessa grandezza, l'aereo tondo, il treno quadrato, l'autobus a rombo e il traghetto a triangolo, come sulla mappa */
 .tessera { display: flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; }
 .tessera-aereo { border-radius: 50%; background: rgb(79 163 255 / 0.16); }
 .tessera-treno { border-radius: 8px; background: rgb(240 127 196 / 0.16); }
 .tessera-autobus { position: relative; }
 .tessera-autobus::before { position: absolute; inset: 3px; border-radius: 5px; background: rgb(245 224 75 / 0.16); transform: rotate(45deg); content: ""; }
 .tessera-autobus .icona { position: relative; width: 16px; height: 16px; }
+.tessera-traghetto { align-items: flex-end; padding-bottom: 5px; background: rgb(177 140 255 / 0.24); clip-path: polygon(50% 0, 100% 96%, 0 96%); }
+.tessera-traghetto .icona { width: 15px; height: 15px; }
 
 .giro-totale { margin: 0; padding: 0 12px 10px 42px; color: var(--secondario); font-size: 13px; }
 
@@ -196,6 +201,10 @@ a { color: var(--testo); }
 .icona-mappa-autobus::before { position: absolute; inset: 1px; border: 2px solid var(--testo); border-radius: 4px; background: var(--sfondo); transform: rotate(45deg); content: ""; }
 .icona-mappa-autobus.icona-mappa-ritorno::before { border-color: var(--ritorno); }
 .icona-mappa-autobus .icona { position: relative; width: 13px; height: 13px; }
+.icona-mappa.icona-mappa-traghetto { align-items: flex-end; padding-bottom: 3px; border: 0; border-radius: 0; background: var(--testo); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.icona-mappa-traghetto::before { position: absolute; inset: 4px 4px 2px; background: var(--sfondo); clip-path: polygon(50% 0, 100% 100%, 0 100%); content: ""; }
+.icona-mappa.icona-mappa-traghetto.icona-mappa-ritorno { background: var(--ritorno); }
+.icona-mappa-traghetto .icona { position: relative; width: 11px; height: 11px; }
 .icona-mappa-ritorno { border-color: var(--ritorno); }
 .icona-mappa .icona { width: 14px; height: 14px; }
 
@@ -219,6 +228,8 @@ a { color: var(--testo); }
 .linea-treno { border-top-color: var(--treno); }
 .linea-autobus { border-top-color: var(--autobus); }
 .linea-autobus::after { position: absolute; top: -5px; left: 5px; width: 8px; height: 8px; background: var(--autobus); transform: rotate(45deg); content: ""; }
+.linea-traghetto { border-top-color: var(--traghetto); }
+.linea-traghetto::after { position: absolute; top: -6px; left: 4px; width: 10px; height: 9px; background: var(--traghetto); clip-path: polygon(50% 0, 100% 100%, 0 100%); content: ""; }
 .linea-attiva::after, .linea-treno::after { position: absolute; top: -5px; left: 5px; width: 8px; height: 8px; background: var(--treno); content: ""; }
 .linea-chiara { border-top-color: transparent; }
 .linea-chiara::before, .linea-chiara::after { position: absolute; top: -5px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--attiva-chiaro); content: ""; }
@@ -306,14 +317,15 @@ a { color: var(--testo); }
 .buco-scelte { display: flex; flex-wrap: wrap; gap: 6px; }
 .buco-scelte .azione { padding: 0 12px; font-size: 13px; }
 .buco-scelta { display: inline-flex; align-items: center; gap: 6px; }
-.mezzi { display: flex; flex: none; gap: 6px; padding: 0 12px 8px; }
+.mezzi { display: flex; flex-wrap: wrap; flex: none; gap: 5px; padding: 0 12px 8px; }
 .mezzo {
   display: inline-flex;
-  flex: none;
+  flex: 1 0 auto;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 4px;
   min-height: var(--tocco);
-  padding: 0 11px;
+  padding: 0 7px;
   border: 1px solid var(--bordo);
   border-radius: 22px;
   background: none;
@@ -423,7 +435,7 @@ a { color: var(--testo); }
   cursor: pointer;
 }
 .scelta-mezzo .icona { width: 15px; height: 15px; }
-.scelta-mezzo .quante { flex-basis: 100%; text-align: center; }
+.scelta-mezzo .nome-mezzo { flex-basis: 100%; text-align: center; } /* con cinque voci icona e nome non stanno su una riga */
 .scelta-mezzo button[aria-pressed="true"] { background: var(--bordo); color: var(--testo); }
 .scelta-mezzo button:focus-visible { outline-offset: -2px; }
 .quante { color: var(--secondario); font-size: 12px; font-weight: 500; }
@@ -556,6 +568,7 @@ a { color: var(--testo); }
 .striscia-tratta { display: flex; flex: 1; align-items: center; min-width: 0; color: var(--attiva); }
 .striscia-treno { color: var(--treno); }
 .striscia-autobus { color: var(--autobus); }
+.striscia-traghetto { color: var(--traghetto); }
 .striscia-stagionale { color: var(--stagionale); }
 .striscia-tratta::before, .striscia-tratta::after { flex: 1; min-width: 4px; border-top: 2px solid currentColor; content: ""; }
 .striscia-stagionale::before, .striscia-stagionale::after { border-top-style: dashed; }

@@ -1,15 +1,16 @@
-// Aerei, treni e autobus insieme: i luoghi, da dove si riparte, le mete, il giro. Senza mappa e senza pagina.
+// Aerei, treni, autobus e traghetti insieme: i luoghi, da dove si riparte, le mete, il giro. Senza mappa e senza pagina.
 //
-// Un luogo e' un aeroporto (codice IATA) o una citta' con treni o autobus (stesso codice nei due file). Una tappa del giro e'
-//   { id: dove arrivo, mezzo: "aereo" | "treno" | "autobus" | null, da: da dove parto per arrivarci }
+// Un luogo e' un aeroporto (codice IATA) una citta' con treni, autobus o traghetti (stesso codice in tutti i file) o un porto. Una tappa del giro e'
+//   { id: dove arrivo, mezzo: "aereo" | "treno" | "autobus" | "traghetto" | null, da: da dove parto per arrivarci }
 // La partenza ha mezzo null. Se ce l'ha una tappa successiva, la tratta e' da scegliere: il sito non la inventa mai.
 // `da` puo' essere diverso dalla tappa prima: atterro a Malpensa e prendo il treno a Milano. In mezzo c'e' uno spostamento.
 import { cercaAeroporti, contaPartenze, distanzaKm, meteDa, NOMI_ITALIANI, nomeCitta, nomePaese, normalizza, puntiArco } from "./logica.js";
 
-// I mezzi di terra hanno lo stesso formato e le stesse regole; cambiano il file e le parole.
+// I mezzi di terra, traghetti compresi, hanno lo stesso formato e le stesse regole; cambiano il file e le parole.
 export const TERRA = {
   treno: { tipo: "dove_volo_treni", tanti: "treni", uno: "il treno", dei: "dei treni" },
   autobus: { tipo: "dove_volo_autobus", tanti: "autobus", uno: "l'autobus", dei: "degli autobus" },
+  traghetto: { tipo: "dove_volo_traghetti", tanti: "traghetti", uno: "il traghetto", dei: "dei traghetti" },
 };
 const VERSIONE_TERRA = 1;
 export const VICINO_KM = 50; // quanto lontano cercare stazioni e aeroporti
@@ -51,7 +52,7 @@ export function controllaTerra(file, mezzo) {
   return valido ? file : null;
 }
 
-// `file`: { treno, autobus }, ognuno puo' mancare. `abitantiAutobus`: sotto questa soglia una citta' si vede in autobus solo cercandola.
+// `file`: { treno, autobus, traghetto }, ognuno puo' mancare. `abitantiAutobus`: sotto questa soglia una citta' si vede in autobus solo cercandola.
 export function creaRete(dati, file = {}, minimoGiorni = MINIMO_GIORNI, abitantiAutobus = 0) {
   const mezzi = ["aereo", ...Object.keys(TERRA).filter((mezzo) => file[mezzo])];
   const partenze = contaPartenze(dati);
@@ -63,7 +64,7 @@ export function creaRete(dati, file = {}, minimoGiorni = MINIMO_GIORNI, abitanti
   const luogoDi = {};
   const codiceDi = {};
   const perNome = {};
-  for (const [codice, c] of Object.entries({ ...file.treno?.citta, ...file.autobus?.citta })) {
+  for (const [codice, c] of Object.entries(Object.assign({}, ...Object.keys(TERRA).map((mezzo) => file[mezzo]?.citta)))) {
     const iata = c.aeroporto || (codice[0] === "a" ? codice.slice(1) : null);
     const id = iata && luoghi[iata] ? iata : codice;
     luogoDi[codice] = id;
@@ -142,12 +143,12 @@ export function nomeFermata(rete, id) {
 
 function meteViaTerra(rete, id, mezzo, righe = rete.terra[mezzo]?.da[id] || []) {
   const { luoghi } = rete;
-  return righe.map(([codice, veloce, frequente, km, aziende, , giorniSu28]) => {
+  return righe.map(([codice, veloce, frequente, km, aziende, , giorniSu28, estiva]) => {
     const luogo = luoghi[rete.luogoDi[codice]];
     const nomi = [...new Set(aziende.map((i) => nomeAzienda(rete.terra[mezzo].file.aziende[i])))];
     return {
       id: luogo.id, mezzo, citta: nomeFermata(rete, luogo.id), paese: luogo.paese, lat: luogo.lat, lon: luogo.lon,
-      stato: "attiva", km, durata: frequente, veloce, compagnie: nomi.map((nome) => ({ nome })),
+      stato: estiva ? "stagionale" : "attiva", km, durata: frequente, veloce, compagnie: nomi.map((nome) => ({ nome })),
       voliSett: null, giorni: null, periodo: null, stagionaleWiki: false, giorniSu28, abitanti: luogo.abitanti || 0,
       piccola: piccola(rete, luogo, mezzo),
     };
@@ -200,6 +201,7 @@ export function puntiDiPartenza(rete, id, mezzo, raggio = VICINO_KM, proposto = 
 export function perCheNulla(rete, id, mezzo, raggio) {
   if (mezzo === "aereo") return `Nessun aeroporto con voli diretti entro ${raggio} km.`;
   const stato = rete.terra[mezzo].file.copertura[rete.luoghi[id].paese];
+  if (mezzo === "traghetto") return `Nei nostri dati non ci sono porti con traghetti diretti entro ${raggio} km.`; // molti paesi non hanno il mare
   if (stato === "senza ferrovie") return "Qui non ci sono ferrovie.";
   if (!stato || stato === "assente") return `Dati ${TERRA[mezzo].dei} non disponibili per questo paese.`;
   return `Nei nostri dati non ci sono ${mezzo === "treno" ? "stazioni con treni" : "fermate con autobus"} diretti entro ${raggio} km.`;
@@ -317,9 +319,9 @@ function versoCasa(rete, partenza, raggio) {
   for (const r of rete.dati.rotte) if (r.stato !== "nascosta") aggiungi(r.da, r.a, "aereo", r.durata_min, r.stato === "attiva");
   for (const [mezzo, { da: daLuogo }] of Object.entries(rete.terra)) {
     for (const [da, righe] of Object.entries(daLuogo)) {
-      for (const [codice, , frequente] of righe) {
+      for (const [codice, , frequente, , , , , estiva] of righe) {
         const a = rete.luogoDi[codice];
-        if (casa.has(a) || !piccola(rete, rete.luoghi[a], mezzo)) aggiungi(da, a, mezzo, frequente, true);
+        if (casa.has(a) || !piccola(rete, rete.luoghi[a], mezzo)) aggiungi(da, a, mezzo, frequente, !estiva);
       }
     }
   }
@@ -462,13 +464,14 @@ export function testoSpostamento({ da, a, km }, mezzo, prima = false) {
   return `${inizio}, ${TERRA[mezzo]?.uno || "l'aereo"} parte da ${testoLuogo(a)}: ${km} km da fare per conto tuo.`;
 }
 
-// Gli aerei vanno ad arco, i treni dritti, gli autobus appena curvi dall'altra parte: cosi' non coprono il treno per lo stesso posto.
+// Gli aerei vanno ad arco, i treni dritti, gli autobus appena curvi dall'altra parte e i traghetti meno curvi degli aerei: cosi' non si coprono.
 export function puntiTratta(da, a, mezzo) {
   if (mezzo === "autobus") return puntiArco(da, a, 12, -0.06);
+  if (mezzo === "traghetto") return puntiArco(da, a, 12, 0.07);
   return mezzo === "treno" ? [[da.lat, da.lon], [a.lat, a.lon]] : puntiArco(da, a);
 }
 
-// Quanto spesso passa: "34 voli/sett" o "3 giorni/sett". Treni e autobus si contano a giorni. Vuoto se non si sa, mai zero.
+// Quanto spesso passa: "34 voli/sett" o "3 giorni/sett". Gli altri si contano a giorni. Vuoto se non si sa, mai zero.
 export function testoFrequenza(meta) {
   if (meta.mezzo === "aereo") return meta.voliSett ? `${meta.voliSett} ${meta.voliSett === 1 ? "volo" : "voli"}/sett` : "";
   if (meta.giorniSu28 === null) return "";

@@ -206,7 +206,7 @@ const SCENARI = {
     ok((await p.titolo()) === "Dove vai da Torino?", "la domanda parla di Torino");
     ok((await p.sullaMappa(45.2, 7.65)).inVista, "Torino e' in vista sulla mappa");
     ok((await p.sullaMappa(45.2, 7.65)).zoom < 6, "la mappa inquadra tutte le mete, non solo Torino");
-    ok((await p.quante()) === (await p.quante("aereo")) + (await p.quante("treno")) + (await p.quante("autobus")), "Tutti = Aerei + Treni + Autobus");
+    ok((await p.quante()) === (await p.quante("aereo")) + (await p.quante("treno")) + (await p.quante("autobus")) + (await p.quante("traghetto")), "Tutti = la somma dei mezzi");
     ok(!(await p.visibile("ultima-tappa")), "'Ultima tappa' non c'e' prima della seconda tappa");
     await p.foto("torino");
     await p.tocca(p.id("ricomincia"));
@@ -388,18 +388,54 @@ const SCENARI = {
     await p.foto("completo");
   },
 
+  async traghetti(p, ok) {
+    await p.vai();
+    await p.conTreni();
+    await p.tocca(p.id("mezzo-traghetto"));
+    await p.foto("partenze");
+    await p.scrivi("partenza", "Helsinki");
+    await dorme(350);
+    ok(/traghetto/.test(await p.js(`document.getElementById("suggerimenti").innerText`)), "i suggerimenti dicono dove c'e' un porto");
+    await p.tocca(`[...document.querySelectorAll(".suggerimento")].find((s) => /traghetto/.test(s.innerText))`);
+    ok((await p.titolo()) === "Dove vai da Helsinki?", "si parte in traghetto da Helsinki");
+    await p.foto("tutti");
+    await p.tocca(`document.querySelector('[data-mezzo="traghetto"]')`);
+    const mete = await p.mete();
+    ok(mete.length >= 4 && mete.every((m) => m.chiave.startsWith("traghetto")), "con 'Traghetti' restano solo i traghetti");
+    await p.tocca(`document.querySelector(".meta")`);
+    await p.foto("solo");
+    await p.tocca(`document.querySelector(".aggiungi")`);
+    await p.foto("viaggio");
+    await p.tocca(p.id("chiudi-giro"));
+    ok(/Traghetto diretto/.test(await p.js(`${p.id("lista")}.innerText`)), "c'e' il gruppo 'Traghetto diretto'");
+    await p.foto("ritorno");
+    await p.tocca(`document.querySelector(".scegli")`);
+    ok((await p.titolo()) === "Il tuo viaggio, completo", "e il viaggio si chiude");
+    await p.foto("completo");
+    await p.tocca(p.id("ricomincia"));
+    await p.tocca(p.id("mezzo-treno"));
+    await p.parti("Vienna");
+    ok(!/porti/.test(await p.js(`${p.id("avviso")}.textContent`)), "lontano dal mare non si parla di porti");
+    await p.tocca(p.id("ricomincia"));
+    await p.tocca(p.id("mezzo-traghetto"));
+    await p.parti("Genova");
+    await p.tocca(`document.querySelector('[data-mezzo="traghetto"]')`);
+    ok((await p.mete()).length >= 5, "da Genova partono i traghetti per le isole");
+    await p.foto("genova");
+  },
+
   async senza_autobus(p, ok) {
     await p.cmd("Network.setBlockedURLs", { urls: ["*autobus.json*"] });
     await p.vai();
     await p.conTreni();
     ok(!(await p.visibile("mezzo-autobus")) && await p.visibile("mezzo-treno"), "manca solo l'autobus");
     await p.parti("TRN");
-    ok((await p.quante()) === (await p.quante("aereo")) + (await p.quante("treno")), "Tutti = Aerei + Treni");
+    ok((await p.quante()) === (await p.quante("aereo")) + (await p.quante("treno")) + (await p.quante("traghetto")), "Tutti = la somma dei mezzi");
     await p.foto("mete");
   },
 
   async senza_terra(p, ok) {
-    await p.cmd("Network.setBlockedURLs", { urls: ["*treni.json*", "*autobus.json*"] });
+    await p.cmd("Network.setBlockedURLs", { urls: ["*treni.json*", "*autobus.json*", "*traghetti.json*"] });
     await p.vai();
     await dorme(800);
     ok(!(await p.visibile("mezzi")), "senza treni ne' autobus non si sceglie il mezzo");
@@ -432,7 +468,7 @@ async function esegui(browser, indirizzo, formato, nome) {
     await pagina.cmd("Page.captureScreenshot", { format: "png" })
       .then(({ data }) => writeFileSync(join(SCHERMATE, `${formato}_${nome}_ERRORE.png`), Buffer.from(data, "base64"))).catch(() => {});
   }
-  const veri = pagina.errori.filter((e) => !nome.startsWith("senza_") || !/(treni|autobus)\.json|Failed to fetch/.test(e));
+  const veri = pagina.errori.filter((e) => !nome.startsWith("senza_") || !/(treni|autobus|traghetti)\.json|Failed to fetch/.test(e));
   ok(!veri.length, `errori nella pagina: ${veri.join(" | ")}`);
   await pagina.chiudi();
   return esito;

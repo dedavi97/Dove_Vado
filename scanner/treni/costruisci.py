@@ -41,13 +41,15 @@ def periodo_di_prova(oggi):
 
 
 def _archivio(cartella, fonte):
-    """Alcuni orari nazionali servono sia ai treni sia agli autobus: il file resta uno, nella cartella dei treni."""
-    return cartella.parent / "treni" / f"{fonte['da_treni']}.zip" if "da_treni" in fonte else cartella / f"{fonte['id']}.zip"
+    """Alcuni orari nazionali servono a piu' mezzi: il file resta uno, nella cartella di chi lo scarica."""
+    for mezzo in ("treni", "autobus"):
+        if f"da_{mezzo}" in fonte:
+            return cartella.parent / mezzo / f"{fonte[f'da_{mezzo}']}.zip"
+    return cartella / f"{fonte['id']}.zip"
 
 
-def _estrai(cartella, ident, archivio, inizio, tipi, estensione):
+def _estrai(uscita, ident, archivio, inizio, tipi, estensione):
     """Tiene solo i treni (o gli autobus) di un file. Se e' gia' stato fatto per lo stesso file e periodo non rifa' nulla."""
-    uscita = cartella / "estratti" / f"{ident}.json"
     if uscita.exists() and uscita.stat().st_mtime > archivio.stat().st_mtime:
         with open(uscita, encoding="utf-8") as f:
             testa = f.read(200)
@@ -62,19 +64,19 @@ def _estrai(cartella, ident, archivio, inizio, tipi, estensione):
         return f"{ident}: orario illeggibile, saltato ({type(errore).__name__}: {errore})"
 
 
-def estrai_tutto(cartella, fonti, inizio, avvisi, tipi=leggi_gtfs.TRENI, estensione=None):
+def estrai_tutto(cartella, fonti, inizio, avvisi, tipi=leggi_gtfs.TRENI, estensione=None, dove="estratti"):
     """{fonte: orario ridotto ai soli tipi di mezzo chiesti}, per le fonti che ci sono."""
-    (cartella / "estratti").mkdir(parents=True, exist_ok=True)
+    (cartella / dove).mkdir(parents=True, exist_ok=True)
     archivi = {f["id"]: _archivio(cartella, f) for f in fonti}
     presenti = [i for i, a in archivi.items() if a.exists()]
     avvisi += [f"{f['nome']}: nessun file scaricato, i suoi orari mancano." for f in fonti if f["id"] not in presenti]
     presenti.sort(key=lambda i: -archivi[i].stat().st_size)
     with ProcessPoolExecutor(6) as gruppo:
-        lavori = [gruppo.submit(_estrai, cartella, i, archivi[i], inizio, tipi, estensione) for i in presenti]
+        lavori = [gruppo.submit(_estrai, cartella / dove / f"{i}.json", i, archivi[i], inizio, tipi, estensione) for i in presenti]
         avvisi += filter(None, (x.result() for x in lavori))
     risultato = {}
     for f in fonti:
-        percorso = cartella / "estratti" / f"{f['id']}.json"
+        percorso = cartella / dove / f"{f['id']}.json"
         if f["id"] in presenti and percorso.exists():
             risultato[f["id"]] = json.loads(percorso.read_text(encoding="utf-8"))
     return risultato

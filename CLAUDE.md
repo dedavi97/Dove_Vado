@@ -81,6 +81,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `tools/test_fonti/dati_scaricati/` | File scaricati (156 MB), ignorati da git, riscaricabili |
 | `tools/test_fonti_treni/` | Treni, Tappa 1: `citta.py` e `test_fonti_treni.py`. Il resto lo prende da `scanner/treni/`; i file scaricati (1,7 GB) sono in `cache/treni/`, ignorati da git |
 | `tools/test_fonti_autobus/` | Autobus, Tappa 1: `fonti.json` e `test_fonti_autobus.py`. Usa il lettore di `scanner/treni/`; i file scaricati (400 MB) sono in `cache/autobus/` |
+| `tools/test_github/` | Controlla se le fonti rispondono dal computer su cui gira. Lo usa anche `.github/workflows/prova-fonti.yml`, una prova che non pubblica niente |
 | `tests/` | Test del progetto, vedi `tests/README.md` |
 | `tests/prova_browser.mjs` | Prova del sito in un Chrome invisibile, telefono e PC. Le schermate vanno in `tests/schermate/`, ignorate da git |
 
@@ -310,6 +311,7 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - **Stazioni negli aeroporti:** contano come la città, ma la durata si misura dalla stazione più centrale.
 - **Elron (Estonia):** gli identificativi contengono virgole, quindi le righe non si possono tagliare alla prima virgola.
 - **Finlandia:** Digitraffic risponde solo se si accettano risposte compresse.
+- **Transitous può fermarsi:** la sera del 31 dicembre 2026 rimandava ogni file a un suo indirizzo interno. Da lì arrivano 92 indirizzi su 127: senza una copia vecchia in cache si perderebbe mezza Europa. E `scarica.py` ritenta ogni file aspettando fino a un minuto.
 - **Transitous:** scaricare i file da `api.transitous.org/gtfs/`, non interrogare l'API.
 
 ## Autobus

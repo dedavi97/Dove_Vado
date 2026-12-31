@@ -24,7 +24,9 @@ Aggiornato il 31 dicembre 2026.
 
 **Da provare:** Condividi (#39), online: manca la prova di Davide da un telefono vero, soprattutto con più immagini insieme.
 
-**Prossimi, nell'ordine:** aggiornamento automatico (#54), nome nuovo e 1.0 (#25).
+**In corso:** aggiornamento automatico (#54), sul ramo `feature/aggiornamento-automatico`: si verifica se le fonti rispondono da GitHub.
+
+**Prossimi, nell'ordine:** ripartire da tutti gli aeroporti della città (#58, da decidere), nome nuovo e 1.0 (#25).
 
 **Cosa serve da Davide:** aggiornare i dati quando serve con `Aggiorna_Dati.bat`: non si aggiornano da soli.
 

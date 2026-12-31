@@ -1,0 +1,42 @@
+# Prova una tantum: da GitHub si riescono a scaricare e leggere tutte le fonti? Non pubblica niente e non cambia i dati.
+name: Prova delle fonti
+on:
+  push:
+    branches: [feature/aggiornamento-automatico]
+    paths: [".github/workflows/prova-fonti.yml", "tools/test_github/**"]
+permissions:
+  contents: read
+jobs:
+  fonti:
+    name: Le fonti rispondono?
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python tools/test_github/test_github.py
+
+  completo:
+    name: Aggiornamento completo, senza pubblicare
+    needs: fonti
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Voli, treni, autobus e traghetti
+        run: |
+          mkdir -p prova
+          for cosa in voli treni autobus traghetti; do
+            opzione=""; [ "$cosa" = voli ] || opzione="--solo-$cosa"
+            esito=0
+            /usr/bin/time -f "tempo %E, memoria %M KB" -o prova/$cosa.tempo python -X utf8 -m scanner $opzione --prova prova/$cosa.json > prova/$cosa.txt 2>&1 || esito=$?
+            cat prova/$cosa.txt prova/$cosa.tempo
+            testo=$( (cat prova/$cosa.tempo; tail -n 45 prova/$cosa.txt) | cut -c1-200 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::notice title=$cosa, esito $esito::$testo"
+          done
+          echo "::notice title=Disco::$(df -h / | tail -1), cache $(du -sh cache | cut -f1)"
+      - uses: actions/upload-artifact@v4
+        with: { name: prova, path: prova, retention-days: 7 }

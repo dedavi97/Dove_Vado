@@ -253,10 +253,12 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - "Tutti / Aerei / Treni" è sempre in vista sopra la lista, anche nel ritorno. La durata massima dei treni sta in Opzioni, non tocca i ritorni e l'avviso dice sempre quanti treni nasconde: un limite nascosto aveva già fatto sparire Vienna-Venezia.
 - **Zoom (dalla 0.7.0-treni.8, chiesto da Davide):** aggiungendo una tappa lo zoom non cambia; `portaInVista` la mette al centro solo se è fuori vista. Si inquadra tutto solo partendo dalla ricerca, tornando a casa, togliendo tappe e cambiando filtri.
 - **Nomi sulla mappa (dalla 0.7.0-treni.9, chiesto da Davide):** vengono da Natural Earth, già in italiano, con lo zoom da cui mostrarli. `NOMI_BREVI` in `tools/prepara_mappa.py` li allinea a quelli della lista: Natural Earth scrive Ragusa per Dubrovnik e Candia per Heraklion. Il nome di un paese si sposta al massimo di 0,7 gradi: spostandolo di più, da telefono la Svizzera finiva in mare.
+- **Niente scelte implicite (dalla 0.7.0-treni.11, chiesto da Davide):** ogni soglia o preferenza decisa da noi va in Opzioni, con il valore di oggi come partenza. L'elenco e i valori ammessi sono in `IMPOSTAZIONI_INIZIALI`, `CURSORI` e `SCELTE` di `sito/logica.js`; nella pagina basta un campo con `data-opzione`. Le scelte dello scanner non si possono cambiare dal sito, quindi sono elencate in fondo alle Opzioni: se cambiano, va aggiornato quel testo.
+- Alzando il minimo dei treni rari, una tratta già nel viaggio resta (`trattaNelGiro` in `sito/rete.js`).
 - Lo spostamento tra aeroporto e stazione si scrive con i km e un omino, senza "per conto tuo".
 - Il nome di una tappa è la città (`nomeTappa`), la più vicina tra quelle con cui l'aeroporto è venduto: BGY si legge Bergamo.
 - `modiDiretti` guarda anche gli arrivi nella stessa città: da Bucarest a Zurigo il volo arriva a ZRH e non in centro. Senza, il sito negava un volo vero.
-- I treni sotto i 4 giorni su 28 stanno nel file ma il sito non li mostra (`MINIMO_GIORNI` in `sito/rete.js`): sono circa il 3%, per esempio Ulm-Udine 2 giorni su 28.
+- I treni sotto i 4 giorni su 28 stanno nel file ma il sito non li mostra (`MINIMO_GIORNI` in `sito/rete.js`, modificabile in Opzioni): sono circa il 3%, per esempio Ulm-Udine 2 giorni su 28.
 - Vienna-Udine è vero (Vienna-Venezia di giorno). Vienna-Milano non è in nessuna delle fonti controllate.
 - Il file dei treni si carica dopo quello dei voli: se manca, il selettore non compare e resta il sito con i soli aerei.
 - Il pulsante "Chiudi il giro" ora è "Torna a casa" e mostra insieme voli e treni diretti: i quattro gruppi sono la Tappa 5.

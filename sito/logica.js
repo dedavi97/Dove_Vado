@@ -240,23 +240,40 @@ export function leggiChangelog(testo) {
   return versioni;
 }
 
-export const IMPOSTAZIONI_INIZIALI = { raggio: 150, stagionali: true, durata: 0 };
-export const DURATE_TRENO = [0, 2, 4, 6, 10]; // ore; 0 = nessun limite: con 6 Venezia-Salisburgo si vedeva e il ritorno no
+export const IMPOSTAZIONI_INIZIALI = {
+  raggio: 150, vicino: 50, puntoProposto: "mete", durata: 0, minimoGiorni: 4,
+  stagionali: true, ordine: "importanza", ricordaMezzo: false, abitanti: 50000, nomi: "normali",
+};
+// Cosa puo' valere ogni impostazione: [minimo, massimo] per i cursori, a passi di 10 km, o l'elenco delle scelte.
+const CURSORI = { raggio: [0, 400], vicino: [10, 150] };
+const SCELTE = {
+  puntoProposto: ["mete", "vicinanza"],
+  durata: [0, 2, 4, 6, 10], // ore; 0 = nessun limite: con 6 Venezia-Salisburgo si vedeva e il ritorno no
+  minimoGiorni: [1, 4, 12, 20], // giorni con un treno su 28
+  stagionali: [true, false],
+  ordine: ["importanza", "durata", "nome"],
+  ricordaMezzo: [true, false],
+  abitanti: [0, 20000, 50000, 200000],
+  nomi: ["nessuno", "pochi", "normali", "tanti"],
+};
 const CHIAVE_IMPOSTAZIONI = "dove_volo_impostazioni";
+
+function valoreValido(chiave, valore) {
+  const iniziale = IMPOSTAZIONI_INIZIALI[chiave];
+  if (SCELTE[chiave]) return SCELTE[chiave].includes(valore) ? valore : iniziale;
+  const [minimo, massimo] = CURSORI[chiave];
+  return typeof valore === "number" && valore >= minimo && valore <= massimo ? Math.round(valore / 10) * 10 : iniziale;
+}
 
 // La memoria del browser puo' mancare o dare errore: allora valgono i valori iniziali.
 export function leggiImpostazioni(memoria) {
+  let salvate = null;
   try {
-    const salvate = JSON.parse(memoria.getItem(CHIAVE_IMPOSTAZIONI));
-    const raggio = Number(salvate.raggio);
-    return {
-      raggio: raggio >= 0 && raggio <= 400 ? Math.round(raggio / 10) * 10 : IMPOSTAZIONI_INIZIALI.raggio,
-      stagionali: typeof salvate.stagionali === "boolean" ? salvate.stagionali : IMPOSTAZIONI_INIZIALI.stagionali,
-      durata: DURATE_TRENO.includes(salvate.durata) ? salvate.durata : IMPOSTAZIONI_INIZIALI.durata,
-    };
+    salvate = JSON.parse(memoria.getItem(CHIAVE_IMPOSTAZIONI));
   } catch {
-    return { ...IMPOSTAZIONI_INIZIALI };
+    salvate = null;
   }
+  return Object.fromEntries(Object.keys(IMPOSTAZIONI_INIZIALI).map((chiave) => [chiave, valoreValido(chiave, salvate?.[chiave])]));
 }
 
 export function salvaImpostazioni(memoria, impostazioni) {

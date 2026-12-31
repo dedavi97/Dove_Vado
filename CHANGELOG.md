@@ -2,6 +2,16 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.11 · 31 dicembre 2026
+
+Versione di prova: le scelte che il sito faceva da solo ora sono in Opzioni.
+
+- Distanza tra stazione e aeroporto: era fissa a 50 km. Con 30, per esempio, Udine non si collega più all'aeroporto di Trieste, che è a 32 km.
+- Da dove ripartire: il posto con più collegamenti o il più vicino.
+- Treni rari, ordine della lista, scelta tra aerei e treni ricordata da una tappa all'altra, nomi sulla mappa, stazioni da cui partire.
+- "Rimetti i valori iniziali" riporta tutto come prima. In fondo trovi anche le scelte già dentro ai dati.
+- Tornando al giro dalle altre schede, la mappa resta dov'era.
+
 ## 0.7.0-treni.10 · 31 dicembre 2026
 
 Versione di prova: i punti non si confondono più con i nomi.

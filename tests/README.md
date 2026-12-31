@@ -78,6 +78,7 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - treni sotto un giorno a settimana nascosti, e quanto spesso passano gli altri, scritto come per i voli;
 - aerei e treni in una lista sola, nome della tappa come città, ricerca e filtro per mezzo;
 - nomi sulla mappa: aumentano ingrandendo, non si sovrappongono, evitano le mete, restano al loro posto;
+- opzioni: distanza tra stazione e aeroporto sul caso vero Udine-Trieste, luogo proposto, treni rari, ordine, quanti nomi;
 - senza il file dei treni, o con un file rotto, restano i soli aerei;
 - changelog letto dal file vero, impostazioni salvate, rovinate o senza memoria;
 - il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.

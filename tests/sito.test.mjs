@@ -361,12 +361,12 @@ test("impostazioni: senza nulla di salvato valgono quelle iniziali", () => {
 
 test("impostazioni: si salvano e si rileggono", () => {
   const memoria = memoriaFinta();
-  assert.equal(salvaImpostazioni(memoria, { raggio: 300, stagionali: false, durata: 6 }), true);
-  assert.deepEqual(leggiImpostazioni(memoria), { raggio: 300, stagionali: false, durata: 6 });
+  assert.equal(salvaImpostazioni(memoria, { ...IMPOSTAZIONI_INIZIALI, raggio: 300, stagionali: false, durata: 6, vicino: 30 }), true);
+  assert.deepEqual(leggiImpostazioni(memoria), { ...IMPOSTAZIONI_INIZIALI, raggio: 300, stagionali: false, durata: 6, vicino: 30 });
 });
 
 test("impostazioni: valori rovinati non rompono nulla", () => {
-  for (const guasto of ["non json", "null", '{"raggio":9999}', '{"raggio":"x","stagionali":"si"}', '{"raggio":-10}', '{"durata":7}', '{"durata":"6"}']) {
+  for (const guasto of ["non json", "null", '{"raggio":9999}', '{"raggio":"x","stagionali":"si"}', '{"raggio":-10}', '{"durata":7}', '{"durata":"6"}', '{"vicino":0}', '{"ordine":"caso"}', '{"minimoGiorni":0}']) {
     assert.deepEqual(leggiImpostazioni(memoriaFinta(guasto)), IMPOSTAZIONI_INIZIALI, guasto);
   }
   assert.equal(leggiImpostazioni(memoriaFinta('{"raggio":127,"stagionali":false}')).raggio, 130);
@@ -754,4 +754,43 @@ test("nomi sulla mappa: il file vero si legge, e' in italiano e segue i nomi del
   assert.deepEqual(livelli, [...livelli].sort((a, b) => a - b), "in ordine di importanza");
   assert.equal(controllaNomi(null), null);
   assert.equal(controllaNomi({ paesi: [] }), null);
+});
+
+test("opzioni, dati veri: Udine e' a 32 km dall'aeroporto di Trieste, con 30 km non compare", () => {
+  const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}`, import.meta.url), "utf-8"));
+  const rete = creaRete(leggi("dove_volo.json"), leggi("treni.json"));
+  const nomi = (raggio) => puntiDiPartenza(rete, "TRS", "treno", raggio).punti.map((p) => p.luogo.nome);
+  assert.ok(nomi(50).includes("Udine"));
+  assert.ok(!nomi(30).includes("Udine"));
+  assert.ok(nomi(10).filter((n) => n === "Trieste").length, "la citta' di vendita c'e' sempre");
+  assert.equal(puntiDiPartenza(rete, "MXP", "treno", 50).scelto.luogo.nome, "Milano");
+  assert.equal(puntiDiPartenza(rete, "MXP", "treno", 50, "vicinanza").scelto.distanza, 0, "la stazione dentro l'aeroporto");
+});
+
+test("opzioni: treni rari nascosti dalla lista ma non da un viaggio gia' fatto", () => {
+  const raro = { ...TRENI, mete: { g1: [["g4", 198, 258, 280, [0], [0], 5]] } };
+  const giroRaro = [{ id: "g1", mezzo: null, da: null }, { id: "g4", mezzo: "treno", da: "g1" }];
+  assert.equal(meteDaLuogo(creaRete(MISTI, raro), "g1", "treno").length, 1);
+  const severa = creaRete(MISTI, raro, 12);
+  assert.equal(meteDaLuogo(severa, "g1", "treno").length, 0);
+  assert.equal(riepilogoRete(severa, giroRaro).tratte[0].meta.durata, 258);
+});
+
+test("opzioni: ordine della lista, con le stagionali sempre in fondo", () => {
+  const mete = (ordine) => meteInsieme(RETE, { aereo: "OTP", treno: "g4" }, "g9", ordine);
+  const attive = (ordine) => mete(ordine).filter((m) => m.stato === "attiva");
+  const durate = attive("durata").map((m) => m.durata || Infinity);
+  assert.deepEqual(durate, [...durate].sort((a, b) => a - b));
+  const nomi = attive("nome").map((m) => m.citta);
+  assert.deepEqual(nomi, [...nomi].sort((a, b) => a.localeCompare(b, "it")));
+  assert.equal(mete("durata").length, mete("importanza").length);
+});
+
+test("opzioni: quanti nomi sulla mappa", () => {
+  const citta = [["Roma", 2, 2, 2.7], ["Siena", 5, 5, 6.1], ["Chiusi", 4, 1, 7.5]];
+  const con = (quanti) => nomiVisti({ citta }, { quanti });
+  assert.deepEqual(con("nessuno"), []);
+  assert.deepEqual(con("pochi"), ["Roma"]);
+  assert.deepEqual(con("normali"), ["Roma", "Siena"]);
+  assert.deepEqual(con("tanti"), ["Roma", "Siena", "Chiusi"]);
 });

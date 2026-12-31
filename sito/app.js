@@ -1,11 +1,11 @@
 // La pagina: legge i dati, disegna mappa, giro e lista, risponde ai tocchi.
 import {
-  controllaDati, filtraMete, leggiChangelog, leggiImpostazioni, nomePaese, paesiDelleMete, salvaImpostazioni, testoData,
+  controllaDati, filtraMete, IMPOSTAZIONI_INIZIALI, leggiChangelog, leggiImpostazioni, nomePaese, paesiDelleMete, salvaImpostazioni, testoData,
   testoDurata, testoGiorni, testoKm, testoRitorni, testoStato, testoTotale, testoTratte, testoVicino, treniTroppoLunghi,
 } from "./logica.js";
 import {
   cercaLuoghi, controllaTreni, creaRete, meteInsieme, modiDiretti, nomeFermata, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro,
-  testoFrequenza, testoLuogo, togliTappa, trattaDaScegliere, trovaRitorni, veloceDaDire, VICINO_KM, VICINO_MASSIMO, VICINO_PASSO,
+  testoFrequenza, testoLuogo, togliTappa, trattaDaScegliere, trovaRitorni, veloceDaDire, VICINO_MASSIMO, VICINO_PASSO,
 } from "./rete.js";
 
 import { controllaNomi, scegliNomi } from "./nomi.js";
@@ -119,10 +119,10 @@ const pagina = {
   vuotoAzioni: document.getElementById("vuoto-azioni"),
   lista: document.getElementById("lista"),
   fonti: document.getElementById("fonti"),
-  opzioneRaggio: document.getElementById("opzione-raggio"),
+  opzioni: [...document.querySelectorAll("[data-opzione]")],
+  opzioniIniziali: document.getElementById("opzioni-iniziali"),
+  opzioneVicinoTesto: document.getElementById("opzione-vicino-testo"),
   opzioneRaggioTesto: document.getElementById("opzione-raggio-testo"),
-  opzioneStagionali: document.getElementById("opzione-stagionali"),
-  opzioneDurata: document.getElementById("opzione-durata"),
   opzioniStato: document.getElementById("opzioni-stato"),
   infoStato: document.getElementById("info-stato"),
   infoFonti: document.getElementById("info-fonti"),
@@ -144,7 +144,7 @@ const stato = {
   da: { aereo: null, treno: null }, // da dove si riparte con ogni mezzo: l'ultima tappa, o un posto vicino
   punti: { aereo: [], treno: [] }, // tra cui scegliere
   filtriAperti: false,
-  raggioVicino: VICINO_KM,
+  raggioVicino: impostazioni.vicino,
   fase: "tappe", // "tappe": si aggiungono tappe; "ritorno": si sceglie come tornare; "chiuso": giro finito
   raggio: impostazioni.raggio,
   ritornoAggiunto: false, // true se l'ultima tappa e' stata scelta come ritorno e non aggiunta col "+"
@@ -255,6 +255,7 @@ const LivelloNomi = L.Layer.extend({
         usa(tipo);
         return penna.measureText(testo(nome, tipo)).width;
       },
+      quanti: impostazioni.nomi,
       ...ingombri(),
     });
     for (const { tipo, nome, x, y, punto } of scelti) {
@@ -334,13 +335,13 @@ function etichettaFissa(aeroporto, testo) {
     .setContent(testo);
 }
 
-// Con i treni si mostrano solo le citta' sopra i 50.000 abitanti: 2.400 punti sarebbero illeggibili. Le altre si cercano.
+// Con i treni si mostrano solo le citta' grandi, di partenza sopra i 50.000 abitanti: 2.400 punti sarebbero illeggibili. Le altre si cercano.
 function disegnaPartenze() {
   livelloArchi.clearLayers();
   livelloPunti.clearLayers();
   const inTreno = stato.mezzo === "treno";
   for (const posto of Object.values(stato.rete.luoghi)) {
-    if (inTreno ? !stato.rete.treniDa[posto.id] || !(posto.abitanti >= 50000) : !posto.partenze) continue;
+    if (inTreno ? !stato.rete.treniDa[posto.id] || (posto.abitanti || 0) < impostazioni.abitanti : !posto.partenze) continue;
     puntoCliccabile(posto, stato.mezzo, {
       radius: 3, stroke: false, fillColor: coloreChiaro(stato.mezzo), fillOpacity: 0.85,
     }, () => iniziaGiro(posto.id, false)).bindTooltip(testoLuogo(posto), { className: "etichetta" })
@@ -858,7 +859,7 @@ function disegnaBuco() {
   pagina.buco.hidden = indice < 0;
   if (indice < 0) return;
   const [da, a] = [luogo(stato.tappe[indice - 1].id), luogo(stato.tappe[indice].id)];
-  const modi = modiDiretti(stato.rete, da.id, a.id)
+  const modi = modiDiretti(stato.rete, da.id, a.id, impostazioni.vicino)
     .sort((x, y) => (y.vicino - x.vicino) || (x.meta.durata || Infinity) - (y.meta.durata || Infinity)).slice(0, 4);
   pagina.bucoTesto.textContent = modi.length
     ? `Come vai da ${nomeTappa(da)} a ${nomeTappa(a)}?`
@@ -977,20 +978,20 @@ function caricaChangelog() {
 // Da dove si riparte con ogni mezzo. Un punto scelto a mano resta finche' e' ancora tra quelli possibili.
 function aggiornaPartenza(preferiti = {}) {
   for (const mezzo of ["aereo", "treno"]) {
-    const { punti, scelto } = puntiDiPartenza(stato.rete, ultimaTappa(), mezzo, stato.raggioVicino);
+    const { punti, scelto } = puntiDiPartenza(stato.rete, ultimaTappa(), mezzo, stato.raggioVicino, impostazioni.puntoProposto);
     stato.punti[mezzo] = punti;
     stato.da[mezzo] = punti.some((p) => p.luogo.id === preferiti[mezzo]) ? preferiti[mezzo] : scelto?.luogo.id || null;
   }
-  stato.mete = meteInsieme(stato.rete, stato.da, ultimaTappa());
+  stato.mete = meteInsieme(stato.rete, stato.da, ultimaTappa(), impostazioni.ordine);
 }
 
 // Ridisegna tutto dopo un cambio del giro: le mete sono sempre quelle dell'ultima tappa.
 // Aggiungendo una tappa lo zoom resta quello scelto da chi guarda (`inquadraTutto` false).
 function aggiornaGiro(inquadraTutto = true) {
-  stato.raggioVicino = VICINO_KM;
+  stato.raggioVicino = impostazioni.vicino;
   stato.filtriAperti = false;
   stato.filtri.testo = "";
-  stato.filtri.mezzo = ""; // un filtro dimenticato sembrerebbe un buco nei dati
+  if (!impostazioni.ricordaMezzo) stato.filtri.mezzo = ""; // un filtro dimenticato sembrerebbe un buco nei dati
   pagina.cercaMeta.value = "";
   aggiornaPartenza();
   pagina.campo.value = testoLuogo(luogo(partenza()));
@@ -1220,8 +1221,13 @@ function schedaDaIndirizzo() {
 }
 
 // Le schede usano l'indirizzo (#aiuto): cosi' il tasto Indietro del telefono torna al giro.
+let vistaMappa = null; // centro e zoom salvati uscendo dal giro: una mappa nascosta perde le misure e scivola via
+
 function mostraScheda() {
   const attiva = schedaDaIndirizzo();
+  if (attiva !== "giro" && !document.getElementById("vista-giro").hidden) {
+    vistaMappa = { centro: mappa.getCenter(), zoom: mappa.getZoom() };
+  }
   for (const scheda of SCHEDE) {
     const aperta = scheda === attiva;
     document.getElementById(`scheda-${scheda}`).setAttribute("aria-selected", String(aperta));
@@ -1232,7 +1238,10 @@ function mostraScheda() {
   pagina.giro.classList.toggle("nascosta-in-pagina", !inGiro);
   if (inGiro) {
     mappa.invalidateSize({ pan: false });
-    if (partenza()) disegnaRotte(true);
+    if (vistaMappa) mappa.setView(vistaMappa.centro, vistaMappa.zoom, { animate: false });
+    vistaMappa = null;
+    if (partenza()) disegnaRotte(false);
+    else if (stato.rete) disegnaPartenze();
   } else {
     document.getElementById(`vista-${attiva}`).scrollTop = 0;
     if (attiva === "informazioni") {
@@ -1260,41 +1269,54 @@ window.addEventListener("hashchange", mostraScheda);
 window.addEventListener("popstate", mostraScheda);
 
 function disegnaImpostazioni() {
-  pagina.opzioneRaggio.value = impostazioni.raggio;
+  for (const campo of pagina.opzioni) {
+    const valore = impostazioni[campo.dataset.opzione];
+    if (campo.type === "checkbox") campo.checked = valore;
+    else campo.value = String(valore);
+  }
   pagina.opzioneRaggioTesto.textContent = `Raggio di ritorno predefinito: ${impostazioni.raggio} km`;
-  pagina.opzioneStagionali.checked = impostazioni.stagionali;
-  pagina.opzioneDurata.value = String(impostazioni.durata);
+  pagina.opzioneVicinoTesto.textContent = `Distanza tra stazione e aeroporto: ${impostazioni.vicino} km`;
 }
 
-function salvaOpzioni() {
+function valoreCampo(campo) {
+  if (campo.type === "checkbox") return campo.checked;
+  return typeof IMPOSTAZIONI_INIZIALI[campo.dataset.opzione] === "number" ? Number(campo.value) : campo.value;
+}
+
+// Le opzioni valgono subito, anche a viaggio iniziato: le tappe non cambiano mai. La mappa si ridisegna tornando al giro.
+function applicaImpostazioni(nuove) {
+  const cambiate = Object.keys(nuove).filter((chiave) => nuove[chiave] !== impostazioni[chiave]);
+  Object.assign(impostazioni, nuove);
+  const cambia = (...chiavi) => chiavi.some((chiave) => cambiate.includes(chiave));
   const riuscito = salvaImpostazioni(memoria, impostazioni);
   pagina.opzioniStato.textContent = riuscito
     ? "Salvato."
     : "Questo browser non permette di salvare: le scelte valgono finché la pagina resta aperta.";
+  disegnaImpostazioni();
+
+  if (cambia("durata")) stato.filtri.durata = impostazioni.durata;
+  if (cambia("stagionali")) {
+    stato.filtri.stagionali = impostazioni.stagionali;
+    pagina.filtroStagionali.setAttribute("aria-pressed", String(impostazioni.stagionali));
+  }
+  // Il raggio vale subito, a meno che non si stia gia' scegliendo un ritorno con il proprio cursore.
+  if (cambia("raggio") && stato.fase !== "ritorno") stato.raggio = impostazioni.raggio;
+  if (cambia("vicino")) stato.raggioVicino = impostazioni.vicino;
+  if (!stato.rete) return;
+  if (cambia("minimoGiorni")) stato.rete = creaRete(stato.dati, stato.rete.treni, impostazioni.minimoGiorni);
+  if (!partenza()) return;
+  aggiornaPartenza(cambia("vicino", "puntoProposto") ? {} : { ...stato.da });
+  stato.selezionata = null;
+  disegnaFiltroPaese();
+  disegnaPannello();
 }
 
-pagina.opzioneRaggio.addEventListener("input", () => {
-  impostazioni.raggio = Number(pagina.opzioneRaggio.value);
-  // Il raggio vale subito, a meno che non si stia gia' scegliendo un ritorno con il proprio cursore.
-  if (stato.fase !== "ritorno") stato.raggio = impostazioni.raggio;
-  disegnaImpostazioni();
-  salvaOpzioni();
-});
-
-pagina.opzioneDurata.addEventListener("change", () => {
-  impostazioni.durata = Number(pagina.opzioneDurata.value);
-  stato.filtri.durata = impostazioni.durata;
-  if (partenza() && stato.fase === "tappe") disegnaPannello();
-  salvaOpzioni();
-});
-
-pagina.opzioneStagionali.addEventListener("change", () => {
-  impostazioni.stagionali = pagina.opzioneStagionali.checked;
-  stato.filtri.stagionali = impostazioni.stagionali;
-  pagina.filtroStagionali.setAttribute("aria-pressed", String(impostazioni.stagionali));
-  if (partenza() && stato.fase === "tappe") disegnaPannello();
-  salvaOpzioni();
-});
+for (const campo of pagina.opzioni) {
+  campo.addEventListener(campo.type === "range" ? "input" : "change", () => {
+    applicaImpostazioni({ [campo.dataset.opzione]: valoreCampo(campo) });
+  });
+}
+pagina.opzioniIniziali.addEventListener("click", () => applicaImpostazioni({ ...IMPOSTAZIONI_INIZIALI }));
 
 // ---------------------------------------------------------------- ricerca
 
@@ -1503,7 +1525,7 @@ async function aggiungiTreni() {
   try {
     const risposta = await fetch(FILE_TRENI, { cache: "no-cache" });
     if (risposta.ok) treni = controllaTreni(await risposta.json());
-    if (treni) stato.rete = creaRete(stato.dati, treni);
+    if (treni) stato.rete = creaRete(stato.dati, treni, impostazioni.minimoGiorni);
   } catch {
     treni = null;
   }

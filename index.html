@@ -123,24 +123,27 @@
       <h2>Impostazioni</h2>
       <p class="pagina-nota">Restano salvate solo su questo browser e questo dispositivo.</p>
 
-      <label class="opzione" for="opzione-raggio">
-        <span class="opzione-nome" id="opzione-raggio-testo"></span>
-        <span class="opzione-spiega">Quanto lontano dalla partenza puoi arrivare quando chiudi il giro. Puoi sempre cambiarlo sul momento.</span>
-        <input id="opzione-raggio" class="raggio" type="range" min="0" max="400" step="10">
+      <h3>Aeroporti e stazioni</h3>
+      <label class="opzione" for="opzione-vicino">
+        <span class="opzione-nome" id="opzione-vicino-testo"></span>
+        <span class="opzione-spiega">Fin dove cercare un'altra stazione o un altro aeroporto quando cambi mezzo. Per esempio, Udine è a 32 km dall'aeroporto di Trieste: con 30 km non compare. La città con cui un aeroporto è venduto c'è sempre, come Parigi per Beauvais.</span>
+        <input id="opzione-vicino" data-opzione="vicino" class="raggio" type="range" min="10" max="150" step="10">
       </label>
 
-      <label class="opzione opzione-spunta" for="opzione-stagionali">
-        <input id="opzione-stagionali" type="checkbox">
-        <span>
-          <span class="opzione-nome">Mostra le rotte stagionali</span>
-          <span class="opzione-spiega">Se la togli, all'avvio vedi solo le rotte attive. Puoi riaccenderle dal filtro.</span>
-        </span>
+      <label class="opzione" for="opzione-puntoProposto">
+        <span class="opzione-nome">Da dove ripartire</span>
+        <span class="opzione-spiega">Quale stazione o aeroporto ti propone il sito quando ce n'è più di uno. Gli altri restano in "Filtri".</span>
+        <select id="opzione-puntoProposto" data-opzione="puntoProposto">
+          <option value="mete">Quello con più collegamenti</option>
+          <option value="vicinanza">Il più vicino</option>
+        </select>
       </label>
 
+      <h3>Treni</h3>
       <label class="opzione" for="opzione-durata">
         <span class="opzione-nome">Durata massima dei treni</span>
         <span class="opzione-spiega">Toglie dalla lista e dalla mappa i treni più lunghi, e il sito ti dice quanti ne nasconde. I ritorni a casa si vedono sempre tutti.</span>
-        <select id="opzione-durata">
+        <select id="opzione-durata" data-opzione="durata">
           <option value="0">Qualsiasi durata</option>
           <option value="2">Fino a 2 ore</option>
           <option value="4">Fino a 4 ore</option>
@@ -149,7 +152,87 @@
         </select>
       </label>
 
+      <label class="opzione" for="opzione-minimoGiorni">
+        <span class="opzione-nome">Treni rari</span>
+        <span class="opzione-spiega">Quanto spesso deve passare un treno per comparire.</span>
+        <select id="opzione-minimoGiorni" data-opzione="minimoGiorni">
+          <option value="1">Mostra anche i più rari</option>
+          <option value="4">Almeno 1 giorno a settimana</option>
+          <option value="12">Almeno 3 giorni a settimana</option>
+          <option value="20">Almeno 5 giorni a settimana</option>
+        </select>
+      </label>
+
+      <h3>Lista delle mete</h3>
+      <label class="opzione" for="opzione-ordine">
+        <span class="opzione-nome">Ordine</span>
+        <span class="opzione-spiega">Le rotte stagionali restano comunque in fondo. I ritorni a casa sono sempre dal più vicino.</span>
+        <select id="opzione-ordine" data-opzione="ordine">
+          <option value="importanza">Prima le città più collegate</option>
+          <option value="durata">Prima i viaggi più brevi</option>
+          <option value="nome">In ordine alfabetico</option>
+        </select>
+      </label>
+
+      <label class="opzione opzione-spunta" for="opzione-ricordaMezzo">
+        <input id="opzione-ricordaMezzo" data-opzione="ricordaMezzo" type="checkbox">
+        <span>
+          <span class="opzione-nome">Ricorda la scelta tra aerei e treni</span>
+          <span class="opzione-spiega">Se hai scelto solo i treni, resta così anche alla tappa dopo. Senza spunta si torna ogni volta a "Tutti".</span>
+        </span>
+      </label>
+
+      <label class="opzione opzione-spunta" for="opzione-stagionali">
+        <input id="opzione-stagionali" data-opzione="stagionali" type="checkbox">
+        <span>
+          <span class="opzione-nome">Mostra le rotte stagionali</span>
+          <span class="opzione-spiega">Se la togli, all'avvio vedi solo le rotte attive. Puoi riaccenderle dal filtro.</span>
+        </span>
+      </label>
+
+      <h3>Ritorno a casa</h3>
+      <label class="opzione" for="opzione-raggio">
+        <span class="opzione-nome" id="opzione-raggio-testo"></span>
+        <span class="opzione-spiega">Quanto lontano dalla partenza puoi arrivare quando torni a casa. Puoi sempre cambiarlo sul momento.</span>
+        <input id="opzione-raggio" data-opzione="raggio" class="raggio" type="range" min="0" max="400" step="10">
+      </label>
+
+      <h3>Mappa</h3>
+      <label class="opzione" for="opzione-nomi">
+        <span class="opzione-nome">Nomi di paesi e città</span>
+        <span class="opzione-spiega">Ingrandendo ne compaiono comunque altri.</span>
+        <select id="opzione-nomi" data-opzione="nomi">
+          <option value="nessuno">Nessuno</option>
+          <option value="pochi">Pochi</option>
+          <option value="normali">Normali</option>
+          <option value="tanti">Tanti</option>
+        </select>
+      </label>
+
+      <label class="opzione" for="opzione-abitanti">
+        <span class="opzione-nome">Stazioni da cui partire</span>
+        <span class="opzione-spiega">Quali città mostrare sulla mappa quando parti in treno. Le altre si trovano sempre scrivendo il nome.</span>
+        <select id="opzione-abitanti" data-opzione="abitanti">
+          <option value="200000">Oltre 200.000 abitanti</option>
+          <option value="50000">Oltre 50.000 abitanti</option>
+          <option value="20000">Oltre 20.000 abitanti</option>
+          <option value="0">Tutte: sono più di 2.000</option>
+        </select>
+      </label>
+
+      <button id="opzioni-iniziali" class="azione azione-neutra opzioni-iniziali" type="button">Rimetti i valori iniziali</button>
       <p id="opzioni-stato" class="pagina-nota" role="status"></p>
+
+      <details class="dettagli">
+        <summary>Scelte già dentro ai dati</summary>
+        <p class="pagina-nota">Queste si decidono quando i dati vengono preparati, quindi non si possono cambiare da qui.</p>
+        <ul class="elenco">
+          <li>In treno ci sono solo le città sopra i 15.000 abitanti, più quelle con un aeroporto.</li>
+          <li>Le città servite solo da treni regionali ci sono se hanno un aeroporto entro 15 km, come Gallarate per Malpensa.</li>
+          <li>Un treno diviso in due al confine conta come diretto se la sosta è di 30 minuti al massimo, o 60 se è certo che è lo stesso treno.</li>
+          <li>Una rotta che adesso non vola è "stagionale" se è stata vista negli ultimi 12 mesi o se Wikipedia la segna così.</li>
+        </ul>
+      </details>
     </div>
   </section>
 

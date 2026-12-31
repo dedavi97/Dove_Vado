@@ -532,6 +532,7 @@ a { color: var(--testo); }
 .dettagli summary { min-height: var(--tocco); font-weight: 600; line-height: var(--tocco); cursor: pointer; }
 
 .opzione { display: block; margin-top: 16px; padding: 12px; border: 1px solid var(--bordo); border-radius: 10px; cursor: pointer; }
+.opzioni-iniziali { width: 100%; margin: 16px 0 8px; }
 .opzione-nome { display: block; font-weight: 500; }
 .opzione-spiega { display: block; margin-top: 2px; color: var(--secondario); font-size: 13px; }
 .opzione select { margin-top: 8px; }

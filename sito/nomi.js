@@ -2,6 +2,7 @@
 
 const ANTICIPO_PAESI = 1; // i livelli di Natural Earth sono pensati per mappe piu' affollate della nostra
 const ANTICIPO_CITTA = 0.7;
+const DENSITA = { pochi: -1.2, normali: 0, tanti: 1 }; // come se la mappa fosse piu' lontana o piu' vicina
 const PUNTI_COPERTI = 2; // quante mete puo' toccare il nome di una citta': oltre, e' illeggibile
 const PAESE_PICCOLO = 5; // da questo livello in su (Andorra, Montenegro) l'anticipo e' la meta', o tolgono spazio agli altri
 // Il nome di un paese sale o scende di poco per evitare le mete. In gradi e non in pixel: di piu', la Svizzera finirebbe in mare.
@@ -30,12 +31,14 @@ function migliore(riquadri, occupati, punti) {
 
 // `proietta(lat, lon)` da' i pixel, `misura(testo, tipo)` la larghezza. I riquadri sono [sinistra, sopra, destra, sotto].
 // `vietati`: zone gia' scritte, come le etichette del giro. `punti`: le mete, che i nomi evitano finche' possono.
-export function scegliNomi({ paesi, citta }, { zoom, larghezza, altezza, proietta, misura, vietati = [], punti = [] }) {
+export function scegliNomi({ paesi, citta }, { zoom, larghezza, altezza, proietta, misura, vietati = [], punti = [], quanti: densita = "normali" }) {
+  if (densita === "nessuno") return [];
+  const livello = zoom + DENSITA[densita];
   const schermo = [0, 0, larghezza, altezza];
   const occupati = [...vietati];
   const scelti = [];
   for (const [nome, lat, lon, minimo, massimo] of paesi) {
-    if (zoom < minimo - (minimo < PAESE_PICCOLO ? ANTICIPO_PAESI : ANTICIPO_PAESI / 2) || zoom > massimo + ANTICIPO_PAESI) continue;
+    if (livello < minimo - (minimo < PAESE_PICCOLO ? ANTICIPO_PAESI : ANTICIPO_PAESI / 2) || zoom > massimo + ANTICIPO_PAESI) continue;
     const largo = misura(nome, "paese");
     const scelto = migliore(SPOSTAMENTI_PAESE
       .map((gradi) => proietta(lat + gradi, lon))
@@ -45,7 +48,7 @@ export function scegliNomi({ paesi, citta }, { zoom, larghezza, altezza, proiett
     scelti.push({ tipo: "paese", nome, x: scelto.riquadro[0], y: scelto.riquadro[1] + ALTO_PAESE / 2 });
   }
   for (const [nome, lat, lon, minimo] of citta) {
-    if (zoom < minimo - ANTICIPO_CITTA) break; // sono in ordine: da qui in poi servirebbe piu' zoom
+    if (livello < minimo - ANTICIPO_CITTA) break; // sono in ordine: da qui in poi servirebbe piu' zoom
     const { x, y } = proietta(lat, lon);
     if (x < 0 || y < 0 || x > larghezza || y > altezza) continue;
     const scelto = migliore(posizioni(x, y, misura(nome, "citta")), occupati, punti);

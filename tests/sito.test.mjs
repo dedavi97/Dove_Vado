@@ -9,10 +9,11 @@ import {
   testoDurata, testoGiorni, testoKm, testoMete, testoStato, testoTotale, testoTratte, testoVicino,
 } from "../sito/logica.js";
 import {
-  cercaLuoghi, controllaTerra, creaRete, gruppiRitorno, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
+  cercaLuoghi, controllaTerra, creaRete, elencoMezzi, gruppiRitorno, luoghiDiPartenza, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
   modiDiretti, spostamentoAMano, testoFrequenza, testoLuogo, terraDa, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 import { controllaNomi, scegliNomi } from "../sito/nomi.js";
+import { aggiungiLuoghi, leggiViaggi, nomeProposto, rimettiViaggio, salvaViaggio, stessoViaggio, togliViaggio, tratteSparite } from "../sito/viaggi.js";
 
 // I giri di soli aerei si scrivono come elenco di codici: ogni volo parte dalla tappa prima.
 const giro = (codici) => codici.map((id, i) => (i ? { id, mezzo: "aereo", da: codici[i - 1] } : { id, mezzo: null, da: null }));
@@ -434,8 +435,8 @@ test("dati veri: quattro fonti, stati validi, nessuna rotta ucraina attiva", () 
 
 test("controllo dei dati: file sbagliati rifiutati", () => {
   assert.equal(controllaDati(DATI), DATI);
-  assert.throws(() => controllaDati(null), /Dove_Volo/);
-  assert.throws(() => controllaDati({ tipo: "altro" }), /Dove_Volo/);
+  assert.throws(() => controllaDati(null), /Dove Volo/);
+  assert.throws(() => controllaDati({ tipo: "altro" }), /Dove Volo/);
   assert.throws(() => controllaDati({ tipo: "dove_volo_dati", versione_formato: 2 }), /non gestito/);
 });
 
@@ -670,7 +671,7 @@ test("treni sotto un giorno a settimana: non si vedono; gli altri dicono quanto 
 
 test("ricerca: aeroporti e citta' insieme, il codice esatto resta primo", () => {
   assert.deepEqual(cercaLuoghi(RETE, "Torino").map(testoLuogo), ["TRN · Torino", "Torino"]);
-  assert.equal(cercaLuoghi(RETE, "Torino", 8, true)[0].id, "g3");
+  assert.equal(cercaLuoghi(RETE, "Torino", 8, "treno")[0].id, "g3");
   assert.equal(cercaLuoghi(RETE, "Zurigo")[0].id, "g4");
   assert.equal(cercaLuoghi(RETE, "mxp")[0].id, "MXP");
   assert.deepEqual(cercaLuoghi(RETE, "  "), []);
@@ -976,7 +977,7 @@ test("autobus, dati veri: luoghi uniti ai treni, Tallinn-Riga, e la soglia dimez
   const file = { treno: controllaTerra(leggi("treni"), "treno"), autobus: controllaTerra(leggi("autobus"), "autobus") };
   const rete = creaRete(leggi("dove_volo"), file, 4, 50000);
   assert.deepEqual(rete.mezzi, ["aereo", "treno", "autobus"]);
-  const citta = (nome) => cercaLuoghi(rete, nome, 8, true).find((l) => l.tipo === "citta").id;
+  const citta = (nome) => cercaLuoghi(rete, nome, 8, "treno").find((l) => l.tipo === "citta").id;
   assert.ok(trattaDiretta(rete, citta("Tallinn"), citta("Riga"), "autobus"));
   assert.ok(trattaDiretta(rete, citta("Milano"), citta("Torino"), "autobus"));
   const mete = meteInsieme(rete, { aereo: null, treno: null, autobus: citta("Milano") }, null);
@@ -1041,7 +1042,7 @@ test("traghetti, dati veri: Helsinki-Tallinn, le stesse citta' degli altri mezzi
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}.json`, import.meta.url), "utf8"));
   const file = Object.fromEntries([["treno", "treni"], ["autobus", "autobus"], ["traghetto", "traghetti"]].map(([m, n]) => [m, controllaTerra(leggi(n), m)]));
   const rete = creaRete(leggi("dove_volo"), file, 4, 50000);
-  const citta = (nome) => cercaLuoghi(rete, nome, 8, true).find((l) => l.tipo === "citta" && l.nome === nome).id;
+  const citta = (nome) => cercaLuoghi(rete, nome, 8, "treno").find((l) => l.tipo === "citta" && l.nome === nome).id;
   assert.ok(trattaDiretta(rete, citta("Helsinki"), citta("Tallinn"), "traghetto"));
   assert.deepEqual(terraDa(rete, citta("Tallinn")), ["treno", "autobus", "traghetto"]);
   assert.ok(trattaDiretta(rete, citta("Pireo"), "JTR", "traghetto"), "Santorini e' il suo aeroporto");
@@ -1074,4 +1075,78 @@ test("a mano: togliendo un'altra tappa resta, togliendo quella prima la tratta e
   const tappe = [...giro(["TRN", "OTP"]), spostamentoAMano("OTP", "g4", { nome: "Bici" }), { id: "g1", mezzo: "treno", da: "g4" }];
   assert.equal(togliTappa(tappe, 3)[2].nome, "Bici");
   assert.equal(togliTappa(tappe, 1)[1].mezzo, null);
+});
+
+// ---------------------------------------------------------------- tutti i luoghi in partenza
+
+test("partenze: tutti insieme, ogni posto una volta, col segno del mezzo piu' raro", () => {
+  const rete = conNavi();
+  const tutti = luoghiDiPartenza(rete, "", 0);
+  assert.equal(new Set(tutti.map((p) => p.luogo.id)).size, tutti.length);
+  const segno = Object.fromEntries(tutti.map((p) => [p.luogo.id, p.mezzo]));
+  assert.deepEqual([segno.TRN, segno.g1, segno["p-porto"]], ["aereo", "traghetto", "traghetto"]);
+  for (const mezzo of rete.mezzi) for (const p of luoghiDiPartenza(rete, mezzo, 0)) assert.ok(segno[p.luogo.id]);
+  assert.ok(luoghiDiPartenza(rete, "", 1e9).some((p) => p.luogo.id === "p-porto"), "i porti non hanno soglia");
+  assert.ok(!luoghiDiPartenza(rete, "treno", 1e9).length);
+  assert.equal(elencoMezzi(rete, "g1"), "treno e traghetto");
+});
+
+// ---------------------------------------------------------------- viaggi salvati
+
+const VIAGGIO = { nome: "Prova", tappe: MISTO, fase: "tappe", ritornoAggiunto: false, raggio: 100 };
+const taccuino = (iniziale = null) => {
+  let testo = iniziale;
+  return { getItem: () => testo, setItem: (chiave, valore) => { testo = valore; } };
+};
+
+test("salvati: si rileggono uguali, il piu' recente per primo, e aggiornando non si sdoppiano", () => {
+  const memoria = taccuino();
+  const primo = salvaViaggio(memoria, RETE, VIAGGIO);
+  const secondo = salvaViaggio(memoria, RETE, { ...VIAGGIO, nome: "  Altro   giro " });
+  assert.deepEqual(leggiViaggi(memoria).map((v) => v.nome), ["Altro giro", "Prova"]);
+  assert.ok(stessoViaggio(leggiViaggi(memoria)[1], VIAGGIO));
+  assert.ok(!stessoViaggio(primo, { ...VIAGGIO, fase: "chiuso" }));
+  salvaViaggio(memoria, RETE, { ...VIAGGIO, id: primo.id, nome: "Nuovo nome" });
+  assert.deepEqual(leggiViaggi(memoria).map((v) => v.nome), ["Nuovo nome", "Altro giro"]);
+  togliViaggio(memoria, secondo.id);
+  assert.equal(leggiViaggi(memoria).length, 1);
+  rimettiViaggio(memoria, secondo, 1);
+  assert.deepEqual(leggiViaggi(memoria).map((v) => v.nome), ["Nuovo nome", "Altro giro"]);
+});
+
+test("salvati: memoria assente, piena o rovinata non rompe nulla", () => {
+  assert.deepEqual(leggiViaggi(null), []);
+  assert.equal(salvaViaggio(null, RETE, VIAGGIO), null);
+  assert.deepEqual(leggiViaggi(taccuino("{rotto")), []);
+  const memoria = taccuino();
+  const buono = salvaViaggio(memoria, RETE, VIAGGIO);
+  const guasti = [null, { ...buono, tappe: [] }, { ...buono, luoghi: {} }, { ...buono, tappe: [{ id: "TRN", mezzo: null }, { id: "OTP", mezzo: "razzo", da: "TRN" }] }];
+  assert.deepEqual(leggiViaggi(taccuino(JSON.stringify({ versione: 1, viaggi: [...guasti, buono] }))).map((v) => v.id), [buono.id]);
+});
+
+test("salvati: un luogo o una tratta spariti dai dati si segnalano, e il viaggio si apre lo stesso", () => {
+  const viaggio = salvaViaggio(taccuino(), RETE, VIAGGIO);
+  assert.equal(tratteSparite(RETE, viaggio.tappe), 0);
+  const senza = { ...MISTI, aeroporti: { ...MISTI.aeroporti }, rotte: MISTI.rotte.filter((r) => r.a !== "OTP" && r.da !== "OTP") };
+  delete senza.aeroporti.OTP;
+  const rete = creaRete(senza, { treno: TRENI });
+  aggiungiLuoghi(rete, [viaggio]);
+  assert.equal(tratteSparite(rete, viaggio.tappe), 2);
+  assert.equal(nomeTappa(rete.luoghi.OTP), nomeTappa(RETE.luoghi.OTP));
+  const soloAerei = creaRete(MISTI);
+  aggiungiLuoghi(soloAerei, [viaggio]);
+  assert.equal(tratteSparite(soloAerei, viaggio.tappe), 0, "se manca il file dei treni non si puo' dire");
+  assert.ok(!cercaLuoghi(soloAerei, soloAerei.luoghi.g4.nome).some((l) => l.id === "g4"), "da un luogo aggiunto cosi' non si parte");
+});
+
+test("salvati: il nome proposto e' il percorso, corto", () => {
+  assert.equal(nomeProposto(["Milano", "Milano", "Vienna"]), "Milano > Vienna");
+  const lungo = nomeProposto(["Torino", ...Array(12).fill(0).map((_, i) => `Bucarest ${i}`), "Roma"]);
+  assert.equal(lungo, "Torino > … > Roma");
+});
+
+test("dati veri: con Tutti la ricerca mette prima i posti piu' collegati", () => {
+  const nomi = cercaLuoghi(reteVera(), "mila", 8, "").map((l) => l.nome);
+  assert.equal(nomi[0], "Milano");
+  assert.ok(nomi.indexOf("Milano Malpensa") < nomi.indexOf("Milas") || !nomi.includes("Milas"));
 });

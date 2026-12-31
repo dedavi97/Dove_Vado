@@ -84,7 +84,7 @@ export function nomeCitta(aeroporto, codice) {
 }
 
 export function controllaDati(dati) {
-  if (!dati || dati.tipo !== TIPO_DATI) throw new Error("Il file dei dati non è di Dove_Volo.");
+  if (!dati || dati.tipo !== TIPO_DATI) throw new Error("Il file dei dati non è di Dove Volo.");
   if (dati.versione_formato !== VERSIONE_FORMATO) {
     throw new Error(`Formato dei dati non gestito: ${dati.versione_formato}.`);
   }

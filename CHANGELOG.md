@@ -2,6 +2,35 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.12.3 · 31 dicembre 2026
+
+- Gli spostamenti per conto tuo si disegnano come gli altri mezzi: linea bianca, e un'icona a esagono.
+
+## 0.12.2 · 31 dicembre 2026
+
+- In alto c'è una casetta che riporta alla prima schermata da qualunque punto. Il viaggio in corso si recupera con "Riprendi".
+- Il nome del sito si scrive "Dove Volo", senza trattino basso.
+
+## 0.12.1 · 31 dicembre 2026
+
+- Il sito si apre con tutti i luoghi sulla mappa: aeroporti, stazioni, fermate e porti.
+- Cercando la partenza vengono prima i posti più collegati: scrivendo "mila", Malpensa è davanti a Milas.
+
+## 0.12.0 · 31 dicembre 2026
+
+I viaggi si salvano.
+
+- Tocca il segnalibro accanto alla domanda: scegli il nome e il viaggio resta in questo browser, anche chiudendo la pagina.
+- I viaggi salvati sono nella prima schermata. Si riaprono, si modificano, si tolgono e si rimettono.
+- Se una tratta sparisce dai dati il viaggio resta, e il sito te lo dice.
+
+## 0.11.0 · 31 dicembre 2026
+
+Tutti i luoghi insieme.
+
+- All'inizio c'è il pulsante "Tutti": sulla mappa vedi insieme aeroporti, stazioni, fermate e porti.
+- Una città con più mezzi ha un segno solo. Partendo da lì li trovi comunque tutti.
+
 ## 0.10.3 · 31 dicembre 2026
 
 Voli contati meglio dopo le feste.

@@ -216,6 +216,26 @@ const SCENARI = {
     ok((await p.titolo()) === "Dove vai da Vienna?", "si puo' partire da una stazione");
   },
 
+  async tutti(p, ok) {
+    await p.vai();
+    await p.conTreni();
+    const punti = () => p.js(`(() => { let n = 0; window.provaMappa.eachLayer((l) => { if (l instanceof L.CircleMarker) n += 1; }); return n; })()`);
+    ok((await p.js(`${p.id("mezzo-tutti")}.getAttribute("aria-pressed")`)) === "true", "si apre su 'Tutti'");
+    const allInizio = await punti();
+    const uno = [];
+    for (const mezzo of ["aereo", "treno", "autobus", "traghetto"]) {
+      await p.tocca(p.id(`mezzo-${mezzo}`));
+      uno.push(await punti());
+    }
+    await p.tocca(p.id("mezzo-tutti"));
+    const insieme = await punti();
+    ok(allInizio === insieme, "e i posti ci sono gia' tutti senza toccare nulla");
+    ok(insieme > Math.max(...uno) && insieme < uno.reduce((a, b) => a + b), "con 'Tutti' ci sono tutti i posti, ognuno una volta");
+    await p.foto("mappa");
+    await p.parti("Genova");
+    ok((await p.titolo()) === "Dove vai da Genova?", "e si parte da li'");
+  },
+
   async viaggio(p, ok) {
     await p.vai();
     await p.conTreni();
@@ -461,6 +481,72 @@ const SCENARI = {
     ok(await p.js(`${p.id("mano-arrivo")}.disabled`), "per una tratta vuota l'arrivo e' quello della tappa dopo");
     await p.tocca(`document.querySelector("#mano [type=submit]")`);
     ok(!(await p.visibile("buco")) && (await p.tappe()).length === 3, "la tratta vuota e' riempita");
+  },
+
+  async home(p, ok) {
+    await p.vai();
+    await p.conTreni();
+    ok(await p.js(`!document.body.innerText.includes("Dove_Volo") && document.title === "Dove Volo"`), "il nome e' senza trattino basso");
+    await p.parti("TRN");
+    await p.aggiungi("aereo OTP");
+    await p.tocca(p.id("scheda-aiuto"));
+    await p.foto("aiuto");
+    await p.tocca(p.id("home"));
+    ok((await p.titolo()) === "Da dove parti?" && !(await p.visibile("vista-aiuto")), "da un'altra scheda la casetta porta alla prima schermata");
+    await p.tocca(p.id("home"));
+    ok(/Riprendi/.test(await p.js(`${p.id("vuoto-azioni")}.innerText`)), "toccandola due volte il viaggio non si perde");
+    await p.foto("inizio");
+    await p.tocca(`document.querySelector("#vuoto-azioni .azione")`);
+    ok((await p.tappe()).join() === "Torino,Bucarest", "e si riprende");
+  },
+
+  async salvati(p, ok) {
+    await p.vai();
+    await p.conTreni();
+    ok(!(await p.visibile("viaggi")), "senza viaggi salvati la sezione non c'e'");
+    await p.parti("TRN");
+    ok(!(await p.visibile("segna")), "con una tappa sola non c'e' nulla da salvare");
+    await p.aggiungi("aereo OTP");
+    await p.tocca(p.id("segna"));
+    ok((await p.js(`${p.id("salva-nome")}.value`)) === "Torino > Bucarest", "il nome proposto e' il percorso");
+    await p.foto("modulo");
+    await p.tocca(p.id("salva-conferma"));
+    ok((await p.js(`${p.id("segna")}.getAttribute("aria-pressed")`)) === "true", "il segnalibro diventa pieno");
+    await p.foto("salvato");
+    await p.aggiungi("aereo TBS");
+    ok((await p.js(`${p.id("segna")}.getAttribute("aria-pressed")`)) === "false", "cambiando il viaggio il segnalibro si svuota");
+    await p.tocca(p.id("segna"));
+    await p.scrivi("salva-nome", "Verso il Caucaso");
+    await p.foto("aggiorna");
+    await p.tocca(p.id("salva-nuovo"));
+    // Come chiudere e riaprire il browser: la pagina riparte da capo.
+    await p.vai();
+    await p.conTreni();
+    const nomi = () => p.js(`[...document.querySelectorAll("#viaggi .viaggio-apri .viaggio-nome")].map((e) => e.textContent)`);
+    ok((await nomi()).join("|") === "Verso il Caucaso|Torino > Bucarest", "dopo aver riaperto la pagina ci sono tutti e due");
+    await p.foto("inizio");
+    await p.tocca(`document.querySelector("#viaggi .viaggio-apri")`);
+    ok((await p.tappe()).join() === "Torino,Bucarest,Tbilisi" && !(await p.visibile("viaggi")), "si riapre com'era");
+    await p.tocca(p.id("ricomincia"));
+    ok(!/Riprendi/.test(await p.js(`${p.id("vuoto-azioni")}.innerText`)), "salvato, quindi 'Riprendi' non serve");
+    await p.tocca(`document.querySelector("#viaggi .tappa-togli")`);
+    ok((await nomi()).length === 1, "si toglie");
+    await p.foto("tolto");
+    await p.tocca(`document.querySelector(".viaggio-tolto .azione")`);
+    ok((await nomi())[0] === "Verso il Caucaso", "e si rimette al suo posto");
+    // Una rotta e un luogo che i dati non hanno piu'
+    await p.js(`(() => {
+      const s = JSON.parse(localStorage.getItem("dove_volo_viaggi")), v = s.viaggi[0];
+      v.luoghi.ZZZ = { ...v.luoghi.TBS, nome: "Citta' sparita", citta: "Citta' sparita" };
+      v.tappe[2].id = "ZZZ"; v.fase = "chiuso";
+      localStorage.setItem("dove_volo_viaggi", JSON.stringify(s));
+    })()`);
+    await p.vai();
+    await p.conTreni();
+    ok(/Una tratta non è più nei dati/.test(await p.js(`${p.id("viaggi")}.innerText`)), "una tratta sparita e' segnalata");
+    await p.tocca(`document.querySelector("#viaggi .viaggio-apri")`);
+    ok((await p.tappe()).length === 3 && await p.visibile("riepilogo-spariti"), "e il viaggio si apre lo stesso");
+    await p.foto("sparita");
   },
 
   async senza_autobus(p, ok) {

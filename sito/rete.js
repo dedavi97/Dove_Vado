@@ -137,6 +137,26 @@ export function terraDa(rete, id) {
   return Object.keys(rete.terra).filter((mezzo) => rete.terra[mezzo].da[id]);
 }
 
+// I posti da cui partire da mostrare sulla mappa. `mezzo` vuoto: tutti insieme, ognuno una volta sola.
+// Una citta' con piu' mezzi prende il segno del piu' raro: i porti sono pochi, e sotto a un treno sparirebbero.
+// I porti si mostrano sempre; di stazioni e fermate solo quelle in citta' sopra la soglia di abitanti.
+export function luoghiDiPartenza(rete, mezzo, soglia = 0) {
+  return Object.values(rete.luoghi).flatMap((luogo) => {
+    const daQui = terraDa(rete, luogo.id);
+    const abbastanza = (luogo.abitanti || 0) >= soglia;
+    if (mezzo === "aereo") return luogo.partenze ? [{ luogo, mezzo }] : [];
+    if (mezzo) return daQui.includes(mezzo) && (mezzo === "traghetto" || abbastanza) ? [{ luogo, mezzo }] : [];
+    if (luogo.partenze) return [{ luogo, mezzo: "aereo" }];
+    if (daQui.includes("traghetto")) return [{ luogo, mezzo: "traghetto" }];
+    return daQui.length && abbastanza ? [{ luogo, mezzo: daQui[0] }] : [];
+  });
+}
+
+// "treno, autobus e traghetto"
+export function elencoMezzi(rete, id) {
+  return terraDa(rete, id).join(", ").replace(/, (?=[^,]*$)/, " e ");
+}
+
 // Torino e la stazione del suo aeroporto sono due posti diversi: senza dirlo, in lista si leggerebbe "Torino" due volte.
 export function nomeFermata(rete, id) {
   const { nome } = rete.luoghi[id];
@@ -456,19 +476,21 @@ function punteggioCitta(richiesta, luogo) {
   return nomi.some((n) => n.includes(richiesta)) ? 5 : null;
 }
 
-// Aeroporti e citta' con treni o autobus, insieme. A parita' vengono prima gli aeroporti, o le citta' se si parte via terra.
-export function cercaLuoghi(rete, testo, limite = 8, primaCitta = false) {
+// Aeroporti e citta' con treni o autobus, insieme. A parita' vengono prima gli aeroporti, o le citta' se si parte via terra;
+// con `mezzo` vuoto, cioe' "Tutti", i posti piu' collegati: cercando "mila" Malpensa prima di Milas.
+export function cercaLuoghi(rete, testo, limite = 8, mezzo = "aereo") {
   const richiesta = normalizza(testo);
   if (!richiesta) return [];
   const partenze = Object.fromEntries(Object.values(rete.luoghi).map((l) => [l.id, l.partenze]));
   const aeroporti = cercaAeroporti(rete.dati, testo, partenze, limite).map(({ codice, punteggio }) => ({ luogo: rete.luoghi[codice], punteggio }));
-  const citta = Object.values(rete.luoghi).filter((l) => l.tipo === "citta")
+  const citta = Object.values(rete.luoghi).filter((l) => l.tipo === "citta" && !l.salvato) // da un luogo sparito dai dati non si parte
     .map((luogo) => ({ luogo, punteggio: punteggioCitta(richiesta, luogo) }))
     .filter(({ punteggio }) => punteggio !== null)
     .sort((a, b) => a.punteggio - b.punteggio || b.luogo.abitanti - a.luogo.abitanti)
     .slice(0, limite);
-  const insieme = primaCitta ? [...citta, ...aeroporti] : [...aeroporti, ...citta];
-  return insieme.sort((a, b) => a.punteggio - b.punteggio).slice(0, limite).map(({ luogo }) => luogo);
+  const insieme = mezzo !== "aereo" ? [...citta, ...aeroporti] : [...aeroporti, ...citta];
+  const collegati = (a, b) => (mezzo ? 0 : b.luogo.importanza - a.luogo.importanza);
+  return insieme.sort((a, b) => a.punteggio - b.punteggio || collegati(a, b)).slice(0, limite).map(({ luogo }) => luogo);
 }
 
 // "MXP · Milano Malpensa" per un aeroporto, "Milano" per una citta'.

@@ -9,6 +9,7 @@ import {
 } from "./rete.js";
 
 import { controllaNomi, scegliNomi } from "./nomi.js";
+import { aggiungiLuoghi, leggiViaggi, nomeProposto, pulisciNome, rimettiViaggio, salvaViaggio, stessoViaggio, togliViaggio, tratteSparite } from "./viaggi.js";
 
 const L = window.L;
 const FILE_DATI = "dati/dove_volo.json";
@@ -115,6 +116,17 @@ const pagina = {
   pannello: document.getElementById("pannello"),
   maniglia: document.getElementById("maniglia"),
   titolo: document.getElementById("titolo"),
+  segna: document.getElementById("segna"),
+  salva: document.getElementById("salva"),
+  salvaTitolo: document.getElementById("salva-titolo"),
+  salvaNome: document.getElementById("salva-nome"),
+  salvaNuovo: document.getElementById("salva-nuovo"),
+  salvaConferma: document.getElementById("salva-conferma"),
+  salvaAnnulla: document.getElementById("salva-annulla"),
+  salvaStato: document.getElementById("salva-stato"),
+  viaggi: document.getElementById("viaggi"),
+  viaggiLista: document.getElementById("viaggi-lista"),
+  riepilogoSpariti: document.getElementById("riepilogo-spariti"),
   apriMano: document.getElementById("apri-mano"),
   mano: document.getElementById("mano"),
   manoArrivo: document.getElementById("mano-arrivo"),
@@ -170,6 +182,8 @@ const stato = {
   filtriAperti: false,
   cercaAperta: false,
   precedente: null, // il viaggio tolto con Ricomincia, per chi l'ha toccato per sbaglio
+  salvato: null, // il viaggio salvato da cui si e' partiti, anche se poi e' cambiato
+  tolto: null, // { viaggio, posizione }: l'ultimo tolto dai salvati, per rimetterlo
   raggioVicino: impostazioni.vicino,
   fase: "tappe", // "tappe": si aggiungono tappe; "ritorno": si sceglie come tornare; "chiuso": giro finito
   raggio: impostazioni.raggio,
@@ -601,6 +615,8 @@ function disegnaTestata() {
   pagina.azioniTesta.hidden = !tappe.length;
   pagina.ricomincia.textContent = tappe.length < 2 ? "Cambia partenza" : "↻ Ricomincia";
   pagina.chiudiGiro.hidden = Boolean(stato.mano) || fase !== "tappe" || tappe.length < 2 || !intero;
+  pagina.segna.hidden = tappe.length < 2;
+  pagina.segna.setAttribute("aria-pressed", String(stessoViaggio(stato.salvato, stato)));
   pagina.annullaTesta.hidden = fase !== "ritorno";
   pagina.cambiaRitorno.hidden = fase !== "chiuso";
   pagina.giroTotale.hidden = tappe.length < 2 || fase === "chiuso"; // a viaggio completo i totali sono nel riepilogo
@@ -1128,6 +1144,9 @@ function disegnaItinerario() {
     crea("span", null, testoTotale(riepilogo)),
   );
   disegnaStatistiche();
+  const sparite = tratteSparite(stato.rete, stato.tappe);
+  pagina.riepilogoSpariti.hidden = !sparite;
+  pagina.riepilogoSpariti.textContent = `${contaSparite(sparite)}, e i totali non ${sparite === 1 ? "la" : "le"} contano. Controlla prima di partire.`;
   pagina.riepilogoFine.textContent = riepilogo.distanzaFinale === 0
     ? `Torni a ${casa}.`
     : `Torni a ${fine}, a ${testoKm(riepilogo.distanzaFinale)} da ${casa === fine ? "dove sei partito" : casa}.`;
@@ -1324,6 +1343,94 @@ function confermaMano(evento) {
   aggiornaGiro(stato.fase === "chiuso");
 }
 
+// ---------------------------------------------------------------- viaggi salvati
+
+const nomiTappe = (tappe) => tappe.map(({ id }) => nomeTappa(luogo(id)));
+
+// Il nome proposto e' il percorso. Un viaggio gia' salvato si puo' aggiornare, o tenere e salvarne un altro.
+function apriSalva() {
+  pagina.salvaNome.value = stato.salvato?.nome || nomeProposto(nomiTappe(stato.tappe));
+  pagina.salvaTitolo.textContent = stato.salvato ? "Viaggio salvato" : "Salva il viaggio";
+  pagina.salvaNuovo.hidden = !stato.salvato || stessoViaggio(stato.salvato, stato);
+  pagina.salvaConferma.textContent = stato.salvato ? "Aggiorna" : "Salva";
+  pagina.salva.hidden = false;
+  pagina.salvaStato.hidden = true;
+  if (!schermoLargo() && fermata === 0) vaiAFermata(1);
+  pagina.scorrimento.scrollTop = 0;
+}
+
+function chiudiSalva() {
+  if (!pagina.salva.hidden && !schermoLargo()) vaiAFermata(1);
+  pagina.salva.hidden = true;
+  pagina.salvaStato.hidden = true;
+}
+
+function confermaSalva(comeNuovo) {
+  const { tappe, fase, ritornoAggiunto, raggio } = stato;
+  const nome = pulisciNome(pagina.salvaNome.value) || nomeProposto(nomiTappe(tappe));
+  const viaggio = salvaViaggio(memoria, stato.rete, { id: comeNuovo ? null : stato.salvato?.id, nome, tappe, fase, ritornoAggiunto, raggio });
+  document.activeElement?.blur();
+  if (viaggio) {
+    stato.salvato = viaggio;
+    chiudiSalva();
+  }
+  pagina.salvaStato.textContent = viaggio
+    ? "Salvato. Lo ritrovi nella prima schermata."
+    : "Questo browser non permette di salvare: forse stai navigando in privato, o lo spazio è finito.";
+  pagina.salvaStato.hidden = false;
+  disegnaTestata();
+}
+
+function apriViaggio(viaggio) {
+  const { tappe, fase, ritornoAggiunto, raggio } = viaggio;
+  Object.assign(stato, { tappe, fase, ritornoAggiunto, salvato: viaggio, precedente: null, tolto: null });
+  stato.raggio = Number.isFinite(raggio) ? Math.min(400, Math.max(0, raggio)) : impostazioni.raggio;
+  aggiornaGiro();
+}
+
+const contaSparite = (quante) => (quante === 1 ? "Una tratta non è più nei dati" : `${quante} tratte non sono più nei dati`);
+
+function vocePerRimettere() {
+  const voce = crea("li", "viaggio viaggio-tolto");
+  const rimetti = crea("button", "azione azione-neutra", "Rimetti");
+  rimetti.type = "button";
+  rimetti.addEventListener("click", () => {
+    const { viaggio, posizione } = stato.tolto;
+    if (rimettiViaggio(memoria, viaggio, posizione)) stato.tolto = null;
+    disegnaViaggi();
+  });
+  voce.append(crea("span", "viaggio-nome", `Tolto: ${stato.tolto.viaggio.nome}`), rimetti);
+  return voce;
+}
+
+function disegnaViaggi() {
+  const viaggi = leggiViaggi(memoria);
+  const voci = viaggi.map((viaggio, posizione) => {
+    const riepilogo = riepilogoGiro(stato.rete, viaggio.tappe);
+    const sparite = tratteSparite(stato.rete, viaggio.tappe);
+    const apri = crea("button", "viaggio-apri");
+    apri.type = "button";
+    const dettagli = [testoTratte(riepilogo.tratte.length), testoTotale(riepilogo), viaggio.fase === "chiuso" ? "" : "da finire"];
+    apri.append(crea("span", "viaggio-nome", viaggio.nome), crea("span", "meta-dettagli", dettagli.filter(Boolean).join(" · ")));
+    if (sparite) apri.append(crea("span", "meta-avvertenza", contaSparite(sparite)));
+    apri.addEventListener("click", () => apriViaggio(viaggio));
+    const togli = crea("button", "tappa-togli", "×");
+    togli.type = "button";
+    togli.setAttribute("aria-label", `Togli ${viaggio.nome} dai viaggi salvati`);
+    togli.addEventListener("click", () => {
+      if (!togliViaggio(memoria, viaggio.id)) return;
+      stato.tolto = { viaggio, posizione };
+      disegnaViaggi();
+    });
+    const voce = crea("li", "viaggio");
+    voce.append(apri, togli);
+    return voce;
+  });
+  if (stato.tolto) voci.splice(stato.tolto.posizione, 0, vocePerRimettere());
+  pagina.viaggi.hidden = !voci.length;
+  pagina.viaggiLista.replaceChildren(...voci);
+}
+
 function disegnaFiltroPaese() {
   const scelte = [{ codice: "", nome: "Tutti i paesi" }, ...paesiDelleMete(stato.mete)];
   pagina.filtroPaese.replaceChildren(...scelte.map(({ codice, nome }) => {
@@ -1433,6 +1540,8 @@ function aggiornaPartenza(preferiti = {}) {
 // Ridisegna tutto dopo un cambio del giro: le mete sono sempre quelle dell'ultima tappa.
 // Aggiungendo una tappa lo zoom resta quello scelto da chi guarda (`inquadraTutto` false).
 function aggiornaGiro(inquadraTutto = true) {
+  chiudiSalva();
+  pagina.viaggi.hidden = true;
   stato.mano = null;
   stato.raggioVicino = impostazioni.vicino;
   stato.filtriAperti = false;
@@ -1483,6 +1592,8 @@ function cercaPiuLontano() {
 // Una nuova partenza dal campo di ricerca inizia un giro nuovo.
 function iniziaGiro(id, inquadraTutto = true) {
   stato.tappe = [{ id, mezzo: null, da: null }];
+  stato.salvato = null;
+  stato.tolto = null;
   stato.fase = "tappe";
   stato.ritornoAggiunto = false;
   aggiornaGiro(inquadraTutto);
@@ -1591,14 +1702,15 @@ function mostraInvito() {
     bottone.setAttribute("aria-pressed", String(bottone.dataset.parti === stato.mezzo));
   });
   pagina.ricerca.hidden = false;
-  for (const parte of [pagina.mano, pagina.buco, pagina.itinerario, pagina.domanda, pagina.mostraViaggio]) parte.hidden = true;
+  for (const parte of [pagina.segna, pagina.mano, pagina.buco, pagina.itinerario, pagina.domanda, pagina.mostraViaggio]) parte.hidden = true;
   pagina.filtri.hidden = true;
   pagina.avviso.hidden = true;
   pagina.ritorno.hidden = true;
   pagina.riepilogo.hidden = true;
   pagina.azioniRientro.hidden = true;
   pagina.lista.replaceChildren();
-  const nomi = (stato.precedente?.tappe || []).map(({ id }) => nomeTappa(luogo(id)));
+  disegnaViaggi();
+  const nomi = nomiTappe(stato.precedente?.tappe || []);
   const riprendi = nomi.length && { nome: `Riprendi ${(nomi.length > 3 ? [nomi[0], "…", nomi[nomi.length - 1]] : nomi).join(" > ")}`, azione: riprendiViaggio };
   mostraVuoto(!stato.mezzo
     ? "Scrivi un posto qui sopra, oppure tocca un punto sulla mappa. Se una città ha più mezzi vedi un segno solo, ma partendo da lì li trovi tutti."
@@ -1614,8 +1726,11 @@ function riprendiViaggio() {
 
 // Torna all'inizio: nessun giro, tutti gli aeroporti sulla mappa, filtri azzerati.
 function ricomincia() {
-  const { tappe, fase, ritornoAggiunto, raggio } = stato;
-  stato.precedente = tappe.length > 1 ? { tappe, fase, ritornoAggiunto, raggio } : null;
+  const { tappe, fase, ritornoAggiunto, raggio, salvato } = stato;
+  // Se e' salvato cosi' com'e' si ritrova tra i viaggi: "Riprendi" sarebbe un doppione.
+  stato.precedente = tappe.length > 1 && !stessoViaggio(salvato, stato) ? { tappe, fase, ritornoAggiunto, raggio, salvato } : null;
+  stato.salvato = null;
+  chiudiSalva();
   stato.tappe = [];
   stato.mano = null;
   stato.fase = "tappe";
@@ -1712,14 +1827,23 @@ for (const [mezzo, campo] of Object.entries(pagina.punto)) {
     ridisegna();
   });
 }
+pagina.segna.addEventListener("click", () => (pagina.salva.hidden ? apriSalva() : chiudiSalva()));
+pagina.salva.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  confermaSalva(false);
+});
+pagina.salvaNuovo.addEventListener("click", () => confermaSalva(true));
+pagina.salvaAnnulla.addEventListener("click", chiudiSalva);
 pagina.apriMano.addEventListener("click", () => apriMano());
 pagina.mano.addEventListener("submit", confermaMano);
 pagina.manoAnnulla.addEventListener("click", chiudiMano);
 pagina.manoArrivo.addEventListener("input", cercaArrivoAMano);
 // Da telefono la tastiera copre meta' schermo: il pannello sale. Non riscende da solo, o il modulo ballerebbe tra un campo e l'altro.
-pagina.mano.addEventListener("focusin", ({ target }) => {
-  if (target.matches("input") && !schermoLargo() && fermata !== 2) vaiAFermata(2);
-});
+for (const modulo of [pagina.mano, pagina.salva]) {
+  modulo.addEventListener("focusin", ({ target }) => {
+    if (target.matches("input") && !schermoLargo() && fermata !== 2) vaiAFermata(2);
+  });
+}
 pagina.ricomincia.addEventListener("click", ricomincia);
 pagina.chiudiGiro.addEventListener("click", chiudiGiro);
 pagina.annullaRientro.addEventListener("click", annullaRientro);
@@ -1800,6 +1924,8 @@ function valoreCampo(campo) {
 
 function rifaiRete(file = Object.fromEntries(Object.entries(stato.rete.terra).map(([mezzo, t]) => [mezzo, t.file]))) {
   stato.rete = creaRete(stato.dati, file, impostazioni.minimoGiorni, impostazioni.abitantiAutobus);
+  // I luoghi dei viaggi salvati, se i dati non li hanno piu'.
+  aggiungiLuoghi(stato.rete, [...leggiViaggi(memoria), stato.salvato, stato.tolto?.viaggio, stato.precedente?.salvato].filter(Boolean));
 }
 
 // Le opzioni valgono subito, anche a viaggio iniziato: le tappe non cambiano mai. La mappa si ridisegna tornando al giro.
@@ -2046,7 +2172,7 @@ async function avvia() {
     return;
   }
 
-  stato.rete = creaRete(stato.dati);
+  rifaiRete({});
   mostraInvito();
   disegnaFonti();
   disegnaInformazioni();

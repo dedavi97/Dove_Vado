@@ -48,6 +48,10 @@
           <span class="maniglia-segno"></span>
           <span id="titolo" class="pannello-titolo">Caricamento dei dati...</span>
         </button>
+        <button id="segna" class="segna" type="button" aria-pressed="false" aria-label="Salva il viaggio" title="Salva il viaggio" hidden>
+          <svg class="icona segna-vuoto" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/></svg>
+          <svg class="icona segna-pieno" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+        </button>
         <button id="mostra-viaggio" class="mostra-viaggio" type="button" aria-expanded="false" aria-controls="itinerario" hidden>Itinerario</button>
       </div>
       <div id="azioni-testa" class="azioni-testa" hidden>
@@ -57,6 +61,17 @@
         <button id="cambia-ritorno" class="azione" type="button" hidden>Cambia il ritorno</button>
       </div>
       <div id="scorrimento" class="scorrimento">
+        <form id="salva" class="buco mano" aria-labelledby="salva-titolo" autocomplete="off" hidden>
+          <label id="salva-titolo" for="salva-nome">Salva il viaggio</label>
+          <input id="salva-nome" type="text" maxlength="60">
+          <p class="mano-nota">Resta solo in questo browser, su questo dispositivo.</p>
+          <div class="mano-azioni">
+            <button id="salva-annulla" class="azione azione-neutra" type="button">Annulla</button>
+            <button id="salva-conferma" class="azione" type="submit">Salva</button>
+            <button id="salva-nuovo" class="azione azione-neutra salva-nuovo" type="button" hidden>Salva come nuovo</button>
+          </div>
+        </form>
+        <p id="salva-stato" class="salva-stato" role="status" hidden></p>
         <div id="mezzi" class="mezzi" role="group" aria-label="Con cosa parti" hidden>
           <button id="mezzo-tutti" data-parti="" class="mezzo" type="button" aria-pressed="false"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg><span>Tutti</span></button>
           <button id="mezzo-aereo" data-parti="aereo" class="mezzo" type="button" aria-pressed="true"><svg class="icona icona-aereo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg><span>Aereo</span></button>
@@ -77,6 +92,7 @@
         <section id="riepilogo" class="riepilogo" aria-label="Totali del viaggio" hidden>
           <p id="riepilogo-totale" class="riepilogo-totale"></p>
           <p id="riepilogo-fine" class="riepilogo-fine"></p>
+          <p id="riepilogo-spariti" class="riepilogo-spariti" hidden></p>
           <dl id="statistiche" class="statistiche" aria-label="Il viaggio in numeri"></dl>
           <p class="riepilogo-avviso"><strong>Controlla ogni tratta prima di prenotare.</strong> I dati vengono da molte fonti pubbliche e possono essere sbagliati, vecchi o incompleti.</p>
           <p class="riepilogo-nota">Il tempo è solo quello a bordo, senza soste né spostamenti tra stazione e aeroporto. Quello di treni, autobus e traghetti è il più frequente, e per gli autobus il traffico può cambiarlo. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare.</p>
@@ -151,6 +167,10 @@
         </div>
         <p id="vuoto" class="vuoto" hidden></p>
         <div id="vuoto-azioni" class="vuoto-azioni" hidden></div>
+        <section id="viaggi" class="viaggi" aria-labelledby="viaggi-titolo" hidden>
+          <h2 id="viaggi-titolo">I tuoi viaggi</h2>
+          <ul id="viaggi-lista"></ul>
+        </section>
         <footer id="fonti" class="fonti"></footer>
       </div>
     </section>
@@ -329,6 +349,14 @@
         <li><strong>Noleggio, passaggio, bici:</strong> tocca la matita accanto a "Filtri", scegli dove arrivi e scrivi con cosa. Con la scheda aperta puoi anche toccare una meta sulla mappa.</li>
         <li><strong>Durata e chilometri</strong> sono facoltativi. Senza chilometri vale la distanza in linea d'aria, più corta della strada vera. Senza durata, il totale dice "almeno".</li>
         <li><strong>Anche per tornare a casa,</strong> o per riempire una tratta quando togli una tappa.</li>
+      </ul>
+
+      <h3>Salvare un viaggio</h3>
+      <ul class="elenco">
+        <li><strong>Salvare:</strong> tocca il segnalibro accanto alla domanda. Il nome lo propone il sito e puoi cambiarlo. Se il segnalibro è pieno, il viaggio è salvato così come lo vedi.</li>
+        <li><strong>Riprendere:</strong> i viaggi salvati sono nella prima schermata, sotto "Da dove parti?". Se dopo lo modifichi, puoi aggiornarlo o salvarne uno nuovo.</li>
+        <li><strong>Dove restano:</strong> solo in questo browser e su questo dispositivo. Se cancelli i dati del browser si perdono.</li>
+        <li><strong>Se una tratta sparisce dai dati</strong> il viaggio resta, e il sito te lo segnala.</li>
       </ul>
 
       <h3>Cambiare idea</h3>

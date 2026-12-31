@@ -482,7 +482,7 @@ export function cercaLuoghi(rete, testo, limite = 8, primaCitta = false) {
   if (!richiesta) return [];
   const partenze = Object.fromEntries(Object.values(rete.luoghi).map((l) => [l.id, l.partenze]));
   const aeroporti = cercaAeroporti(rete.dati, testo, partenze, limite).map(({ codice, punteggio }) => ({ luogo: rete.luoghi[codice], punteggio }));
-  const citta = Object.values(rete.luoghi).filter((l) => l.tipo === "citta")
+  const citta = Object.values(rete.luoghi).filter((l) => l.tipo === "citta" && !l.salvato) // da un luogo sparito dai dati non si parte
     .map((luogo) => ({ luogo, punteggio: punteggioCitta(richiesta, luogo) }))
     .filter(({ punteggio }) => punteggio !== null)
     .sort((a, b) => a.punteggio - b.punteggio || b.luogo.abitanti - a.luogo.abitanti)

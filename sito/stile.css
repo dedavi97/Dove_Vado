@@ -310,6 +310,22 @@ a { color: var(--testo); }
 .mostra-viaggio:hover { color: var(--testo); }
 .mostra-viaggio::after { width: 7px; height: 7px; margin-top: 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-135deg); content: ""; }
 .mostra-viaggio[aria-expanded="true"]::after { margin-top: -4px; transform: rotate(45deg); }
+.segna { display: flex; flex: none; align-items: center; justify-content: center; width: var(--tocco); height: var(--tocco); padding: 0; border: 0; background: none; color: var(--secondario); cursor: pointer; }
+.segna:hover, .segna[aria-pressed="true"] { color: var(--testo); }
+.segna .icona { width: 22px; height: 22px; }
+.segna[aria-pressed="true"] .segna-vuoto, .segna[aria-pressed="false"] .segna-pieno { display: none; }
+.salva-nuovo { grid-column: 1 / -1; }
+.salva-stato { margin: 0 12px 8px; font-size: 13px; }
+.viaggi { padding-bottom: 12px; }
+.viaggi h2 { margin: 0; padding: 0 12px 6px; font-size: 14px; }
+.viaggi ul { margin: 0; padding: 0; list-style: none; }
+.viaggio { display: flex; align-items: center; border-top: 1px solid var(--bordo); }
+.viaggio-apri { flex: 1; min-width: 0; min-height: 56px; padding: 8px 4px 8px 12px; border: 0; background: none; color: var(--testo); text-align: left; cursor: pointer; }
+.viaggio-apri:hover { background: rgb(255 255 255 / 0.04); }
+.viaggio-nome { display: block; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.viaggio-tolto { gap: 8px; padding: 6px 12px; }
+.viaggio-tolto .viaggio-nome { flex: 1; color: var(--secondario); font-weight: 400; }
+.riepilogo-spariti { margin: 8px 0 0; color: var(--stagionale); font-size: 13px; }
 .azione-piena { background: var(--ritorno); color: var(--sfondo); }
 .azione-piena:hover { background: var(--ritorno); filter: brightness(1.1); }
 .azione-neutra { border-color: var(--secondario); color: var(--testo); }
@@ -672,7 +688,7 @@ a { color: var(--testo); }
 
 /* Da telefono la legenda sta su una riga: la linea bianca si spiega da sola */
 @media (max-width: 899px) {
-  .mostra-viaggio { margin-top: 9px; }
+  .mostra-viaggio, .segna { margin-top: 9px; }
   #legenda-giro { display: none; }
 }
 

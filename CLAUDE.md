@@ -49,6 +49,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `index.html` | La pagina del sito |
 | `sito/logica.js` | Ricerca, mete, filtri, testi e nomi italiani, senza mappa né pagina: è la parte testata |
 | `sito/rete.js` | Aerei, treni e autobus insieme: luoghi, da dove si riparte, mete, giro misto, ritorni e riepilogo. Testato |
+| `sito/viaggi.js` | I viaggi salvati nel browser: lettura, scrittura, controlli. Testato |
 | `sito/app.js` | Mappa, lista, ricerca, pannello |
 | `sito/stile.css` | Stile: i colori stanno solo qui, come variabili |
 | `sito/mondo.json` | Sfondo della mappa, il mondo intero, creato da `tools/prepara_mappa.py` |
@@ -352,6 +353,16 @@ Dalla 0.10.0, uniti in `main` con la 0.10.1 il 31 dicembre 2026.
 - Il modulo è `#mano`, aperto se c'è `stato.mano`: allora il pannello mostra solo quello e toccare una meta in mappa sceglie l'arrivo. Si apre dalla matita, dal ritorno, da una tratta vuota e quando non c'è nessuna meta.
 - **Arrivo solo tra i luoghi noti**: detto a Davide, che ha dato l'ok a pubblicare così.
 - Marrone e a puntini, icona e linea (chiesto da Davide).
+
+## Viaggi salvati
+
+Dalla 0.12.0, ramo `feature/viaggi-salvati`. Quanti se ne vuole, senza scadenza, con nome modificabile.
+
+- In `localStorage`, chiave `dove_volo_viaggi`: da ricordare quando cambia il nome del progetto (BACKLOG #25).
+- Con il viaggio si salvano i suoi luoghi. Se i dati non li hanno più, `aggiungiLuoghi` li rimette nella rete (`salvato: true`): si disegnano, ma non si trovano nella ricerca. Va richiamata a ogni `creaRete`, quindi si passa sempre da `rifaiRete`.
+- `tratteSparite` non conta i mezzi il cui file non è stato letto: non sappiamo se la tratta c'è.
+- Il segnalibro è pieno solo se il viaggio è salvato così com'è (`stato.salvato`). Niente salvataggio automatico delle modifiche: si sceglie tra "Aggiorna" e "Salva come nuovo".
+- "Riprendi" compare solo se il viaggio tolto con Ricomincia non era salvato.
 
 ## Trappole
 

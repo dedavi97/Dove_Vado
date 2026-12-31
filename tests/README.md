@@ -83,7 +83,7 @@ Serve solo Python, con orari finti: tratte corte dentro un paese fuori e tra due
 
 ## Sito: `sito.test.mjs`
 
-Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete.js` e `sito/nomi.js`, senza browser:
+Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete.js`, `sito/nomi.js` e `sito/viaggi.js`, senza browser:
 
 - ricerca in italiano e in inglese, per codice e per nome dell'aeroporto;
 - mete, somma dei voli e unione dei giorni;
@@ -106,6 +106,7 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - autobus: luoghi uniti a quelli dei treni, città piccole nascoste e contate ma trovate dalla ricerca, frequenza e durata vuote e mai zero, ritorno a casa anche in un paesino, ognuno dei due file può mancare, e sui dati veri Tallinn-Riga, Milano e la velocità di "Ultima tappa";
 - traghetti: porti uniti alle città, navi estive come le stagionali, durata e giorni vuoti e mai zero, il file può mancare, e i casi veri;
 - partenze tutte insieme, senza doppioni e con i porti sempre in vista;
+- viaggi salvati: riletti uguali, memoria assente o rovinata, luoghi e tratte spariti dai dati, nome proposto;
 - spostamenti a mano: dati puliti, totali, durata mancante mai zero, tappe tolte;
 - changelog letto dal file vero, con frase e voci separate, impostazioni salvate, rovinate o senza memoria;
 - il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.
@@ -125,6 +126,7 @@ Si avvia con `Prova_Sito.bat` e dura circa 30 secondi. Serve Node 22 o più nuov
 | `autobus` | Partenza in autobus, avviso sulle città nascoste, limite tolto dalle Opzioni, viaggio chiuso |
 | `traghetti` | Partenza da un porto, solo traghetti, viaggio chiuso, Genova |
 | `mano` | Spostamento scritto a mano: come tappa, per tornare a casa e per una tratta vuota |
+| `salvati` | Salvare, aggiornare, riaprire dopo aver ricaricato la pagina, togliere e rimettere, tratta sparita dai dati |
 | `senza_autobus` | Senza il file degli autobus restano gli altri mezzi |
 | `senza_terra` | Senza i file di treni, autobus e traghetti resta il sito con i soli aerei |
 

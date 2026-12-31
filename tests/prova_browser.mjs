@@ -483,6 +483,103 @@ const SCENARI = {
     ok(!(await p.visibile("buco")) && (await p.tappe()).length === 3, "la tratta vuota e' riempita");
   },
 
+  async condividi(p, ok) {
+    await p.vai();
+    await p.conTreni();
+    await p.tocca(p.id("mezzo-traghetto"));
+    await p.parti("Helsinki");
+    ok(!(await p.visibile("condividi-testa")), "a viaggio aperto non si condivide");
+    await p.aggiungi("traghetto g2673730");
+    await p.aggiungi("aereo CPH");
+    await p.tocca(p.id("apri-mano"));
+    await p.scrivi("mano-arrivo", "Amburgo");
+    await p.tocca(`document.querySelector(".mano-trovato")`);
+    await p.scrivi("mano-nome", "Passaggio di Anna");
+    await p.tocca(`document.querySelector("#mano [type=submit]")`);
+    await p.tocca(`document.querySelector('[data-mezzo="treno"]')`);
+    await p.tocca(`document.querySelector(".aggiungi")`);
+    await p.tocca(`document.querySelector('[data-mezzo="autobus"]')`);
+    await p.tocca(`document.querySelector(".aggiungi")`);
+    await p.tocca(p.id("chiudi-giro"));
+    if (await p.js(`Boolean(document.querySelector(".scegli"))`)) await p.tocca(`document.querySelector(".scegli")`);
+    else {
+      await p.tocca(`[...document.querySelectorAll("#lista .azione")].find((b) => /spostamento tuo/.test(b.textContent))`);
+      await p.tocca(`document.querySelector("#mano [type=submit]")`);
+    }
+    await p.foto("completo");
+    // Il formato "pc" finge il tocco come il telefono: qui serve un computer col mouse.
+    if (p.formato === "pc") {
+      await p.cmd("Emulation.setTouchEmulationEnabled", { enabled: false });
+      await p.js(`${p.id("condividi-testa")}.click()`);
+    } else await p.tocca(p.id("condividi-testa"));
+    const pronte = () => p.aspetta(`!${p.id("foglio-scarica")}.hidden && [...document.querySelectorAll("#foglio-anteprima img")].every((i) => i.naturalWidth)`, "le immagini pronte");
+    const misure = () => p.js(`[...document.querySelectorAll("#foglio-anteprima img")].map((i) => [i.naturalWidth, i.naturalHeight])`);
+    const conserva = async (cosa) => {
+      const dati = await p.js(`Promise.all([...document.querySelectorAll("#foglio-anteprima img")].map((i) => fetch(i.src).then((r) => r.blob()).then((b) => new Promise((f) => { const l = new FileReader(); l.onload = () => f(l.result.split(",")[1]); l.readAsDataURL(b); }))))`);
+      dati.forEach((d, i) => writeFileSync(join(SCHERMATE, `${p.formato}_condividi_IMMAGINE_${cosa}${dati.length > 1 ? `_${i + 1}` : ""}.png`), Buffer.from(d, "base64")));
+    };
+    const scegli = (pezzo) => p.js(`document.querySelector('[data-pezzo="${pezzo}"]').click()`);
+    await pronte();
+    const [[largo, alto], ...altre] = await misure();
+    ok(!altre.length && largo === 1080 && alto > 1200, `un viaggio normale e' un'immagine sola (${largo} x ${alto})`);
+    ok((await p.visibile("foglio-copia-immagine")) === (p.formato === "pc"), "l'immagine si copia dal computer, dal telefono si condivide");
+    if (p.formato === "pc") {
+      await p.js(`${p.id("foglio-copia-immagine")}.click()`);
+      await p.aspetta(`${p.id("foglio-stato")}.textContent`, "l'esito della copia");
+      const esito = await p.js(`${p.id("foglio-stato")}.textContent`);
+      ok(/copiat/i.test(esito) && !/non/i.test(esito), `la copia riesce (${esito})`);
+    }
+    await p.foto("foglio");
+    await conserva("viaggio");
+    for (const pezzo of ["mappa", "lista", "statistiche"]) {
+      await scegli(pezzo);
+      await pronte();
+      ok((await misure()).length === 1, `si condivide solo: ${pezzo}`);
+      await conserva(pezzo);
+    }
+    await scegli("testo");
+    ok(/1\. Helsinki > Stoccolma/.test(await p.js(`${p.id("foglio-anteprima")}.innerText`)) && await p.visibile("foglio-copia-testo") && !(await p.visibile("foglio-scarica")), "si condivide solo il testo");
+    await p.foto("testo");
+    if (p.formato === "pc") await p.cmd("Emulation.setTouchEmulationEnabled", { enabled: true });
+    await p.tocca(p.id("foglio-chiudi"));
+    ok(!(await p.js(`${p.id("foglio")}.open`)), "e si chiude");
+
+    // Un viaggio lunghissimo: venti voli veri, messi tra quelli salvati.
+    await p.js(`(async () => {
+      const dati = await (await fetch("dati/dove_volo.json")).json();
+      const voli = dati.rotte.filter((r) => r.stato === "attiva");
+      const verso = new Set(voli.filter((r) => r.a === "TRN").map((r) => r.da));
+      const giro = ["TRN"];
+      while (giro.length < 20) {
+        const mete = voli.filter((r) => r.da === giro.at(-1) && !giro.includes(r.a) && r.compagnie.length && voli.filter((v) => v.da === r.a).length > 40 && (giro.length < 19 || verso.has(r.a)));
+        giro.push(mete[(giro.length * 7) % mete.length].a);
+      }
+      giro.push("TRN");
+      const luoghi = Object.fromEntries(giro.map((c) => [c, { tipo: "aeroporto", nome: c, citta: c, paese: "IT", lat: 45, lon: 9 }]));
+      const tappe = giro.map((id, i) => (i ? { id, mezzo: "aereo", da: giro[i - 1] } : { id, mezzo: null, da: null }));
+      localStorage.setItem("dove_volo_viaggi", JSON.stringify({ versione: 1, viaggi: [{ id: "lungo", nome: "Torino > … > Torino", fase: "chiuso", ritornoAggiunto: true, raggio: 150, tappe, luoghi }] }));
+    })()`);
+    await p.vai();
+    await p.conTreni();
+    await p.tocca(`document.querySelector("#viaggi .viaggio-apri")`);
+    if (p.formato === "pc") await p.cmd("Emulation.setTouchEmulationEnabled", { enabled: false });
+    await p.js(`${p.id("condividi-testa")}.click()`);
+    await pronte();
+    const lunghe = await misure();
+    ok(lunghe.length > 1 && lunghe.every(([, a]) => a <= 2900), `venti tratte: ${lunghe.length} immagini, nessuna troppo alta (${lunghe.map(([, a]) => a).join(", ")})`);
+    await p.foto("lungo");
+    await conserva("lungo");
+    if (p.formato === "pc") {
+      const copia = p.id("foglio-copia-immagine");
+      ok(/^Copia la 1 di/.test(await p.js(`${copia}.textContent`)), "dal computer si copiano una alla volta");
+      await p.js(`${copia}.click()`);
+      await p.aspetta(`/^Copia la 2 di/.test(${copia}.textContent)`, "la seconda da copiare");
+    }
+    await scegli("mappa");
+    await pronte();
+    await conserva("lungo_mappa");
+  },
+
   async home(p, ok) {
     await p.vai();
     await p.conTreni();

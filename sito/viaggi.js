@@ -66,12 +66,14 @@ export function pulisciNome(nome) {
   return String(nome || "").trim().replace(/\s+/g, " ").slice(0, NOME_MASSIMO);
 }
 
-// "Torino > Bucarest > Tbilisi", senza ripetere una citta' due volte di fila. Se e' lungo restano l'inizio e la fine.
+export function percorsoIntero(nomi) {
+  return nomi.filter((nome, i) => nome !== nomi[i - 1]).join(" > "); // senza ripetere una citta' due volte di fila
+}
+
+// "Torino > Bucarest > Tbilisi". Se e' lungo restano l'inizio e la fine.
 export function nomeProposto(nomi) {
-  const diversi = nomi.filter((nome, i) => nome !== nomi[i - 1]);
-  const intero = diversi.join(" > ");
-  if (intero.length <= NOME_MASSIMO) return intero;
-  return pulisciNome(`${diversi[0]} > … > ${diversi.at(-1)}`);
+  const intero = percorsoIntero(nomi);
+  return intero.length <= NOME_MASSIMO ? intero : pulisciNome(`${nomi[0]} > … > ${nomi.at(-1)}`);
 }
 
 // I luoghi salvati che i dati non hanno piu' si aggiungono alla rete: non ci parte niente, ma il viaggio si disegna.

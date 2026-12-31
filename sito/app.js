@@ -8,8 +8,10 @@ import {
   testoFrequenza, testoLuogo, togliTappa, trattaDaScegliere, veloceDaDire, VICINO_MASSIMO, VICINO_PASSO,
 } from "./rete.js";
 
+import { descriviTappa, descriviTratta, nomeFile, righeStatistiche, righeViaggio, testoCompagnie, testoViaggio } from "./condividi.js";
+import { creaImmagini } from "./immagine.js";
 import { controllaNomi, scegliNomi } from "./nomi.js";
-import { aggiungiLuoghi, leggiViaggi, nomeProposto, pulisciNome, rimettiViaggio, salvaViaggio, stessoViaggio, togliViaggio, tratteSparite } from "./viaggi.js";
+import { aggiungiLuoghi, leggiViaggi, nomeProposto, pulisciNome, percorsoIntero, rimettiViaggio, salvaViaggio, stessoViaggio, togliViaggio, tratteSparite } from "./viaggi.js";
 
 const L = window.L;
 const FILE_DATI = "dati/dove_volo.json";
@@ -115,6 +117,17 @@ const pagina = {
   pannello: document.getElementById("pannello"),
   maniglia: document.getElementById("maniglia"),
   titolo: document.getElementById("titolo"),
+  condividiTesta: document.getElementById("condividi-testa"),
+  condividiFondo: document.getElementById("condividi-fondo"),
+  foglio: document.getElementById("foglio"),
+  foglioPezzi: document.getElementById("foglio-pezzi"),
+  foglioAnteprima: document.getElementById("foglio-anteprima"),
+  foglioStato: document.getElementById("foglio-stato"),
+  foglioInvia: document.getElementById("foglio-invia"),
+  foglioScarica: document.getElementById("foglio-scarica"),
+  foglioCopiaImmagine: document.getElementById("foglio-copia-immagine"),
+  foglioCopiaTesto: document.getElementById("foglio-copia-testo"),
+  foglioChiudi: document.getElementById("foglio-chiudi"),
   segna: document.getElementById("segna"),
   salva: document.getElementById("salva"),
   salvaTitolo: document.getElementById("salva-titolo"),
@@ -240,11 +253,14 @@ for (const [nome, altezza] of [["confini", 350], ["nomi", 360]]) {
   mappa.getPane(nome).style.pointerEvents = "none";
 }
 
+let confiniMappa = null; // servono anche all'immagine da condividere
+
 // Lo sfondo sono i confini dei paesi, salvati nel sito: nessun servizio esterno da cui dipendere.
 fetch(FILE_MAPPA)
   .then((r) => (r.ok ? r.json() : null))
   .then((confini) => {
     if (!confini) return;
+    confiniMappa = confini;
     L.geoJSON(confini, {
       renderer: L.canvas({ pane: "confini", padding: 0.3 }),
       interactive: false,
@@ -614,6 +630,7 @@ function disegnaTestata() {
   pagina.azioniTesta.hidden = !tappe.length;
   pagina.ricomincia.textContent = tappe.length < 2 ? "Cambia partenza" : "↻ Ricomincia";
   pagina.chiudiGiro.hidden = Boolean(stato.mano) || fase !== "tappe" || tappe.length < 2 || !intero;
+  pagina.condividiTesta.hidden = fase !== "chiuso" || !intero;
   pagina.segna.hidden = tappe.length < 2;
   pagina.segna.setAttribute("aria-pressed", String(stessoViaggio(stato.salvato, stato)));
   pagina.annullaTesta.hidden = fase !== "ritorno";
@@ -659,11 +676,6 @@ function pallini(giorni) {
   gruppo.title = testoGiorni(giorni);
   giorni.forEach((vola) => gruppo.append(crea("span", vola ? "giorno vola" : "giorno")));
   return gruppo;
-}
-
-function testoCompagnie(meta) {
-  if (!meta.compagnie.length) return "Compagnia non indicata";
-  return meta.compagnie.map((c) => (c.voli_sett ? `${c.nome} ${c.voli_sett}` : c.nome)).join(" · ");
 }
 
 function testoSoloAndata(meta) {
@@ -1055,15 +1067,11 @@ function disegnaListaRitorni() {
 // L'itinerario: una citta' sotto l'altra, e in mezzo come ci si arriva.
 // "Milano" e poi "Malpensa MXP": il nome della citta' non si ripete.
 function voceTappa({ id }, i) {
-  const posto = luogo(id);
-  const citta = nomeTappa(posto);
+  const { citta, dove, codice } = descriviTappa(luogo(id));
   const voce = crea("li", "tappa");
   const nome = crea("div", "tappa-testo");
   nome.append(crea("span", "tappa-nome", citta));
-  if (posto.tipo === "aeroporto") {
-    const resto = posto.nome.startsWith(citta) ? posto.nome.slice(citta.length).trim() : posto.nome;
-    nome.append(crea("span", "tappa-dove", resto), crea("span", "tappa-codice codice", id));
-  }
+  if (codice) nome.append(crea("span", "tappa-dove", dove), crea("span", "tappa-codice codice", codice));
   const togli = crea("button", "tappa-togli", "×");
   togli.type = "button";
   togli.setAttribute("aria-label", `Togli ${citta} dal viaggio`);
@@ -1084,41 +1092,22 @@ function voceSpostamento({ a, km }, mezzo) {
   return voce;
 }
 
-function voceTratta({ da, a, mezzo, meta }) {
+function voceTratta(tratta) {
+  const { mezzo, tempi, avvertenza, dettagli, giorni, sparita } = descriviTratta(stato.rete, tratta);
   const voce = crea("li", mezzo ? "tratta" : "tratta tratta-buco");
-  if (!mezzo) {
-    voce.append(crea("span", "tratta-dettagli", "Tratta da scegliere"));
-    return voce;
-  }
-  const viaTerra = mezzo !== "aereo";
-  if (!meta) {
-    voce.append(tessera(mezzo), crea("span", "tratta-dettagli", "Questa tratta non è più nei dati."));
+  if (!mezzo || sparita) {
+    voce.append(...(mezzo ? [tessera(mezzo)] : []), crea("span", "tratta-dettagli", tempi));
     return voce;
   }
   // Una riga sola; il resto si apre toccandola. A viaggio finito e' tutto aperto, perche' e' il momento di leggerlo.
   const blocco = crea("details");
   blocco.open = stato.fase === "chiuso";
-  const circa = viaTerra ? "circa " : "";
-  const durata = testoDurata(meta.durata);
-  const aMano = mezzo === MANO;
   const sommario = crea("summary");
-  sommario.append(
-    tessera(mezzo),
-    crea("span", "nascosto", aMano ? "per conto tuo" : `in ${mezzo}`),
-    crea("span", "tratta-tempi", aMano
-      ? [meta.compagnie[0].nome, durata, `${meta.kmStimati ? "circa " : ""}${testoKm(meta.km)}`].filter(Boolean).join(" · ")
-      : `${durata ? circa + durata : "durata non nota"} · ${meta.km ? circa + testoKm(meta.km) : "km non noti"}`),
-  );
-  const avvertenze = testoStato(meta);
-  if (avvertenze) sommario.append(crea("span", "meta-avvertenza", avvertenze)); // si vede sempre
-  const veloce = veloceDaDire(meta);
+  sommario.append(tessera(mezzo), crea("span", "nascosto", mezzo === MANO ? "per conto tuo" : `in ${mezzo}`), crea("span", "tratta-tempi", tempi));
+  if (avvertenza) sommario.append(crea("span", "meta-avvertenza", avvertenza));
   const testo = crea("div", "tratta-resto");
-  testo.append(crea("span", "tratta-dettagli", [
-    viaTerra ? `${nomeFermata(stato.rete, da.id)} > ${nomeFermata(stato.rete, a.id)}` : `${da.id} > ${a.id}`, aMano ? "scritto da te" : testoCompagnie(meta), testoFrequenza(meta),
-    aMano && meta.kmStimati ? "distanza in linea d'aria" : "", aMano && !durata ? "durata non indicata" : "",
-    veloce ? `il più veloce ${testoDurata(veloce)}` : "",
-  ].filter(Boolean).join(" · ")));
-  if (meta.giorni) testo.append(pallini(meta.giorni));
+  testo.append(crea("span", "tratta-dettagli", dettagli));
+  if (giorni) testo.append(pallini(giorni));
   blocco.append(sommario, testo);
   voce.append(blocco);
   return voce;
@@ -1145,36 +1134,21 @@ function disegnaItinerario() {
   disegnaStatistiche();
   const sparite = tratteSparite(stato.rete, stato.tappe);
   pagina.riepilogoSpariti.hidden = !sparite;
-  pagina.riepilogoSpariti.textContent = `${contaSparite(sparite)}, e i totali non ${sparite === 1 ? "la" : "le"} contano. Controlla prima di partire.`;
+  pagina.riepilogoSpariti.textContent = `${testoSparite(sparite)} Controlla prima di partire.`;
   pagina.riepilogoFine.textContent = riepilogo.distanzaFinale === 0
     ? `Torni a ${casa}.`
     : `Torni a ${fine}, a ${testoKm(riepilogo.distanzaFinale)} da ${casa === fine ? "dove sei partito" : casa}.`;
 }
 
 function disegnaStatistiche() {
-  const s = statisticheGiro(stato.rete, stato.tappe, impostazioni.spostamentiCitta);
-  const voce = (nome, testo, segno) => {
+  const righe = righeStatistiche(statisticheGiro(stato.rete, stato.tappe, impostazioni.spostamentiCitta), stato.tappe.length);
+  pagina.statistiche.replaceChildren(...righe.map(({ mezzo, nome, testo }) => {
     const riga = crea("div", "statistica");
-    const titolo = crea("dt", null, nome);
-    if (segno) titolo.prepend(segno);
+    const titolo = crea("dt", null, mezzo === MANO ? "Per conto tuo" : nome);
+    if (mezzo) titolo.prepend(mezzo === "piedi" ? icona("piedi") : tessera(mezzo));
     riga.append(titolo, crea("dd", null, testo));
     return riga;
-  };
-  const percorso = ({ da, a }) => `${nomeTappa(da)} > ${nomeTappa(a)}`;
-  const voci = s.perMezzo.length < 2 ? [] : s.perMezzo.map((m) => voce( // con un mezzo solo sarebbero i totali ripetuti
-    { aereo: "Aereo", treno: "Treno", autobus: "Autobus", traghetto: "Traghetto", mano: "Per conto tuo" }[m.mezzo], `${testoTratte(m.tratte)} · ${testoTotale(m)}`, tessera(m.mezzo),
-  ));
-  voci.push(voce(s.paesi.length === 1 ? "1 paese" : `${s.paesi.length} paesi`, s.paesi.map(nomePaese).join(", ")));
-  if (s.citta.length) voci.push(voce(s.citta.length === 1 ? "1 città" : `${s.citta.length} città`, `${s.citta.join(", ")}, oltre alla partenza`));
-  if (s.piuLunga && stato.tappe.length > 2) voci.push(voce("Tratta più lunga", `${percorso(s.piuLunga)}, ${testoKm(s.piuLunga.meta.km)}`));
-  if (s.menoFrequente) {
-    voci.push(voce("Tratta più rara", `${percorso(s.menoFrequente)}, ${testoFrequenza(s.menoFrequente.meta)}${s.frequenzaParziale ? " o più: mancano dei giorni nei dati" : ""}`));
-  }
-  if (s.senzaFrequenza) voci.push(voce("Frequenza non nota", `${testoTratte(s.senzaFrequenza)}: controlla bene i giorni prima di partire`));
-  if (s.spostamenti.quanti) {
-    voci.push(voce("Spostamenti", `${s.spostamenti.quanti}, in tutto ${testoKm(s.spostamenti.km)}`, icona("piedi")));
-  }
-  pagina.statistiche.replaceChildren(...voci);
+  }));
 }
 
 // Una domanda alla volta, sotto all'itinerario: dove vai, come torni, o quale tratta manca.
@@ -1340,6 +1314,155 @@ function confermaMano(evento) {
     stato.ritornoAggiunto = true;
   }
   aggiornaGiro(stato.fase === "chiuso");
+}
+
+// ---------------------------------------------------------------- condividere
+
+const testoSparite = (quante) => `${contaSparite(quante)}, e i totali non ${quante === 1 ? "la" : "le"} contano.`;
+
+const TITOLO_MASSIMO = 110;
+
+// Tutto cio' che finisce nelle immagini e nel testo.
+function viaggioDaCondividere() {
+  const { rete, tappe, dati } = stato;
+  const riepilogo = riepilogoGiro(rete, tappe);
+  const sparite = tratteSparite(rete, tappe);
+  const [proposto, intero] = [nomeProposto, percorsoIntero].map((f) => f(nomiTappe(tappe)));
+  const [casa, arrivo] = [partenza(), ultimaTappa()].map((id) => nomeTappa(luogo(id)));
+  const lontano = riepilogo.distanzaFinale ? `, a ${testoKm(riepilogo.distanzaFinale)} ${casa === arrivo ? "dalla partenza" : `da ${casa}`}` : "";
+  return {
+    rete, tappe, tratte: riepilogo.tratte.map((t) => (t.spostamento && !daSegnare(t.spostamento.da, t.spostamento.a) ? { ...t, spostamento: null } : t)),
+    righe: righeViaggio(rete, tappe, riepilogo.tratte, daSegnare),
+    // Il nome scelto da chi l'ha salvato, altrimenti il percorso intero: nell'immagine c'e' posto.
+    // Oltre le tre righe circa resta "Torino > … > Torino".
+    titolo: stato.salvato && stato.salvato.nome !== proposto ? stato.salvato.nome : intero.length > TITOLO_MASSIMO ? proposto : intero,
+    numeri: righeStatistiche(statisticheGiro(rete, tappe, impostazioni.spostamentiCitta), tappe.length),
+    totale: `${testoTratte(riepilogo.tratte.length)} · ${testoTotale(riepilogo)}`,
+    fine: `Ritorno a ${arrivo}${lontano}.`,
+    spariti: sparite ? testoSparite(sparite) : "",
+    nota: `Dati del ${testoData(dati.aggiornato)}, da fonti pubbliche elencate nel sito.`
+      + (tappe.some((t) => t.mezzo === "traghetto") ? " Traghetti: anche © OpenStreetMap contributors." : ""),
+    confini: confiniMappa, nomi: livelloNomi._nomi || null, forme: FORME,
+    colori: { ...COLORI, aereo: COLORI.attiva, mano: colore("--mano"), superficie: colore("--superficie"), bordo: colore("--bordo") },
+  };
+}
+
+const PEZZI = {
+  viaggio: "mappa e itinerario", mappa: "la mappa", lista: "l'itinerario", statistiche: "le statistiche", testo: "il viaggio scritto",
+};
+let foglioAperto = null; // { viaggio, testo, pezzo, file: [], indirizzi: [], daCopiare }
+
+function apriFoglio() {
+  const viaggio = viaggioDaCondividere();
+  foglioAperto = { viaggio, testo: testoViaggio(viaggio), pezzo: null, file: [], indirizzi: [], daCopiare: 0 };
+  pagina.foglio.showModal();
+  scegliPezzo("viaggio");
+}
+
+function liberaImmagini() {
+  foglioAperto.indirizzi.forEach((indirizzo) => URL.revokeObjectURL(indirizzo));
+  Object.assign(foglioAperto, { file: [], indirizzi: [], daCopiare: 0 });
+  pagina.foglioAnteprima.replaceChildren();
+}
+
+// Le immagini si preparano subito: il telefono lascia condividere solo nell'istante del tocco, senza attese.
+async function scegliPezzo(pezzo) {
+  const foglio = foglioAperto;
+  if (foglio.pezzo === pezzo) return;
+  foglio.pezzo = pezzo;
+  liberaImmagini();
+  for (const bottone of pagina.foglioPezzi.children) bottone.setAttribute("aria-pressed", String(bottone.dataset.pezzo === pezzo));
+  for (const bottone of [pagina.foglioInvia, pagina.foglioScarica, pagina.foglioCopiaImmagine, pagina.foglioCopiaTesto]) bottone.hidden = true;
+  pagina.foglioAnteprima.scrollTop = 0;
+  if (pezzo === "testo") {
+    pagina.foglioAnteprima.append(crea("pre", null, foglio.testo));
+    pagina.foglioStato.textContent = "";
+    pagina.foglioInvia.hidden = !navigator.share;
+    pagina.foglioCopiaTesto.hidden = false;
+    return;
+  }
+  pagina.foglioStato.textContent = "Preparo l'immagine...";
+  const { titolo } = foglio.viaggio;
+  try {
+    const immagini = await creaImmagini(foglio.viaggio, pezzo);
+    if (foglioAperto !== foglio || foglio.pezzo !== pezzo) return; // chiuso, o scelto altro nel frattempo
+    const quante = immagini.length;
+    foglio.file = immagini.map((immagine, i) => {
+      const coda = [pezzo === "viaggio" ? "" : pezzo, quante > 1 ? `${i + 1}-di-${quante}` : ""].filter(Boolean).join("-");
+      return new File([immagine], nomeFile(titolo, coda), { type: "image/png" });
+    });
+    foglio.indirizzi = foglio.file.map((file) => URL.createObjectURL(file));
+    pagina.foglioAnteprima.replaceChildren(...foglio.indirizzi.map((indirizzo, i) => {
+      const immagine = crea("img");
+      immagine.src = indirizzo;
+      immagine.alt = `${titolo}: ${PEZZI[pezzo]}${quante > 1 ? `, ${i + 1} di ${quante}` : ""}`;
+      return immagine;
+    }));
+    pagina.foglioStato.textContent = quante > 1 ? `Il viaggio è lungo: sono ${quante} immagini, così si legge bene.` : "";
+    pagina.foglioScarica.textContent = quante > 1 ? `Scarica ${quante} immagini` : "Scarica immagine";
+    pagina.foglioScarica.hidden = false;
+    pagina.foglioInvia.hidden = !navigator.canShare?.({ files: foglio.file });
+    pagina.foglioCopiaImmagine.hidden = window.matchMedia("(pointer: coarse)").matches || !window.ClipboardItem || !navigator.clipboard?.write;
+    scriviCopia();
+  } catch {
+    if (foglioAperto === foglio && foglio.pezzo === pezzo) pagina.foglioStato.textContent = "Non riesco a preparare l'immagine: puoi mandare il testo.";
+  }
+}
+
+// Negli appunti sta un'immagine sola: se sono di piu' si copiano una alla volta.
+function scriviCopia() {
+  const { file, daCopiare } = foglioAperto;
+  pagina.foglioCopiaImmagine.textContent = file.length > 1 ? `Copia la ${daCopiare + 1} di ${file.length}` : "Copia immagine";
+}
+
+function svuotaFoglio() {
+  liberaImmagini();
+  foglioAperto = null;
+}
+
+async function inviaFoglio() {
+  const { pezzo, file, testo, viaggio: { titolo } } = foglioAperto;
+  try {
+    await navigator.share(pezzo === "testo" ? { text: testo, title: titolo } : { files: file, title: titolo });
+  } catch (errore) {
+    if (errore.name === "AbortError") return;
+    pagina.foglioStato.textContent = `Non riesco a condividere da qui: ${pezzo === "testo" ? "copia il testo e mandalo" : "scarica l'immagine e mandala"} tu.`;
+  }
+}
+
+async function scaricaFoglio() {
+  const { file, indirizzi } = foglioAperto;
+  for (const [i, indirizzo] of indirizzi.entries()) {
+    if (i) await new Promise((fatto) => { setTimeout(fatto, 300); }); // tutti insieme, il browser ne tiene uno solo
+    const link = crea("a");
+    link.href = indirizzo;
+    link.download = file[i].name;
+    link.click();
+  }
+  pagina.foglioStato.textContent = file.length > 1 ? "Immagini scaricate." : "Immagine scaricata.";
+}
+
+async function copiaTesto() {
+  try {
+    await navigator.clipboard.writeText(foglioAperto.testo);
+    pagina.foglioStato.textContent = "Testo copiato: ora incollalo dove vuoi.";
+  } catch {
+    pagina.foglioStato.textContent = "Questo browser non permette di copiare.";
+  }
+}
+
+async function copiaImmagine() {
+  const foglio = foglioAperto;
+  const { file, daCopiare } = foglio;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": file[daCopiare] })]);
+    if (foglioAperto !== foglio || foglio.file !== file) return;
+    pagina.foglioStato.textContent = file.length > 1 ? `Copiata la ${daCopiare + 1} di ${file.length}: incollala, poi copia la prossima.` : "Immagine copiata: ora incollala dove vuoi.";
+    foglio.daCopiare = (daCopiare + 1) % file.length;
+    scriviCopia();
+  } catch {
+    pagina.foglioStato.textContent = "Questo browser non permette di copiare.";
+  }
 }
 
 // ---------------------------------------------------------------- viaggi salvati
@@ -1702,7 +1825,7 @@ function mostraInvito() {
     bottone.setAttribute("aria-pressed", String(bottone.dataset.parti === stato.mezzo));
   });
   pagina.ricerca.hidden = false;
-  for (const parte of [pagina.segna, pagina.mano, pagina.buco, pagina.itinerario, pagina.domanda, pagina.mostraViaggio]) parte.hidden = true;
+  for (const parte of [pagina.condividiTesta, pagina.segna, pagina.mano, pagina.buco, pagina.itinerario, pagina.domanda, pagina.mostraViaggio]) parte.hidden = true;
   pagina.filtri.hidden = true;
   pagina.avviso.hidden = true;
   pagina.ritorno.hidden = true;
@@ -1827,6 +1950,17 @@ for (const [mezzo, campo] of Object.entries(pagina.punto)) {
     ridisegna();
   });
 }
+for (const bottone of [pagina.condividiTesta, pagina.condividiFondo]) bottone.addEventListener("click", apriFoglio);
+pagina.foglioPezzi.addEventListener("click", (evento) => {
+  const { pezzo } = evento.target.dataset;
+  if (pezzo) scegliPezzo(pezzo);
+});
+pagina.foglioInvia.addEventListener("click", inviaFoglio);
+pagina.foglioScarica.addEventListener("click", scaricaFoglio);
+pagina.foglioCopiaImmagine.addEventListener("click", copiaImmagine);
+pagina.foglioCopiaTesto.addEventListener("click", copiaTesto);
+pagina.foglioChiudi.addEventListener("click", () => pagina.foglio.close());
+pagina.foglio.addEventListener("close", svuotaFoglio);
 pagina.segna.addEventListener("click", () => (pagina.salva.hidden ? apriSalva() : chiudiSalva()));
 pagina.salva.addEventListener("submit", (evento) => {
   evento.preventDefault();

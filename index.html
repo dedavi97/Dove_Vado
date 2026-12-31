@@ -52,6 +52,7 @@
           <span class="maniglia-segno"></span>
           <span id="titolo" class="pannello-titolo">Caricamento dei dati...</span>
         </button>
+        <button id="condividi-testa" class="segna" type="button" aria-label="Condividi il viaggio" title="Condividi il viaggio" hidden><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>
         <button id="segna" class="segna" type="button" aria-pressed="false" aria-label="Salva il viaggio" title="Salva il viaggio" hidden>
           <svg class="icona segna-vuoto" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z"/></svg>
           <svg class="icona segna-pieno" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
@@ -124,6 +125,7 @@
           <div id="buco-scelte" class="buco-scelte"></div>
         </div>
         <div id="azioni-rientro" class="azioni-rientro" hidden>
+          <button id="condividi-fondo" class="azione azione-neutra" type="button">Condividi</button>
           <button id="annulla-rientro" class="azione azione-neutra" type="button">Annulla il rientro</button>
         </div>
         <div id="domanda" class="domanda" hidden>
@@ -179,6 +181,28 @@
       </div>
     </section>
   </main>
+
+  <dialog id="foglio" class="foglio" aria-labelledby="foglio-titolo">
+    <div class="foglio-testa">
+      <h2 id="foglio-titolo">Condividi il viaggio</h2>
+      <button id="foglio-chiudi" class="tappa-togli" type="button" aria-label="Chiudi">&times;</button>
+    </div>
+    <div id="foglio-pezzi" class="foglio-pezzi" role="group" aria-label="Cosa condividere">
+      <button class="foglio-pezzo" type="button" data-pezzo="viaggio">Viaggio</button>
+      <button class="foglio-pezzo" type="button" data-pezzo="mappa">Mappa</button>
+      <button class="foglio-pezzo" type="button" data-pezzo="lista">Lista</button>
+      <button class="foglio-pezzo" type="button" data-pezzo="statistiche">Statistiche</button>
+      <button class="foglio-pezzo" type="button" data-pezzo="testo">Testo</button>
+    </div>
+    <div id="foglio-anteprima" class="foglio-anteprima" tabindex="0" aria-label="Anteprima"></div>
+    <p id="foglio-stato" class="foglio-stato" role="status"></p>
+    <div class="foglio-azioni">
+      <button id="foglio-invia" class="azione azione-piena" type="button" hidden>Condividi</button>
+      <button id="foglio-copia-immagine" class="azione azione-neutra" type="button" hidden>Copia immagine</button>
+      <button id="foglio-scarica" class="azione azione-neutra" type="button" hidden>Scarica immagine</button>
+      <button id="foglio-copia-testo" class="azione azione-neutra" type="button" hidden>Copia testo</button>
+    </div>
+  </dialog>
 
   <section id="vista-impostazioni" class="pagina" role="tabpanel" aria-labelledby="scheda-impostazioni" tabindex="-1" hidden>
     <div class="pagina-corpo">
@@ -353,6 +377,14 @@
         <li><strong>Noleggio, passaggio, bici:</strong> tocca la matita accanto a "Filtri", scegli dove arrivi e scrivi con cosa. Con la scheda aperta puoi anche toccare una meta sulla mappa.</li>
         <li><strong>Durata e chilometri</strong> sono facoltativi. Senza chilometri vale la distanza in linea d'aria, più corta della strada vera. Senza durata, il totale dice "almeno".</li>
         <li><strong>Anche per tornare a casa,</strong> o per riempire una tratta quando togli una tappa.</li>
+      </ul>
+
+      <h3>Condividere un viaggio</h3>
+      <ul class="elenco">
+        <li><strong>A viaggio completo</strong> tocca "Condividi": il sito prepara un'immagine con i totali e la mappa in alto e l'itinerario sotto.</li>
+        <li><strong>Un pezzo solo:</strong> puoi mandare anche solo la mappa, la lista, le statistiche o il testo.</li>
+        <li><strong>Viaggi lunghi:</strong> la lista si divide in più immagini numerate, così resta leggibile. Si mandano tutte insieme.</li>
+        <li><strong>Dal telefono</strong> la mandi con le app che usi già. Dal computer la copi o la scarichi.</li>
       </ul>
 
       <h3>Salvare un viaggio</h3>

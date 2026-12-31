@@ -2,6 +2,7 @@
 
 Una meta e' un elenco corto, per tenere il file leggero:
     [citta' d'arrivo, durata piu' veloce, durata piu' frequente, km, [aziende], [fonti], giorni con treno su 28]
+Nei traghetti c'e' una voce in piu': 1 se la linea esiste solo d'estate, altrimenti 0.
 Le aziende e le fonti sono posizioni negli elenchi in cima al file. Durate e km possono essere vuoti, mai zero.
 """
 import json
@@ -9,6 +10,7 @@ import os
 
 TIPO = "dove_volo_treni"
 TIPO_AUTOBUS = "dove_volo_autobus"  # stesso formato, ma i giorni possono mancare
+TIPO_TRAGHETTI = "dove_volo_traghetti"  # come gli autobus, con un'ottava voce: 1 se la linea c'e' solo d'estate
 VERSIONE_FORMATO = 1
 COPERTURE = {"buona", "parziale", "assente", "senza ferrovie"}
 
@@ -25,7 +27,7 @@ def valida(dati, tipo=TIPO):
         raise ValueError("Copertura non valida")
     citta, aziende, fonti = dati["citta"], len(dati["aziende"]), len(dati["fonti"])
     for da, mete in dati["mete"].items():
-        for a, veloce, frequente, km, di_chi, da_dove, giorni in mete:
+        for a, veloce, frequente, km, di_chi, da_dove, giorni, *resto in mete:
             nome = f"{da}>{a}"
             if da not in citta or a not in citta or da == a:
                 raise ValueError(f"Treno {nome}: citta' non valida")
@@ -33,7 +35,9 @@ def valida(dati, tipo=TIPO):
                 raise ValueError(f"Treno {nome}: durata e km devono essere vuoti, mai zero")
             if not da_dove or max(da_dove) >= fonti or any(i >= aziende for i in di_chi):
                 raise ValueError(f"Treno {nome}: azienda o fonte non valida")
-            if giorni is None and tipo == TIPO_AUTOBUS:
+            if resto and (tipo != TIPO_TRAGHETTI or resto not in ([0], [1]) or resto == [1] and giorni is not None):
+                raise ValueError(f"Treno {nome}: stagione non valida")
+            if giorni is None and tipo in (TIPO_AUTOBUS, TIPO_TRAGHETTI):
                 continue  # chi pubblica una settimana sola non dice ogni quanto passa
             if not giorni or not 1 <= giorni <= 28:
                 raise ValueError(f"Treno {nome}: giorni {giorni!r}")

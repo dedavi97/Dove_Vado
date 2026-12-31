@@ -6,6 +6,7 @@
     python -m scanner --senza-wikipedia  salta Wikipedia
     python -m scanner --solo-treni     aggiorna solo i treni, i voli restano come sono
     python -m scanner --solo-autobus   aggiorna solo gli autobus
+    python -m scanner --solo-traghetti  aggiorna solo i traghetti
     python -m scanner --solo-citta     rifa' solo i gruppi di aeroporti, senza scaricare le rotte
 """
 import argparse
@@ -22,6 +23,7 @@ from .dati_file import leggi, scrivi
 from .differenze import riepilogo
 from .fonti import ERRORI_RETE, Scaricatore
 from .pubblica import motivo_blocco, pubblica
+from .traghetti import costruisci as traghetti
 from .treni import costruisci as treni
 from .treni import file_treni
 from .treni.differenze import riepilogo as riepilogo_treni
@@ -31,6 +33,7 @@ from .wikipedia import Wikipedia, carica_con_cache
 FILE_DATI = RADICE / "dati" / "dove_volo.json"
 FILE_TRENI = RADICE / "dati" / "treni.json"
 FILE_AUTOBUS = RADICE / "dati" / "autobus.json"
+FILE_TRAGHETTI = RADICE / "dati" / "traghetti.json"
 FILE_CORREZIONI = RADICE / "dati" / "correzioni_citta.json"
 CACHE = RADICE / "cache"
 GIORNI_OMAXIM_FERMO = 14
@@ -72,24 +75,46 @@ def prepara_treni(cartella, geonames, dati_voli, oggi, scarica=scarica_tutto):
                             date_scaricamento(fonti, cartella), avvisi), avvisi
 
 
+def _scarica_condivise(fonti, cartella, oggi, avvisi, scarica):
+    """Scarica le fonti del mezzo e i file nazionali che appartengono a un altro mezzo. Restituisce {fonte: data}."""
+    sue = [f for f in fonti if "da_treni" not in f and "da_autobus" not in f]
+    scarica(sue, cartella, oggi, avvisi)
+    date_file = date_scaricamento(sue, cartella)
+    for mezzo in ("treni", "autobus"):
+        altrui = {f["id"]: {**f, "id": f[f"da_{mezzo}"]} for f in fonti if f"da_{mezzo}" in f}
+        scarica(list(altrui.values()), cartella.parent / mezzo, oggi, avvisi)
+        note = date_scaricamento(altrui.values(), cartella.parent / mezzo)
+        date_file.update({i: note[f["id"]] for i, f in altrui.items()})
+    return date_file
+
+
 def prepara_autobus(cartella, geonames, dati_voli, oggi, scarica=scarica_tutto):
     """Come prepara_treni, per gli autobus."""
     avvisi, fonti, inizio = [], autobus.leggi_fonti(), treni.periodo_di_prova(oggi)
-    condivise = [{**f, "id": f["da_treni"]} for f in fonti if "da_treni" in f]
-    scarica([f for f in fonti if "da_treni" not in f], cartella, oggi, avvisi)
-    scarica(condivise, cartella.parent / "treni", oggi, avvisi)
-    date_note = date_scaricamento(condivise, cartella.parent / "treni")
+    scaricato = _scarica_condivise(fonti, cartella, oggi, avvisi, scarica)
     print("Leggo gli orari e cerco i collegamenti diretti...", flush=True)
     estratti = treni.estrai_tutto(cartella, fonti, inizio, avvisi, autobus.TIPI, autobus.ESTENSIONE_MINIMA)
     if not any(e["corse"] for e in estratti.values()):
         return None, avvisi
-    scaricato = {**date_scaricamento(fonti, cartella), **{f["id"]: date_note[f["da_treni"]] for f in fonti if "da_treni" in f}}
     return autobus.costruisci(estratti, fonti, geonames, dati_voli, inizio, oggi, scaricato, avvisi,
                               autobus.leggi_linee_note()), avvisi
 
 
+def prepara_traghetti(cartella, geonames, dati_voli, oggi, scarica=scarica_tutto):
+    """Come prepara_treni, per i traghetti. Gli orari si leggono due volte: nel periodo solito e a luglio."""
+    avvisi, fonti, inizio = [], traghetti.leggi_fonti(), treni.periodo_di_prova(oggi)
+    scaricato = _scarica_condivise(fonti, cartella, oggi, avvisi, scarica)
+    print("Leggo gli orari e cerco i collegamenti diretti...", flush=True)
+    estratti = treni.estrai_tutto(cartella, fonti, inizio, avvisi, traghetti.TIPI)
+    if not any(e["corse"] for e in estratti.values()):
+        return None, avvisi
+    estate = traghetti.estrai_estate(cartella, fonti, oggi)
+    return traghetti.costruisci(estratti, estate, fonti, geonames, dati_voli, inizio, oggi, scaricato, avvisi,
+                                traghetti.leggi_linee_note(), traghetti.leggi_porti()), avvisi
+
+
 def aggiorna_treni(dati_voli, scaricatore, oggi, nome="Treni"):
-    """Prepara i treni, o gli autobus, e mostra il riepilogo. Se non riesce restituisce None e i dati di prima restano validi."""
+    """Prepara i treni, gli autobus o i traghetti, e mostra il riepilogo. Se non riesce restituisce None e i dati di prima restano validi."""
     avvisi = []
     geonames = scaricatore.geonames(avvisi)
     if geonames is None or not dati_voli.get("citta"):
@@ -99,6 +124,10 @@ def aggiorna_treni(dati_voli, scaricatore, oggi, nome="Treni"):
         print("Scarico gli orari degli autobus (la prima volta circa 2,5 GB)...")
         dati, avvisi = prepara_autobus(CACHE / "autobus", geonames, dati_voli, oggi)
         precedente = file_treni.leggi(FILE_AUTOBUS, file_treni.TIPO_AUTOBUS)
+    elif nome == "Traghetti":
+        print("Scarico gli orari dei traghetti...")
+        dati, avvisi = prepara_traghetti(CACHE / "traghetti", geonames, dati_voli, oggi)
+        precedente = file_treni.leggi(FILE_TRAGHETTI, file_treni.TIPO_TRAGHETTI)
     else:
         print("Scarico gli orari dei treni (la prima volta circa 1,3 GB)...")
         dati, avvisi = prepara_treni(CACHE / "treni", geonames, dati_voli, oggi)
@@ -133,6 +162,10 @@ def scrivi_autobus(dati, percorso):
     file_treni.scrivi(dati, percorso, file_treni.TIPO_AUTOBUS)
 
 
+def scrivi_traghetti(dati, percorso):
+    file_treni.scrivi(dati, percorso, file_treni.TIPO_TRAGHETTI)
+
+
 def chiedi_conferma(domanda="Pubblico? S/N: "):
     try:
         return input(domanda).strip().upper() == "S"
@@ -160,6 +193,7 @@ def main(argv=None):
     parser.add_argument("--senza-wikipedia", action="store_true", help="salta Wikipedia")
     parser.add_argument("--solo-treni", action="store_true", help="aggiorna solo i treni")
     parser.add_argument("--solo-autobus", action="store_true", help="aggiorna solo gli autobus")
+    parser.add_argument("--solo-traghetti", action="store_true", help="aggiorna solo i traghetti")
     parser.add_argument("--solo-citta", action="store_true", help="rifa' solo i gruppi di aeroporti")
     args = parser.parse_args(argv)
 
@@ -172,15 +206,16 @@ def main(argv=None):
     if args.solo_citta:
         return rifai_citta(Scaricatore(CACHE, versione()), FILE_DATI, correzioni, date.today())
     if not args.prova:
-        problema = motivo_blocco(RADICE, [FILE_DATI, FILE_TRENI, FILE_AUTOBUS])
+        problema = motivo_blocco(RADICE, [FILE_DATI, FILE_TRENI, FILE_AUTOBUS, FILE_TRAGHETTI])
         if problema:
             print(f"Mi fermo prima di iniziare. {problema}")
             return 1
 
     oggi, scaricatore = date.today(), Scaricatore(CACHE, versione())
     precedente = leggi(FILE_DATI)
-    if args.solo_treni or args.solo_autobus:
+    if args.solo_treni or args.solo_autobus or args.solo_traghetti:
         nome, percorso, scrive = (("Autobus", FILE_AUTOBUS, scrivi_autobus) if args.solo_autobus
+                                  else ("Traghetti", FILE_TRAGHETTI, scrivi_traghetti) if args.solo_traghetti
                                   else ("Treni", FILE_TRENI, file_treni.scrivi))
         if precedente is None:
             print("Il file dei voli non c'e' ancora: prima serve Aggiorna_Dati.bat.")
@@ -222,6 +257,10 @@ def main(argv=None):
         dati_autobus = aggiorna_treni(dati, scaricatore, oggi, "Autobus")
         if dati_autobus:
             da_scrivere[FILE_AUTOBUS] = (scrivi_autobus, dati_autobus)
+    if chiedi_conferma("Aggiorno anche i traghetti? S/N: "):
+        dati_traghetti = aggiorna_treni(dati, scaricatore, oggi, "Traghetti")
+        if dati_traghetti:
+            da_scrivere[FILE_TRAGHETTI] = (scrivi_traghetti, dati_traghetti)
     return _chiedi_e_pubblica(da_scrivere, oggi)
 
 

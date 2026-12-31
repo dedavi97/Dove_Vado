@@ -1,7 +1,7 @@
 """Riepilogo dei treni: cosa cambia rispetto al file precedente."""
 from collections import Counter
 
-from .file_treni import TIPO_AUTOBUS
+from .file_treni import TIPO_AUTOBUS, TIPO_TRAGHETTI
 
 MAX_ESEMPI = 10
 CALO_FORTE = 0.7
@@ -18,7 +18,7 @@ def _per_fonte(dati):
 def riepilogo(precedente, nuovi, avvisi):
     """Il testo da mostrare a Davide prima della domanda."""
     dopo = _coppie(nuovi)
-    nome = "Autobus" if nuovi["tipo"] == TIPO_AUTOBUS else "Treni"
+    nome = {TIPO_AUTOBUS: "Autobus", TIPO_TRAGHETTI: "Traghetti"}.get(nuovi["tipo"], "Treni")
     righe = [f"{nome}: {len(nuovi['citta'])} citta', {len(dopo)} collegamenti diretti, {len(nuovi['fonti'])} fonti",
              "Paesi: " + ", ".join(f"{stato} {n}" for stato, n in Counter(nuovi["copertura"].values()).most_common())]
     if precedente is None:

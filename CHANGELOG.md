@@ -2,6 +2,13 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni e autobus sono riassunte nella 0.7.0 e nella 0.8.0.
 
+## 0.9.0-traghetti.1 · 31 dicembre 2026
+
+I dati dei traghetti, non ancora nel sito.
+
+- Più di mille collegamenti diretti tra 274 porti e città: Helsinki-Tallinn, Calais-Dover, Ancona-Spalato, Pireo-Creta.
+- Ci sono le tratte da 50 km in su, e tra due paesi anche quelle più corte.
+
 ## 0.8.0 · 31 dicembre 2026
 
 Arrivano gli autobus a lunga percorrenza.

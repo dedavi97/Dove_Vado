@@ -266,6 +266,46 @@ export function riepilogoGiro(rete, tappe) {
   };
 }
 
+// In quanti giorni della settimana c'e' una tratta. null se non si sa: una stagionale ferma adesso non ha giorni, e non sono zero.
+function giorniASettimana(meta) {
+  if (meta.mezzo === "treno") return meta.giorniSu28 >= 26 ? 7 : meta.giorniSu28 / 4;
+  return meta.voliSett && meta.giorni ? meta.giorni.filter(Boolean).length : null;
+}
+
+// Il viaggio in numeri, oltre ai totali. Cio' che i dati non dicono resta fuori o e' segnato come minimo.
+export function statisticheGiro(rete, tappe) {
+  const { tratte } = riepilogoGiro(rete, tappe);
+  const note = tratte.filter((t) => t.meta);
+  const perMezzo = ["aereo", "treno"].map((mezzo) => {
+    const sue = tratte.filter((t) => t.mezzo === mezzo);
+    return {
+      mezzo, tratte: sue.length, conTreni: mezzo === "treno",
+      kmTotali: sue.reduce((n, t) => n + (t.meta?.km || 0), 0),
+      minutiTotali: sue.reduce((n, t) => n + (t.meta?.durata || 0), 0),
+      durataCompleta: sue.every((t) => t.meta?.durata),
+    };
+  }).filter((m) => m.tratte);
+
+  // Anche i posti da cui si riparte: atterrare a Trieste e prendere il treno a Udine vuol dire passare da Udine.
+  const luoghi = [rete.luoghi[tappe[0].id], ...tratte.flatMap((t) => [t.da, t.a])];
+  const casa = nomeTappa(luoghi[0]);
+  const piuLunga = note.reduce((m, t) => ((t.meta.km || 0) > (m?.meta.km || 0) ? t : m), null);
+  const conGiorni = note.map((t) => ({ ...t, giorni: giorniASettimana(t.meta) })).filter((t) => t.giorni !== null && t.giorni < 7);
+  const menoFrequente = conGiorni.reduce((m, t) => (!m || t.giorni < m.giorni ? t : m), null);
+  const spostamenti = tratte.map((t) => t.spostamento).filter(Boolean);
+  return {
+    perMezzo,
+    paesi: [...new Set(luoghi.map((l) => l.paese))],
+    citta: [...new Set(luoghi.map(nomeTappa))].filter((nome) => nome !== casa),
+    piuLunga,
+    menoFrequente,
+    // Se all'aeroporto mancano dei giorni nei dati, i voli possono essere piu' di quelli contati.
+    frequenzaParziale: menoFrequente?.mezzo === "aereo" && rete.dati.aeroporti[menoFrequente.da.id]?.settimana_completa === false,
+    senzaFrequenza: note.filter((t) => giorniASettimana(t.meta) === null).length,
+    spostamenti: { quanti: spostamenti.length, km: spostamenti.reduce((n, s) => n + s.km, 0) },
+  };
+}
+
 function punteggioCitta(richiesta, luogo) {
   const nomi = [luogo.nome, luogo.nomeOriginale].map(normalizza);
   if (nomi.some((n) => n.startsWith(richiesta))) return 1;

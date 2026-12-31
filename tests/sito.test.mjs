@@ -9,7 +9,7 @@ import {
   testoDurata, testoGiorni, testoKm, testoMete, testoRitorni, testoStato, testoTotale, testoTratte, testoVicino, treniTroppoLunghi,
 } from "../sito/logica.js";
 import {
-  cercaLuoghi, controllaTreni, creaRete, meteDaLuogo, meteInsieme, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete,
+  cercaLuoghi, controllaTreni, creaRete, meteDaLuogo, meteInsieme, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
   modiDiretti, testoFrequenza, testoLuogo, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 import { controllaNomi, scegliNomi } from "../sito/nomi.js";
@@ -793,4 +793,36 @@ test("opzioni: quanti nomi sulla mappa", () => {
   assert.deepEqual(con("pochi"), ["Roma"]);
   assert.deepEqual(con("normali"), ["Roma", "Siena"]);
   assert.deepEqual(con("tanti"), ["Roma", "Siena", "Chiusi"]);
+});
+
+test("statistiche: tempo e km per mezzo tornano con i totali, casa non conta tra le citta'", () => {
+  const s = statisticheGiro(RETE, MISTO);
+  const totale = riepilogoRete(RETE, MISTO);
+  assert.deepEqual(s.perMezzo.map((m) => [m.mezzo, m.tratte]), [["aereo", 2], ["treno", 1]]);
+  assert.equal(s.perMezzo[0].kmTotali + s.perMezzo[1].kmTotali, totale.kmTotali);
+  assert.equal(s.perMezzo[0].minutiTotali + s.perMezzo[1].minutiTotali, totale.minutiTotali);
+  assert.equal(s.piuLunga.meta.km, 1452);
+  assert.ok(!s.citta.includes(nomeTappa(RETE.luoghi.TRN)));
+  assert.equal(new Set(s.citta).size, s.citta.length);
+  assert.equal(s.paesi.length, new Set(s.paesi).size);
+  assert.equal(s.spostamenti.quanti, 1);
+  assert.equal(s.spostamenti.km, totale.tratte[2].spostamento.km);
+});
+
+test("statistiche: la tratta piu' rara si sceglie in giorni, e chi non ha frequenza non vale zero", () => {
+  const raro = { ...TRENI, mete: { g1: [["g4", 198, 258, 280, [0], [0], 8]], g4: [["g1", 198, 258, 280, [0], [0], 28]] } };
+  const andata = [{ id: "g1", mezzo: null, da: null }, { id: "g4", mezzo: "treno", da: "g1" }, { id: "g1", mezzo: "treno", da: "g4" }];
+  const s = statisticheGiro(creaRete(MISTI, raro), andata);
+  assert.equal(testoFrequenza(s.menoFrequente.meta), "2 giorni/sett");
+  assert.equal(s.menoFrequente.a.id, "g4");
+  assert.equal(s.senzaFrequenza, 0);
+  const ferma = { ...MISTI, rotte: [rotta("TRN", "OTP", "stagionale", [{ iata: "W6", voli_sett: null, giorni: null }])] };
+  const f = statisticheGiro(creaRete(ferma), giro(["TRN", "OTP"]));
+  assert.equal(f.menoFrequente, null);
+  assert.equal(f.senzaFrequenza, 1);
+});
+
+test("statistiche: una tratta da scegliere non le rompe", () => {
+  const s = statisticheGiro(RETE, togliTappa(MISTO, 1));
+  assert.deepEqual(s.perMezzo.map((m) => m.mezzo), ["treno"]);
 });

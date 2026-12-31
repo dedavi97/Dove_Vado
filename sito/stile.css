@@ -504,6 +504,10 @@ a { color: var(--testo); }
   font-weight: 600;
 }
 .riepilogo-fine { margin: 8px 0 0; color: var(--ritorno); font-size: 14px; font-weight: 500; }
+.statistiche { margin: 10px 0 0; }
+.statistica { display: grid; grid-template-columns: 128px 1fr; gap: 8px; align-items: center; min-height: 36px; padding: 6px 0; border-top: 1px solid var(--bordo); font-size: 13px; }
+.statistica dt { display: flex; align-items: center; gap: 8px; color: var(--secondario); }
+.statistica dd { margin: 0; }
 .riepilogo-nota { margin: 6px 0 0; color: var(--secondario); font-size: 12px; }
 
 .giorni { display: flex; gap: 3px; }

@@ -4,7 +4,7 @@ import {
   testoDurata, testoGiorni, testoKm, testoRitorni, testoStato, testoTotale, testoTratte, testoVicino, treniTroppoLunghi,
 } from "./logica.js";
 import {
-  cercaLuoghi, controllaTreni, creaRete, meteInsieme, modiDiretti, nomeFermata, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro,
+  cercaLuoghi, controllaTreni, creaRete, meteInsieme, modiDiretti, nomeFermata, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro, statisticheGiro,
   testoFrequenza, testoLuogo, togliTappa, trattaDaScegliere, trovaRitorni, veloceDaDire, VICINO_MASSIMO, VICINO_PASSO,
 } from "./rete.js";
 
@@ -94,6 +94,7 @@ const pagina = {
   annullaRientro: document.getElementById("annulla-rientro"),
   riepilogo: document.getElementById("riepilogo"),
   riepilogoTotale: document.getElementById("riepilogo-totale"),
+  statistiche: document.getElementById("statistiche"),
   riepilogoFine: document.getElementById("riepilogo-fine"),
   cambiaRitorno: document.getElementById("cambia-ritorno"),
   pannello: document.getElementById("pannello"),
@@ -816,9 +817,36 @@ function disegnaItinerario() {
     crea("span", null, testoTratte(riepilogo.tratte.length)),
     crea("span", null, testoTotale(riepilogo)),
   );
+  disegnaStatistiche();
   pagina.riepilogoFine.textContent = riepilogo.distanzaFinale === 0
     ? `Torni a ${casa}.`
     : `Torni a ${fine}, a ${testoKm(riepilogo.distanzaFinale)} da ${casa === fine ? "dove sei partito" : casa}.`;
+}
+
+function disegnaStatistiche() {
+  const s = statisticheGiro(stato.rete, stato.tappe);
+  const voce = (nome, testo, segno) => {
+    const riga = crea("div", "statistica");
+    const titolo = crea("dt", null, nome);
+    if (segno) titolo.prepend(segno);
+    riga.append(titolo, crea("dd", null, testo));
+    return riga;
+  };
+  const percorso = ({ da, a }) => `${nomeTappa(da)} > ${nomeTappa(a)}`;
+  const voci = s.perMezzo.length < 2 ? [] : s.perMezzo.map((m) => voce( // con un mezzo solo sarebbero i totali ripetuti
+    m.mezzo === "aereo" ? "Aereo" : "Treno", `${testoTratte(m.tratte)} · ${testoTotale(m)}`, tessera(m.mezzo),
+  ));
+  voci.push(voce(s.paesi.length === 1 ? "1 paese" : `${s.paesi.length} paesi`, s.paesi.map(nomePaese).join(", ")));
+  if (s.citta.length) voci.push(voce(s.citta.length === 1 ? "1 città" : `${s.citta.length} città`, `${s.citta.join(", ")}, oltre alla partenza`));
+  if (s.piuLunga && stato.tappe.length > 2) voci.push(voce("Tratta più lunga", `${percorso(s.piuLunga)}, ${testoKm(s.piuLunga.meta.km)}`));
+  if (s.menoFrequente) {
+    voci.push(voce("Tratta più rara", `${percorso(s.menoFrequente)}, ${testoFrequenza(s.menoFrequente.meta)}${s.frequenzaParziale ? " o più: mancano dei giorni nei dati" : ""}`));
+  }
+  if (s.senzaFrequenza) voci.push(voce("Frequenza non nota", `${testoTratte(s.senzaFrequenza)}: controlla che ci siano voli quando parti`));
+  if (s.spostamenti.quanti) {
+    voci.push(voce("Spostamenti", `${s.spostamenti.quanti}, in tutto ${testoKm(s.spostamenti.km)}`, icona("piedi")));
+  }
+  pagina.statistiche.replaceChildren(...voci);
 }
 
 // Una domanda alla volta, sotto all'itinerario: dove vai, come torni, o quale tratta manca.

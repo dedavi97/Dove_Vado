@@ -6,7 +6,6 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
-| 33 | 2026-12-29 | Sito | Funzione | Approvato | M | Statistiche del viaggio più ricche. Richiesta di Davide: oggi sono scarne. |
 | 39 | 2026-12-29 | Sito | Funzione | Aperto | M | Export dell'itinerario. Richiesta di Davide. Da decidere il formato, per esempio testo da copiare, PDF o calendario. |
 | 34 | 2026-12-29 | Treni | Verifica | Aperto | P | Vienna-Milano non c'è in nessuna delle fonti controllate (Austria, Trenitalia, Trenord, Svizzera, DELFI, Italo). Non confermato se nel 2027 il notturno circoli: da riguardare al prossimo aggiornamento. |
 | 36 | 2026-12-29 | Dati | Verifica | Aperto | M | Collegamenti in un verso solo, segnalati da Davide: 503 voli su 18.601 (34 attivi, gli altri quasi tutti stagionali) e 2.310 treni su 55.628. Il sito li segnala. Da capire a campione quanti sono errori. |
@@ -30,6 +29,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 33 | 2026-12-29 | Sito | Funzione | Chiuso in 0.7.0-treni.12 | M | Statistiche del viaggio nel riepilogo: tempo e km per mezzo, paesi, città, tratta più lunga e più rara, spostamenti. Richiesta di Davide. |
 | 42 | 2026-12-31 | Sito | Funzione | Chiuso in 0.7.0-treni.11 | M | In Opzioni le scelte prima implicite: distanza tra stazione e aeroporto, luogo proposto, treni rari, ordine, mezzo ricordato, nomi e stazioni sulla mappa. Richiesta di Davide. |
 | 41 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.10 | P | Punti azzurri e rosa chiari al posto del grigio, che si confondeva con i nomi. Richiesta di Davide. |
 | 37 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.9 | M | Mappa più riconoscibile: nomi di paesi e città in italiano, che aumentano ingrandendo, senza servizi esterni. Richiesta di Davide. |

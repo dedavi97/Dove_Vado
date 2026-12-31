@@ -2,6 +2,13 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.12 · 31 dicembre 2026
+
+Versione di prova: il viaggio in numeri.
+
+- A viaggio completo, sotto i totali, trovi: tempo e chilometri in aereo e in treno, paesi e città toccati, la tratta più lunga e quella più rara, gli spostamenti da fare per conto tuo.
+- Se di una tratta non si sa quanto spesso c'è, il sito lo scrive.
+
 ## 0.7.0-treni.11 · 31 dicembre 2026
 
 Versione di prova: le scelte che il sito faceva da solo ora sono in Opzioni.

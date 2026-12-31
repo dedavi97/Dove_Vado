@@ -5,6 +5,7 @@
     python -m scanner --senza-omaxim   produce un file senza frequenze
     python -m scanner --senza-wikipedia  salta Wikipedia
     python -m scanner --solo-treni     aggiorna solo i treni, i voli restano come sono
+    python -m scanner --solo-autobus   aggiorna solo gli autobus
     python -m scanner --solo-citta     rifa' solo i gruppi di aeroporti, senza scaricare le rotte
 """
 import argparse
@@ -14,6 +15,7 @@ from pathlib import Path
 
 from . import RADICE, versione
 from .area import leggi_aeroporti
+from .autobus import costruisci as autobus
 from .citta import aggiungi_citta, elenco_citta, leggi_correzioni
 from .costruisci import costruisci, importa_storico
 from .dati_file import leggi, scrivi
@@ -28,6 +30,7 @@ from .wikipedia import Wikipedia, carica_con_cache
 
 FILE_DATI = RADICE / "dati" / "dove_volo.json"
 FILE_TRENI = RADICE / "dati" / "treni.json"
+FILE_AUTOBUS = RADICE / "dati" / "autobus.json"
 FILE_CORREZIONI = RADICE / "dati" / "correzioni_citta.json"
 CACHE = RADICE / "cache"
 GIORNI_OMAXIM_FERMO = 14
@@ -69,20 +72,42 @@ def prepara_treni(cartella, geonames, dati_voli, oggi, scarica=scarica_tutto):
                             date_scaricamento(fonti, cartella), avvisi), avvisi
 
 
-def aggiorna_treni(dati_voli, scaricatore, oggi):
-    """Prepara i treni e mostra il riepilogo. Se non riesce restituisce None e i treni di prima restano validi."""
+def prepara_autobus(cartella, geonames, dati_voli, oggi, scarica=scarica_tutto):
+    """Come prepara_treni, per gli autobus."""
+    avvisi, fonti, inizio = [], autobus.leggi_fonti(), treni.periodo_di_prova(oggi)
+    condivise = [{**f, "id": f["da_treni"]} for f in fonti if "da_treni" in f]
+    scarica([f for f in fonti if "da_treni" not in f], cartella, oggi, avvisi)
+    scarica(condivise, cartella.parent / "treni", oggi, avvisi)
+    date_note = date_scaricamento(condivise, cartella.parent / "treni")
+    print("Leggo gli orari e cerco i collegamenti diretti...", flush=True)
+    estratti = treni.estrai_tutto(cartella, fonti, inizio, avvisi, autobus.TIPI, autobus.ESTENSIONE_MINIMA)
+    if not any(e["corse"] for e in estratti.values()):
+        return None, avvisi
+    scaricato = {**date_scaricamento(fonti, cartella), **{f["id"]: date_note[f["da_treni"]] for f in fonti if "da_treni" in f}}
+    return autobus.costruisci(estratti, fonti, geonames, dati_voli, inizio, oggi, scaricato, avvisi,
+                              autobus.leggi_linee_note()), avvisi
+
+
+def aggiorna_treni(dati_voli, scaricatore, oggi, nome="Treni"):
+    """Prepara i treni, o gli autobus, e mostra il riepilogo. Se non riesce restituisce None e i dati di prima restano validi."""
     avvisi = []
     geonames = scaricatore.geonames(avvisi)
     if geonames is None or not dati_voli.get("citta"):
-        print("Treni non aggiornati: manca l'elenco delle citta'. Restano quelli di prima.")
+        print(f"{nome} non aggiornati: manca l'elenco delle citta'. Restano quelli di prima.")
         return None
-    print("Scarico gli orari dei treni (la prima volta circa 1,3 GB)...")
-    dati, avvisi = prepara_treni(CACHE / "treni", geonames, dati_voli, oggi)
+    if nome == "Autobus":
+        print("Scarico gli orari degli autobus (la prima volta circa 2,5 GB)...")
+        dati, avvisi = prepara_autobus(CACHE / "autobus", geonames, dati_voli, oggi)
+        precedente = file_treni.leggi(FILE_AUTOBUS, file_treni.TIPO_AUTOBUS)
+    else:
+        print("Scarico gli orari dei treni (la prima volta circa 1,3 GB)...")
+        dati, avvisi = prepara_treni(CACHE / "treni", geonames, dati_voli, oggi)
+        precedente = file_treni.leggi(FILE_TRENI)
     if dati is None or not dati["mete"]:
-        print("Treni non aggiornati: nessun orario leggibile. Restano quelli di prima.")
+        print(f"{nome} non aggiornati: nessun orario leggibile. Restano quelli di prima.")
         return None
     print()
-    print(riepilogo_treni(file_treni.leggi(FILE_TRENI), dati, avvisi))
+    print(riepilogo_treni(precedente, dati, avvisi))
     print()
     return dati
 
@@ -102,6 +127,10 @@ def rifai_citta(scaricatore, percorso, correzioni, oggi):
     print()
     print("Fatto: apri il sito con Apri_Sito.bat per vedere il risultato. Niente e' stato pubblicato.")
     return 0
+
+
+def scrivi_autobus(dati, percorso):
+    file_treni.scrivi(dati, percorso, file_treni.TIPO_AUTOBUS)
 
 
 def chiedi_conferma(domanda="Pubblico? S/N: "):
@@ -130,6 +159,7 @@ def main(argv=None):
     parser.add_argument("--senza-omaxim", action="store_true", help="produce un file senza frequenze")
     parser.add_argument("--senza-wikipedia", action="store_true", help="salta Wikipedia")
     parser.add_argument("--solo-treni", action="store_true", help="aggiorna solo i treni")
+    parser.add_argument("--solo-autobus", action="store_true", help="aggiorna solo gli autobus")
     parser.add_argument("--solo-citta", action="store_true", help="rifa' solo i gruppi di aeroporti")
     args = parser.parse_args(argv)
 
@@ -142,25 +172,27 @@ def main(argv=None):
     if args.solo_citta:
         return rifai_citta(Scaricatore(CACHE, versione()), FILE_DATI, correzioni, date.today())
     if not args.prova:
-        problema = motivo_blocco(RADICE, [FILE_DATI, FILE_TRENI])
+        problema = motivo_blocco(RADICE, [FILE_DATI, FILE_TRENI, FILE_AUTOBUS])
         if problema:
             print(f"Mi fermo prima di iniziare. {problema}")
             return 1
 
     oggi, scaricatore = date.today(), Scaricatore(CACHE, versione())
     precedente = leggi(FILE_DATI)
-    if args.solo_treni:
+    if args.solo_treni or args.solo_autobus:
+        nome, percorso, scrive = (("Autobus", FILE_AUTOBUS, scrivi_autobus) if args.solo_autobus
+                                  else ("Treni", FILE_TRENI, file_treni.scrivi))
         if precedente is None:
             print("Il file dei voli non c'e' ancora: prima serve Aggiorna_Dati.bat.")
             return 1
-        dati_treni = aggiorna_treni(precedente, scaricatore, oggi)
-        if dati_treni is None:
+        nuovi = aggiorna_treni(precedente, scaricatore, oggi, nome)
+        if nuovi is None:
             return 1
         if args.prova:
-            file_treni.scrivi(dati_treni, args.prova)
+            scrive(nuovi, args.prova)
             print(f"Prova scritta in {args.prova}")
             return 0
-        return _chiedi_e_pubblica({FILE_TRENI: (file_treni.scrivi, dati_treni)}, oggi)
+        return _chiedi_e_pubblica({percorso: (scrive, nuovi)}, oggi)
 
     print("Scarico i dati (la prima volta richiede qualche minuto)...")
     try:
@@ -186,6 +218,10 @@ def main(argv=None):
         dati_treni = aggiorna_treni(dati, scaricatore, oggi)
         if dati_treni:
             da_scrivere[FILE_TRENI] = (file_treni.scrivi, dati_treni)
+    if chiedi_conferma("Aggiorno anche gli autobus? S/N: "):
+        dati_autobus = aggiorna_treni(dati, scaricatore, oggi, "Autobus")
+        if dati_autobus:
+            da_scrivere[FILE_AUTOBUS] = (scrivi_autobus, dati_autobus)
     return _chiedi_e_pubblica(da_scrivere, oggi)
 
 

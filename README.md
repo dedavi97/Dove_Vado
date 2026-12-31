@@ -1,14 +1,14 @@
 # Dove_Volo
 
-Un sito per costruire viaggi in più tappe con **voli e treni diretti in Europa**: parti da A, voli a B, poi a C, poi torni ad A o a un aeroporto vicino. È il fratello di [Dove_Arrivo](https://github.com/dedavi97/Dove_Arrivo), che fa lo stesso con i treni regionali italiani.
+Un sito per costruire viaggi in più tappe con **voli, treni e autobus diretti in Europa**: parti da A, voli a B, poi a C, poi torni ad A o a un aeroporto vicino. È il fratello di [Dove_Arrivo](https://github.com/dedavi97/Dove_Arrivo), che fa lo stesso con i treni regionali italiani.
 
 **Il sito:** [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/)
 
-**Stato:** versione 0.7.2. Si sceglie una partenza, si aggiungono tappe in aereo o in treno diretto e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
+**Stato:** versione 0.8.0. Si sceglie una partenza, si aggiungono tappe in aereo, treno o autobus diretto e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
 
 ## Come funziona
 
-Un programma Python sul PC raccoglie i dati in due file JSON, uno per i voli e uno per i treni. Il sito è statico: legge quei file, senza server e senza account.
+Un programma Python sul PC raccoglie i dati in tre file JSON: voli, treni e autobus. Il sito è statico: legge quei file, senza server e senza account.
 
 ## Aprire il sito sul PC
 
@@ -21,6 +21,7 @@ Serve Python 3, senza installare altro. Avvia `Apri_Sito.bat`: il sito si apre n
 | Rotte, voli a settimana, giorni | File giornalieri di [omaxim/airline-route-data](https://github.com/omaxim/airline-route-data), ricavati da flightsfrom.com | Nessuna licenza indicata |
 | Aeroporti | [OurAirports](https://ourairports.com/data/) | Pubblico dominio |
 | Treni | 47 orari pubblici, elencati con licenza in `scanner/treni/fonti.json`; molti attraverso [Transitous](https://transitous.org/sources/) | Diversa per ogni fonte |
+| Autobus | 69 orari pubblici, elencati con licenza in `scanner/autobus/fonti.json`, più le linee internazionali di Lux Express da Wikipedia | Diversa per ogni fonte |
 | Posizione delle città | [GeoNames](https://www.geonames.org/) | CC BY 4.0 |
 | Sfondo della mappa | [Natural Earth](https://www.naturalearthdata.com/), disegnato con [Leaflet](https://leafletjs.com/) | Pubblico dominio; Leaflet BSD-2 |
 | Rotte stagionali e annunciate | Pagine degli aeroporti su [Wikipedia](https://en.wikipedia.org/) | CC BY-SA |

@@ -171,11 +171,16 @@ def ricuci(corse, giri=3):
     return tutte
 
 
-def raccogli(corse, tieni=None):
-    """{(da, a): {ora di partenza: [durata, giorni, km, fonte, sigla, azienda]}}. Lo stesso treno in due fonti conta una volta."""
+def raccogli(corse, tieni=None, vietata=None):
+    """{(da, a): {ora di partenza: [durata, giorni, km, fonte, sigla, azienda]}}. Lo stesso treno in due fonti conta una volta.
+
+    vietata(corsa, da, a): vero se quella tratta non si puo' comprare su quella corsa.
+    """
     coppie = defaultdict(dict)
     for c in corse:
         for da, a, parte, durata, lungo in coppie_di(c, tieni):
+            if vietata and vietata(c, da, a):
+                continue
             ora = (parte % 1440) // 5 if parte is not None else -1
             gia = coppie[da, a]
             # Due orologi di due fonti possono cadere in caselle vicine

@@ -9,6 +9,7 @@ from pathlib import Path
 from ..area import nell_area
 from . import analisi, leggi_gtfs
 from .file_treni import TIPO, VERSIONE_FORMATO
+from .frequenza import giorni_coperti, giorni_su_28
 from .luoghi import Luoghi, km
 
 FONTI = Path(__file__).resolve().parent / "fonti.json"
@@ -39,30 +40,38 @@ def periodo_di_prova(oggi):
     return inizio
 
 
-def _estrai(cartella, ident, inizio):
-    """Tiene solo i treni di un file. Se e' gia' stato fatto per lo stesso file e periodo non rifa' nulla."""
-    archivio, uscita = cartella / f"{ident}.zip", cartella / "estratti" / f"{ident}.json"
+def _archivio(cartella, fonte):
+    """Alcuni orari nazionali servono sia ai treni sia agli autobus: il file resta uno, nella cartella dei treni."""
+    return cartella.parent / "treni" / f"{fonte['da_treni']}.zip" if "da_treni" in fonte else cartella / f"{fonte['id']}.zip"
+
+
+def _estrai(cartella, ident, archivio, inizio, tipi, estensione):
+    """Tiene solo i treni (o gli autobus) di un file. Se e' gia' stato fatto per lo stesso file e periodo non rifa' nulla."""
+    uscita = cartella / "estratti" / f"{ident}.json"
     if uscita.exists() and uscita.stat().st_mtime > archivio.stat().st_mtime:
         with open(uscita, encoding="utf-8") as f:
             testa = f.read(200)
-        if f'"versione":{leggi_gtfs.VERSIONE},' in testa and f'"inizio_chiesto":"{inizio}"' in testa:
+        if f'"versione":{leggi_gtfs.VERSIONE},' in testa and f'"inizio_chiesto":"{inizio}"' in testa and (
+                not estensione or f'"estensione":{estensione},' in testa):
             return None
     try:
-        leggi_gtfs.leggi(ident, archivio, uscita, inizio)
+        leggi_gtfs.leggi(ident, archivio, uscita, inizio, tipi, estensione)
         return None
     except Exception as errore:  # un file rovinato non deve fermare gli altri
         uscita.unlink(missing_ok=True)
         return f"{ident}: orario illeggibile, saltato ({type(errore).__name__}: {errore})"
 
 
-def estrai_tutto(cartella, fonti, inizio, avvisi):
-    """{fonte: orario ridotto ai soli treni}, per le fonti che ci sono."""
+def estrai_tutto(cartella, fonti, inizio, avvisi, tipi=leggi_gtfs.TRENI, estensione=None):
+    """{fonte: orario ridotto ai soli tipi di mezzo chiesti}, per le fonti che ci sono."""
     (cartella / "estratti").mkdir(parents=True, exist_ok=True)
-    presenti = [f["id"] for f in fonti if (cartella / f"{f['id']}.zip").exists()]
-    avvisi += [f"{f['nome']}: nessun file scaricato, i suoi treni mancano." for f in fonti if f["id"] not in presenti]
-    presenti.sort(key=lambda i: -(cartella / f"{i}.zip").stat().st_size)
+    archivi = {f["id"]: _archivio(cartella, f) for f in fonti}
+    presenti = [i for i, a in archivi.items() if a.exists()]
+    avvisi += [f"{f['nome']}: nessun file scaricato, i suoi orari mancano." for f in fonti if f["id"] not in presenti]
+    presenti.sort(key=lambda i: -archivi[i].stat().st_size)
     with ProcessPoolExecutor(6) as gruppo:
-        avvisi += filter(None, gruppo.map(_estrai, [cartella] * len(presenti), presenti, [inizio] * len(presenti)))
+        lavori = [gruppo.submit(_estrai, cartella, i, archivi[i], inizio, tipi, estensione) for i in presenti]
+        avvisi += filter(None, (x.result() for x in lavori))
     risultato = {}
     for f in fonti:
         percorso = cartella / "estratti" / f"{f['id']}.json"
@@ -71,12 +80,12 @@ def estrai_tutto(cartella, fonti, inizio, avvisi):
     return risultato
 
 
-def durate(treni):
+def durate(treni, massima=MASSIMA_VELOCITA):
     """(piu' veloce, piu' frequente, km del piu' veloce). I treni che passano di rado contano solo se non ce ne sono altri.
 
     treni: [(durata, giorni, km)]. La piu' frequente e' la moda, a caselle di 10 minuti, pesata sui giorni.
     """
-    note = [t for t in treni if t[0] and not (t[2] and t[2] / t[0] * 60 > MASSIMA_VELOCITA)]
+    note = [t for t in treni if t[0] and not (t[2] and t[2] / t[0] * 60 > massima)]
     note = [t for t in note if t[1] >= MINIMO_GIORNI] or note
     if not note:
         lunghezze = [t[2] for t in treni if t[2]]
@@ -89,9 +98,9 @@ def durate(treni):
     return veloce, statistics.median_low([d for d, _, _ in note if d // PASSO_FREQUENTE == casella]), max(1, round(lungo)) if lungo else None
 
 
-def _riassumi(treni, aziende):
+def riassumi(treni, aziende, massima=MASSIMA_VELOCITA):
     treni = list(treni.values())
-    veloce, frequente, lungo = durate([(t[0], t[1].bit_count(), t[2]) for t in treni])
+    veloce, frequente, lungo = durate([(t[0], t[1].bit_count(), t[2]) for t in treni], massima)
     giorni, di_chi, fonti = 0, Counter(), set()
     for t in treni:
         giorni |= t[1]
@@ -111,6 +120,33 @@ def copertura(estratti, fonti, paesi):
         # Una fonte sparita conta piu' del giudizio a mano, ma non per chi e' coperto dai vicini.
         risultato[p] = stato if p in con_dati or p in (*SENZA_FERROVIE, "LI") else "assente"
     return risultato
+
+
+def numera_fonti(mete, fonti, usate, estratti, oggi, avvisi):
+    """Le fonti usate davvero. Nelle mete mette la posizione al posto del nome, e avvisa se un orario sta per finire."""
+    elenco = [f for f in fonti if f["id"] in usate]
+    posto = {f["id"]: n for n, f in enumerate(elenco)}
+    for righe in mete.values():
+        for r in righe:
+            r[5] = [posto[i] for i in r[5]]
+    for f in elenco:
+        fine = estratti[f["id"]]["al"]
+        if fine and fine < (oggi + timedelta(GIORNI_PREAVVISO)).isoformat():
+            verbo = "e' finito" if fine < oggi.isoformat() else "finisce"
+            avvisi.append(f"{f['nome']}: l'orario {verbo} il {fine}.")
+    return elenco
+
+
+def descrivi_fonti(elenco, estratti, scaricato):
+    return [{"id": f["id"], "nome": f["nome"], "paese": f["paese"], "url": f["pagina"], "licenza": f["licenza"],
+             "data": scaricato.get(f["id"]), "valido_al": estratti[f["id"]]["al"],
+             **({"tramite": TRANSITOUS} if "transitous.org" in f["url"] else {})} for f in elenco]
+
+
+def descrivi_citta(luoghi, servite):
+    voci = {c: luoghi.voci[c] for c in servite}
+    return {c: {"nome": v["nome"], "paese": v["paese"], "lat": round(v["lat"], 4), "lon": round(v["lon"], 4), "abitanti": v["abitanti"] or None,
+                **({"aeroporto": v["aeroporto"]} if "aeroporto" in v else {})} for c, v in voci.items()}
 
 
 def costruisci(estratti, fonti, geonames, dati_voli, inizio, oggi, scaricato, avvisi):
@@ -134,34 +170,24 @@ def costruisci(estratti, fonti, geonames, dati_voli, inizio, oggi, scaricato, av
     # I treni turchi arrivano fino a Teheran: fuori area. Monaco non e' tra i paesi dei voli, ma ha la sua stazione.
     sulla_mappa = {c for c in sulla_mappa if luoghi.voci[c]["paese"] == "MC" or nell_area(luoghi.voci[c]["paese"], luoghi.voci[c]["lon"])}
 
+    coperti = {i: giorni_coperti(e) for i, e in estratti.items()}
+    a_tratti = {f["id"] for f in fonti if f.get("a_tratti")}
     aziende, mete, usate = {}, defaultdict(list), set()
     for (da, a), treni in sorted(coppie.items()):
         if da in sulla_mappa and a in sulla_mappa:
-            veloce, frequente, lungo, di_chi, da_dove, giorni = _riassumi(treni, aziende)
+            veloce, frequente, lungo, di_chi, da_dove, giorni = riassumi(treni, aziende)
+            giorni = giorni_su_28([(t[1], t[3]) for t in treni.values()], coperti, a_tratti) or giorni
             usate.update(da_dove)
             mete[da].append([a, veloce, frequente, lungo, di_chi, da_dove, giorni])
-    elenco = [f for f in fonti if f["id"] in usate]
-    posto = {f["id"]: n for n, f in enumerate(elenco)}
-    for righe in mete.values():
-        for r in righe:
-            r[5] = [posto[i] for i in r[5]]
-    for f in elenco:
-        fine = estratti[f["id"]]["al"]
-        if fine < (oggi + timedelta(GIORNI_PREAVVISO)).isoformat():
-            verbo = "e' finito" if fine < oggi.isoformat() else "finisce"
-            avvisi.append(f"{f['nome']}: l'orario {verbo} il {fine}.")
+    elenco = numera_fonti(mete, fonti, usate, estratti, oggi, avvisi)
     servite = sorted(set(mete) | {r[0] for righe in mete.values() for r in righe})
     paesi = {a["paese"] for a in dati_voli["aeroporti"].values()} | {c["paese"] for c in dati_voli["citta"].values()}
     return {
         "tipo": TIPO, "versione_formato": VERSIONE_FORMATO, "aggiornato": oggi.isoformat(),
         "periodo": {"dal": inizio.isoformat(), "giorni": leggi_gtfs.GIORNI},
-        "fonti": [{"id": f["id"], "nome": f["nome"], "paese": f["paese"], "url": f["pagina"], "licenza": f["licenza"],
-                   "data": scaricato.get(f["id"]), "valido_al": estratti[f["id"]]["al"],
-                   **({"tramite": TRANSITOUS} if "transitous.org" in f["url"] else {})} for f in elenco],
+        "fonti": descrivi_fonti(elenco, estratti, scaricato),
         "aziende": list(aziende),
         "copertura": copertura(estratti, fonti, paesi),
-        "citta": {c: {"nome": luoghi.voci[c]["nome"], "paese": luoghi.voci[c]["paese"], "lat": round(luoghi.voci[c]["lat"], 4),
-                      "lon": round(luoghi.voci[c]["lon"], 4), "abitanti": luoghi.voci[c]["abitanti"] or None,
-                      **({"aeroporto": luoghi.voci[c]["aeroporto"]} if "aeroporto" in luoghi.voci[c] else {})} for c in servite},
+        "citta": descrivi_citta(luoghi, servite),
         "mete": {c: mete[c] for c in sorted(mete)},
     }

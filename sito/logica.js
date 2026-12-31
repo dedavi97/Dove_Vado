@@ -216,10 +216,10 @@ export function testoTratte(numero) {
   return numero === 1 ? "1 tratta" : `${numero} tratte`;
 }
 
-// "5934 km · 11 h 20 min in volo". Se manca la durata di una tratta, il tempo e' un minimo. Con i treni e' "circa".
-export function testoTotale({ kmTotali, minutiTotali, durataCompleta, conTreni }) {
-  const parti = [`${conTreni ? "circa " : ""}${testoKm(kmTotali)}`];
-  if (minutiTotali) parti.push(`${durataCompleta ? "" : "almeno "}${testoDurata(minutiTotali)} in ${conTreni ? "viaggio" : "volo"}`);
+// "5934 km · 11 h 20 min in volo". Se manca la durata di una tratta, il tempo e' un minimo. Con treni e autobus e' "circa".
+export function testoTotale({ kmTotali, minutiTotali, durataCompleta, viaTerra }) {
+  const parti = [`${viaTerra ? "circa " : ""}${testoKm(kmTotali)}`];
+  if (minutiTotali) parti.push(`${durataCompleta ? "" : "almeno "}${testoDurata(minutiTotali)} in ${viaTerra ? "viaggio" : "volo"}`);
   return parti.join(" · ");
 }
 
@@ -241,18 +241,19 @@ export function leggiChangelog(testo) {
 
 export const IMPOSTAZIONI_INIZIALI = {
   raggio: 150, vicino: 50, puntoProposto: "mete", durata: 0, minimoGiorni: 4,
-  stagionali: true, ordine: "importanza", ricordaMezzo: false, abitanti: 50000, nomi: "normali", spostamentiCitta: false,
+  stagionali: true, ordine: "importanza", ricordaMezzo: false, abitanti: 50000, abitantiAutobus: 50000, nomi: "normali", spostamentiCitta: false,
 };
 // Cosa puo' valere ogni impostazione: [minimo, massimo] per i cursori, a passi di 10 km, o l'elenco delle scelte.
 const CURSORI = { raggio: [0, 400], vicino: [10, 150] };
 const SCELTE = {
   puntoProposto: ["mete", "vicinanza"],
   durata: [0, 2, 4, 6, 10], // ore; 0 = nessun limite: con 6 Venezia-Salisburgo si vedeva e il ritorno no
-  minimoGiorni: [1, 4, 12, 20], // giorni con un treno su 28
+  minimoGiorni: [1, 4, 12, 20], // giorni con un treno o un autobus su 28
   stagionali: [true, false],
   ordine: ["importanza", "durata", "nome"],
   ricordaMezzo: [true, false],
   abitanti: [0, 20000, 50000, 200000],
+  abitantiAutobus: [0, 20000, 50000, 200000], // le mete in autobus piu' piccole si trovano solo cercandole
   nomi: ["nessuno", "pochi", "normali", "tanti"],
   spostamentiCitta: [true, false], // anche quelli dentro la stessa citta'
 };
@@ -285,17 +286,23 @@ export function salvaImpostazioni(memoria, impostazioni) {
   }
 }
 
-// Quanti treni toglie il limite nelle opzioni: va detto, o sembrerebbe che quei collegamenti non esistano.
-export function treniTroppoLunghi(mete, durata) {
-  return durata ? mete.filter((m) => m.mezzo === "treno" && m.durata > durata * 60).length : 0;
+const troppoLunga = (meta, durata) => Boolean(durata) && meta.mezzo !== "aereo" && meta.durata > durata * 60;
+
+// Quante mete tolgono i limiti nelle opzioni: va detto, o sembrerebbe che quei collegamenti non esistano.
+export function meteNascoste(mete, { durata, testo = "" }) {
+  return {
+    lunghe: mete.filter((m) => troppoLunga(m, durata) && (testo || !m.piccola)).length,
+    piccole: testo ? 0 : mete.filter((m) => m.piccola).length,
+  };
 }
 
 export function filtraMete(mete, filtri) {
   return mete.filter((meta) => {
     if (filtri.mezzo && meta.mezzo !== filtri.mezzo) return false;
     if (filtri.testo && !normalizza(`${meta.citta} ${meta.id} ${nomePaese(meta.paese)}`).includes(normalizza(filtri.testo))) return false;
+    if (meta.piccola && !filtri.testo) return false; // cercando si trovano anche le citta' piccole
     if (filtri.paese && meta.paese !== filtri.paese) return false;
-    if (meta.mezzo === "treno") return !filtri.durata || !meta.durata || meta.durata <= filtri.durata * 60;
+    if (meta.mezzo !== "aereo") return !troppoLunga(meta, filtri.durata);
     return meta.stato === "attiva" ? filtri.attive : filtri.stagionali;
   });
 }
@@ -344,12 +351,12 @@ export function testoData(iso) {
 }
 
 // La linea curva tra due punti: una curva semplice, solo per leggere meglio la mappa.
-export function puntiArco(da, a, segmenti = 24) {
+export function puntiArco(da, a, segmenti = 24, curva = 0.15) {
   const dLat = a.lat - da.lat;
   const dLon = a.lon - da.lon;
   const controllo = {
-    lat: (da.lat + a.lat) / 2 + dLon * 0.15,
-    lon: (da.lon + a.lon) / 2 - dLat * 0.15,
+    lat: (da.lat + a.lat) / 2 + dLon * curva,
+    lon: (da.lon + a.lon) / 2 - dLat * curva,
   };
   const punti = [];
   for (let i = 0; i <= segmenti; i++) {

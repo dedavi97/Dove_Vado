@@ -1,6 +1,17 @@
 # Changelog · Dove_Volo
 
-Cosa cambia a ogni versione, in parole semplici. Le 18 versioni di prova dei treni sono riassunte nella 0.7.0.
+Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni e autobus sono riassunte nella 0.7.0 e nella 0.8.0.
+
+## 0.8.0 · 31 dicembre 2026
+
+Arrivano gli autobus a lunga percorrenza.
+
+- Terzo mezzo accanto ad aerei e treni: FlixBus, BlaBlaCar Bus, National Express, Lux Express e molte altre aziende. Sono gialli, a forma di rombo.
+- In autobus si vedono solo le città sopra i 50.000 abitanti. Il sito dice quante ne nasconde, la ricerca le trova tutte e il limite si cambia in Opzioni.
+- "Torna a casa", "Ultima tappa" e statistiche contano anche gli autobus.
+- I collegamenti con l'aeroporto della città in cui sei già stanno in fondo alla lista.
+- Circa 2.300 collegamenti in treno passavano più spesso di quanto dicevamo, soprattutto in Spagna.
+- Un avviso più chiaro: i dati possono essere sbagliati, quindi ogni tratta va controllata prima di prenotare.
 
 ## 0.7.2 · 31 dicembre 2026
 

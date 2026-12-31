@@ -5,12 +5,12 @@ import { test } from "node:test";
 
 import {
   cercaAeroporti, contaPartenze, controllaDati, distanzaKm, filtraMete, IMPOSTAZIONI_INIZIALI, leggiChangelog,
-  leggiImpostazioni, meteDa, nomeCitta, nomePaese, normalizza, paesiDelleMete, puntiArco, salvaImpostazioni, testoData,
-  testoDurata, testoGiorni, testoKm, testoMete, testoStato, testoTotale, testoTratte, testoVicino, treniTroppoLunghi,
+  leggiImpostazioni, meteDa, meteNascoste, nomeCitta, nomePaese, normalizza, paesiDelleMete, puntiArco, salvaImpostazioni, testoData,
+  testoDurata, testoGiorni, testoKm, testoMete, testoStato, testoTotale, testoTratte, testoVicino,
 } from "../sito/logica.js";
 import {
-  cercaLuoghi, controllaTreni, creaRete, gruppiRitorno, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
-  modiDiretti, testoFrequenza, testoLuogo, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
+  cercaLuoghi, controllaTerra, creaRete, gruppiRitorno, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
+  modiDiretti, testoFrequenza, testoLuogo, terraDa, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 import { controllaNomi, scegliNomi } from "../sito/nomi.js";
 
@@ -518,15 +518,15 @@ const MISTI = {
   ...CHIUSURA,
   citta: { g1: { nome: "Milano", lat: 45.46, lon: 9.19, aeroporti: ["MXP", "BGY"] }, g2: { nome: "Bergamo", lat: 45.69, lon: 9.67, aeroporti: ["BGY"] }, g3: { nome: "Torino", lat: 45.07, lon: 7.69, aeroporti: ["TRN"] } },
 };
-const RETE = creaRete(MISTI, TRENI);
+const RETE = creaRete(MISTI, { treno: TRENI });
 const luoghi = ({ punti }) => punti.map((p) => p.luogo.id);
 
 test("treni: un file mancante o rotto vuol dire solo aerei", () => {
   for (const guasto of [null, undefined, {}, { ...TRENI, tipo: "altro" }, { ...TRENI, versione_formato: 2 }, { ...TRENI, mete: null }]) {
-    assert.equal(controllaTreni(guasto), null);
+    assert.equal(controllaTerra(guasto, "treno"), null);
   }
-  assert.equal(controllaTreni(TRENI), TRENI);
-  const rete = creaRete(MISTI, null);
+  assert.equal(controllaTerra(TRENI, "treno"), TRENI);
+  const rete = creaRete(MISTI);
   assert.equal(Object.values(rete.luoghi).filter((l) => l.tipo === "citta").length, 0);
   assert.deepEqual(meteDaLuogo(rete, "TRN", "aereo").map((m) => m.id), ["OTP"]);
   assert.deepEqual(meteDaLuogo(rete, "TRN", "treno"), []);
@@ -547,7 +547,7 @@ test("da dove parte il treno: la citta' con cui e' venduto c'e' anche fuori dal 
 });
 
 test("da dove parte l'aereo: arrivando in treno a Milano si sceglie l'aeroporto, da un aeroporto resta quello", () => {
-  assert.deepEqual(luoghi(puntiDiPartenza(creaRete({ ...MISTI, rotte: [...MISTI.rotte, rotta("BGY", "MAD", "attiva", VOLO), rotta("MXP", "MAD", "attiva", VOLO)] }, TRENI), "g1", "aereo")), ["BGY", "MXP"].sort((a, b) => distanzaKm(RETE.luoghi.g1, RETE.luoghi[a]) - distanzaKm(RETE.luoghi.g1, RETE.luoghi[b])));
+  assert.deepEqual(luoghi(puntiDiPartenza(creaRete({ ...MISTI, rotte: [...MISTI.rotte, rotta("BGY", "MAD", "attiva", VOLO), rotta("MXP", "MAD", "attiva", VOLO)] }, { treno: TRENI }), "g1", "aereo")), ["BGY", "MXP"].sort((a, b) => distanzaKm(RETE.luoghi.g1, RETE.luoghi[a]) - distanzaKm(RETE.luoghi.g1, RETE.luoghi[b])));
   assert.equal(puntiDiPartenza(RETE, "TRN", "aereo").scelto.luogo.id, "TRN");
 });
 
@@ -559,7 +559,7 @@ test("perche' non c'e' nulla: mai 'nessun treno' dove mancano i dati", () => {
 
 test("mete in treno: durata piu' frequente, aziende pulite, dalla citta' piu' grande", () => {
   const mete = meteDaLuogo(RETE, "g1", "treno");
-  assert.deepEqual(mete.map((m) => m.citta), ["Torino", "Zurigo", "Bergamo", "Milano Malpensa, aeroporto"]);
+  assert.deepEqual(mete.map((m) => m.citta), ["Torino", "Zurigo", "Bergamo", "Milano Malpensa aeroporto"]);
   assert.equal(mete[1].durata, 258);
   assert.deepEqual(meteDaLuogo(RETE, "g3", "treno")[0].compagnie.map((c) => c.nome), ["Trenitalia", "DB Regio"]);
   assert.equal(mete[0].voliSett, null);
@@ -581,8 +581,8 @@ test("filtro durata: toglie i treni lunghi, tiene quelli senza durata, non tocca
   const filtri = { attive: true, stagionali: true, paese: "", durata: 2 };
   assert.deepEqual(filtraMete(meteDaLuogo(RETE, "g4", "treno"), filtri).map((m) => m.id), ["g3"]);
   assert.equal(filtraMete(meteDaLuogo(RETE, "g4", "treno"), { ...filtri, durata: 0 }).length, 2);
-  assert.equal(treniTroppoLunghi(meteDaLuogo(RETE, "g4", "treno"), 2), 1, "quelli nascosti si contano, per dirlo");
-  assert.equal(treniTroppoLunghi(meteDaLuogo(RETE, "g4", "treno"), 0), 0);
+  assert.equal(meteNascoste(meteDaLuogo(RETE, "g4", "treno"), { durata: 2 }).lunghe, 1, "quelli nascosti si contano, per dirlo");
+  assert.equal(meteNascoste(meteDaLuogo(RETE, "g4", "treno"), { durata: 0 }).lunghe, 0);
   assert.equal(filtraMete(meteDaLuogo(RETE, "OTP", "aereo"), filtri).length, meteDaLuogo(RETE, "OTP", "aereo").length);
 });
 
@@ -612,7 +612,7 @@ test("giro misto: tolta una tappa il treno e' da scegliere, e si vedono tutti i 
 
 test("dati veri: da Bucarest a Zurigo citta' si trova il volo per l'aeroporto di Zurigo", () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}`, import.meta.url), "utf-8"));
-  const rete = creaRete(leggi("dove_volo.json"), leggi("treni.json"));
+  const rete = creaRete(leggi("dove_volo.json"), { treno: leggi("treni.json") });
   const zurigo = Object.values(rete.luoghi).find((l) => l.tipo === "citta" && l.nome === "Zurigo");
   const volo = modiDiretti(rete, "OTP", zurigo.id).find((m) => m.mezzo === "aereo" && m.da.id === "OTP");
   assert.equal(volo.a.id, "ZRH");
@@ -631,7 +631,7 @@ test("aerei e treni in una lista sola: da dove parte ognuno, niente ritorno su s
 
 test("il nome della tappa e' la citta' piu' vicina, l'aeroporto resta a parte", () => {
   const dati = { ...MISTI, citta: { g1: { nome: "Milan", lat: 45.46, lon: 9.19, aeroporti: ["MXP", "BGY"] }, g2: { nome: "Bergamo", lat: 45.69, lon: 9.67, aeroporti: ["BGY"] } } };
-  const { luoghi: l } = creaRete(dati, TRENI);
+  const { luoghi: l } = creaRete(dati, { treno: TRENI });
   assert.deepEqual(["MXP", "BGY", "TRN", "g4"].map((id) => nomeTappa(l[id])), ["Milano", "Bergamo", "Torino", "Zurigo"]);
   assert.equal(nomeTappa(creaRete(dati).luoghi.MXP), "Milano", "anche senza treni");
   assert.equal(l.MXP.nome, "Milano Malpensa");
@@ -655,7 +655,7 @@ test("solo andata: si segnala, per aerei e treni", () => {
 });
 
 test("treni sotto un giorno a settimana: non si vedono; gli altri dicono quanto spesso", () => {
-  const con = (giorni) => creaRete(MISTI, { ...TRENI, mete: { g1: [["g4", 198, 258, 280, [0], [0], giorni]] } });
+  const con = (giorni) => creaRete(MISTI, { treno: { ...TRENI, mete: { g1: [["g4", 198, 258, 280, [0], [0], giorni]] } } });
   assert.equal(meteDaLuogo(con(3), "g1", "treno").length, 0);
   assert.equal(puntiDiPartenza(con(3), "MXP", "treno").scelto, null);
   const testo = (giorni) => testoFrequenza(meteDaLuogo(con(giorni), "g1", "treno")[0]);
@@ -684,7 +684,7 @@ test("linee: gli aerei curvano, i treni no", () => {
 
 test("dati veri: treni collegati agli aeroporti", () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}.json`, import.meta.url), "utf8"));
-  const rete = creaRete(leggi("dove_volo"), controllaTreni(leggi("treni")));
+  const rete = creaRete(leggi("dove_volo"), { treno: leggi("treni") });
   const proposta = (id) => rete.luoghi[puntiDiPartenza(rete, id, "treno").scelto?.luogo.id]?.nome;
   for (const [id, atteso] of [["MXP", "Milano"], ["BGY", "Milano"], ["BVA", "Parigi"], ["CDG", "Parigi"], ["TRN", "Torino"], ["LHR", "Londra"], ["OTP", "Bucarest"], ["FCO", "Roma"]]) {
     assert.equal(proposta(id), atteso, id);
@@ -756,7 +756,7 @@ test("nomi sulla mappa: il file vero si legge, e' in italiano e segue i nomi del
 
 test("opzioni, dati veri: Udine e' a 32 km dall'aeroporto di Trieste, con 30 km non compare", () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}`, import.meta.url), "utf-8"));
-  const rete = creaRete(leggi("dove_volo.json"), leggi("treni.json"));
+  const rete = creaRete(leggi("dove_volo.json"), { treno: leggi("treni.json") });
   const nomi = (raggio) => puntiDiPartenza(rete, "TRS", "treno", raggio).punti.map((p) => p.luogo.nome);
   assert.ok(nomi(50).includes("Udine"));
   assert.ok(!nomi(30).includes("Udine"));
@@ -768,8 +768,8 @@ test("opzioni, dati veri: Udine e' a 32 km dall'aeroporto di Trieste, con 30 km 
 test("opzioni: treni rari nascosti dalla lista ma non da un viaggio gia' fatto", () => {
   const raro = { ...TRENI, mete: { g1: [["g4", 198, 258, 280, [0], [0], 5]] } };
   const giroRaro = [{ id: "g1", mezzo: null, da: null }, { id: "g4", mezzo: "treno", da: "g1" }];
-  assert.equal(meteDaLuogo(creaRete(MISTI, raro), "g1", "treno").length, 1);
-  const severa = creaRete(MISTI, raro, 12);
+  assert.equal(meteDaLuogo(creaRete(MISTI, { treno: raro }), "g1", "treno").length, 1);
+  const severa = creaRete(MISTI, { treno: raro }, 12);
   assert.equal(meteDaLuogo(severa, "g1", "treno").length, 0);
   assert.equal(riepilogoRete(severa, giroRaro).tratte[0].meta.durata, 258);
 });
@@ -810,7 +810,7 @@ test("statistiche: tempo e km per mezzo tornano con i totali, casa non conta tra
 test("statistiche: la tratta piu' rara si sceglie in giorni, e chi non ha frequenza non vale zero", () => {
   const raro = { ...TRENI, mete: { g1: [["g4", 198, 258, 280, [0], [0], 8]], g4: [["g1", 198, 258, 280, [0], [0], 28]] } };
   const andata = [{ id: "g1", mezzo: null, da: null }, { id: "g4", mezzo: "treno", da: "g1" }, { id: "g1", mezzo: "treno", da: "g4" }];
-  const s = statisticheGiro(creaRete(MISTI, raro), andata);
+  const s = statisticheGiro(creaRete(MISTI, { treno: raro }), andata);
   assert.equal(testoFrequenza(s.menoFrequente.meta), "2 giorni/sett");
   assert.equal(s.menoFrequente.a.id, "g4");
   assert.equal(s.senzaFrequenza, 0);
@@ -827,7 +827,7 @@ test("statistiche: una tratta da scegliere non le rompe", () => {
 
 const reteVera = () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}`, import.meta.url), "utf-8"));
-  return creaRete(leggi("dove_volo.json"), leggi("treni.json"));
+  return creaRete(leggi("dove_volo.json"), { treno: leggi("treni.json") });
 };
 function ritorniDa(rete, ultima, partenza, opzioni = {}) {
   const da = Object.fromEntries(["aereo", "treno"].map((m) => [m, puntiDiPartenza(rete, ultima, m).scelto?.luogo.id || null]));
@@ -839,13 +839,13 @@ function ritorniDa(rete, ultima, partenza, opzioni = {}) {
 test("torna a casa, dati veri: i gruppi non si sovrappongono e coprono tutto", () => {
   const rete = reteVera();
   const { mete, gruppi } = ritorniDa(rete, "OTP", "TRN");
-  assert.ok(gruppi.aereo.some((m) => m.id === "TRN"));
+  assert.ok(gruppi.diretti.aereo.some((m) => m.id === "TRN"));
   assert.ok(gruppi.vicino.some((m) => m.id === "MXP"));
   assert.ok(gruppi.vicino.every((m) => m.distanza <= 150));
-  assert.equal(gruppi.aereo.length + gruppi.treno.length + gruppi.vicino.length + gruppi.fuori.length, mete.length);
+  assert.equal(gruppi.diretti.aereo.length + gruppi.diretti.treno.length + gruppi.vicino.length + gruppi.fuori.length, mete.length);
   // Da Milano citta' tornare a Linate e' tornare a casa, anche con il raggio a zero.
   const milano = Object.values(rete.luoghi).find((l) => l.tipo === "citta" && l.nome === "Milano").id;
-  assert.ok(ritorniDa(rete, "OTP", milano, { raggio: 0 }).gruppi.aereo.some((m) => m.id === "MXP"));
+  assert.ok(ritorniDa(rete, "OTP", milano, { raggio: 0 }).gruppi.diretti.aereo.some((m) => m.id === "MXP"));
 });
 
 test("spostamenti: dentro la stessa citta' non si segnano, tra citta' diverse si'", () => {
@@ -886,6 +886,106 @@ test("ultima tappa: chi ha un volo attivo per casa c'e' sempre, anche lontano; r
 
 test("torna a casa: senza treni e senza ritorni non si rompe", () => {
   const rete = creaRete(GIRO);
-  assert.deepEqual(gruppiRitorno(rete, "TRN", [], 150), { aereo: [], treno: [], vicino: [], fuori: [] });
+  assert.deepEqual(gruppiRitorno(rete, "TRN", [], 150), { diretti: { aereo: [] }, vicino: [], piccole: 0, fuori: [] });
   assert.equal(portanoACasa(rete, { ultima: "KEF", da: { aereo: "KEF", treno: null }, partenza: "TRN", mete: [], raggio: 150 }).size, 0);
+});
+
+// ---------------------------------------------------------------- autobus
+
+// Gli stessi codici dei treni, piu' Alba: un paese piccolo, raggiunto solo in autobus.
+const AUTOBUS = {
+  ...TRENI, tipo: "dove_volo_autobus", aziende: ["FlixBus", "КОВШИК ВАСИЛЬ ОЛЕКСАНДРОВИЧ"], copertura: { IT: "parziale", ES: "assente" },
+  citta: { g1: TRENI.citta.g1, g3: TRENI.citta.g3, g4: TRENI.citta.g4, g7: { nome: "Alba", paese: "IT", lat: 44.7, lon: 8.03, abitanti: 30000 } },
+  mete: {
+    g1: [["g4", 240, 250, 280, [0], [0], 28], ["g7", 120, 120, 150, [1], [0], 20], ["g3", null, null, 140, [0], [0], null]],
+    g4: [["g1", 240, 250, 280, [0], [0], 2], ["g7", 300, 300, 400, [0], [0], 28]],
+    g7: [["g1", 120, 120, 150, [0], [0], 20]],
+  },
+};
+const conBus = (soglia = 50000, minimo = 4) => creaRete(MISTI, { treno: TRENI, autobus: AUTOBUS }, minimo, soglia);
+const FILTRI = { attive: true, stagionali: true, paese: "", durata: 0, mezzo: "", testo: "" };
+
+test("autobus: una citta' con treni e autobus e' un posto solo, e ogni file puo' mancare", () => {
+  const rete = conBus();
+  assert.deepEqual(rete.mezzi, ["aereo", "treno", "autobus"]);
+  assert.equal(Object.values(rete.luoghi).filter((l) => l.nome === "Zurigo").length, 1);
+  assert.deepEqual(terraDa(rete, "g1"), ["treno", "autobus"]);
+  assert.deepEqual(terraDa(rete, "g7"), ["autobus"]);
+  assert.equal(controllaTerra(AUTOBUS, "treno"), null, "un file al posto dell'altro non vale");
+  const solo = creaRete(MISTI, { treno: null, autobus: AUTOBUS });
+  assert.deepEqual(solo.mezzi, ["aereo", "autobus"]);
+  assert.deepEqual(meteDaLuogo(solo, "g1", "treno"), []);
+  assert.equal(meteDaLuogo(solo, "g1", "autobus").length, 3);
+});
+
+test("autobus: le citta' piccole sono nascoste e contate, ma la ricerca le trova", () => {
+  const mete = meteInsieme(conBus(), { aereo: null, treno: "g1", autobus: "g1" }, "g1");
+  const visti = (filtri) => filtraMete(mete, { ...FILTRI, mezzo: "autobus", ...filtri }).map((m) => m.citta).sort();
+  assert.deepEqual(visti(), ["Torino", "Zurigo"]);
+  assert.deepEqual(visti({ testo: "alba" }), ["Alba"]);
+  assert.equal(meteNascoste(mete, FILTRI).piccole, 1);
+  assert.equal(meteNascoste(mete, { ...FILTRI, testo: "alba" }).piccole, 0);
+  assert.equal(filtraMete(mete, { ...FILTRI, mezzo: "treno" }).length, 4, "la soglia non tocca i treni");
+  assert.ok(meteDaLuogo(conBus(0), "g1", "autobus").every((m) => !m.piccola));
+  assert.equal(cercaLuoghi(conBus(), "Alba")[0].id, "g7", "si puo' anche partire da li'");
+});
+
+test("autobus: frequenza e durata sconosciute restano vuote, i rari spariscono", () => {
+  const rete = conBus();
+  const torino = trattaDiretta(rete, "g1", "g3", "autobus");
+  assert.equal(testoFrequenza(torino), "");
+  assert.equal(torino.durata, null);
+  assert.equal(torino.soloAndata, true);
+  assert.equal(trattaDiretta(rete, "g4", "g1", "autobus"), null, "2 giorni su 28");
+  const s = statisticheGiro(rete, [{ id: "g1", mezzo: null, da: null }, { id: "g3", mezzo: "autobus", da: "g1" }]);
+  assert.equal(s.senzaFrequenza, 1);
+  assert.equal(s.menoFrequente, null);
+  assert.deepEqual(s.perMezzo.map((m) => m.mezzo), ["autobus"]);
+});
+
+test("autobus: a casa si torna anche se e' un paesino, gli altri posti piccoli si contano", () => {
+  const rete = conBus();
+  const mete = meteInsieme(rete, { aereo: null, treno: null, autobus: "g4" }, "g4");
+  const daAlba = gruppiRitorno(rete, "g7", mete, 150);
+  assert.deepEqual(daAlba.diretti.autobus.map((m) => m.id), ["g7"]);
+  const daTorino = gruppiRitorno(rete, "g3", mete, 150);
+  assert.deepEqual([daTorino.vicino.length, daTorino.piccole], [0, 1]);
+  const poi = (partenza) => portanoACasa(rete, { ultima: "g1", da: { aereo: null, treno: "g1", autobus: "g1" }, partenza, mete: meteInsieme(rete, { treno: "g1", autobus: "g1" }, "g1"), raggio: 100 });
+  assert.equal(poi("g7").get("g4").poi.mezzo, "autobus");
+});
+
+test("le navette per l'aeroporto della stessa citta' restano in lista, ma in fondo", () => {
+  const mete = meteInsieme(conBus(0), { aereo: null, treno: "g1", autobus: "g1" }, "g1");
+  assert.equal(mete.at(-1).id, "MXP");
+});
+
+test("autobus: testi e linea", () => {
+  const rete = conBus();
+  assert.equal(perCheNulla(rete, "MAD", "autobus", 50), "Dati degli autobus non disponibili per questo paese.");
+  assert.match(perCheNulla(rete, "GOA", "autobus", 50), /fermate con autobus/);
+  assert.equal(nomeAzienda("STUDENT AGENCY k.s."), "RegioJet");
+  assert.equal(nomeAzienda("Interbus S.R.L."), "Interbus");
+  assert.equal(nomeAzienda("КОВШИК ВАСИЛЬ ОЛЕКСАНДРОВИЧ"), "Operatore locale");
+  const { g1, g4 } = rete.luoghi;
+  const [mezzo] = puntiTratta(g1, g4, "autobus").slice(6);
+  assert.ok(distanzaKm({ lat: mezzo[0], lon: mezzo[1] }, { lat: (g1.lat + g4.lat) / 2, lon: (g1.lon + g4.lon) / 2 }) > 2, "non copre la linea del treno");
+});
+
+test("autobus, dati veri: luoghi uniti ai treni, Tallinn-Riga, e la soglia dimezza la lista di Milano", () => {
+  const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}.json`, import.meta.url), "utf8"));
+  const file = { treno: controllaTerra(leggi("treni"), "treno"), autobus: controllaTerra(leggi("autobus"), "autobus") };
+  const rete = creaRete(leggi("dove_volo"), file, 4, 50000);
+  assert.deepEqual(rete.mezzi, ["aereo", "treno", "autobus"]);
+  const citta = (nome) => cercaLuoghi(rete, nome, 8, true).find((l) => l.tipo === "citta").id;
+  assert.ok(trattaDiretta(rete, citta("Tallinn"), citta("Riga"), "autobus"));
+  assert.ok(trattaDiretta(rete, citta("Milano"), citta("Torino"), "autobus"));
+  const mete = meteInsieme(rete, { aereo: null, treno: null, autobus: citta("Milano") }, null);
+  const { piccole } = meteNascoste(mete, FILTRI);
+  assert.ok(piccole > 20 && filtraMete(mete, FILTRI).length + piccole === mete.length);
+  assert.equal(puntiDiPartenza(rete, "MXP", "autobus").scelto.luogo.nome, "Milano");
+  const inizio = performance.now();
+  const da = { aereo: "LIN", treno: citta("Milano"), autobus: citta("Milano") };
+  const ritorni = portanoACasa(rete, { ultima: citta("Milano"), da, partenza: "OTP", mete: meteInsieme(rete, da, null), raggio: 150 });
+  assert.ok(ritorni.size > 50);
+  assert.ok(performance.now() - inizio < 1500, "deve restare svelto anche con migliaia di posti");
 });

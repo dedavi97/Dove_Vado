@@ -8,13 +8,14 @@ import json
 import os
 
 TIPO = "dove_volo_treni"
+TIPO_AUTOBUS = "dove_volo_autobus"  # stesso formato, ma i giorni possono mancare
 VERSIONE_FORMATO = 1
 COPERTURE = {"buona", "parziale", "assente", "senza ferrovie"}
 
 
-def valida(dati):
-    if dati.get("tipo") != TIPO:
-        raise ValueError(f"Non e' un file dei treni di Dove_Volo: tipo {dati.get('tipo')!r}")
+def valida(dati, tipo=TIPO):
+    if dati.get("tipo") != tipo:
+        raise ValueError(f"Non e' un file {tipo}: tipo {dati.get('tipo')!r}")
     if dati.get("versione_formato") != VERSIONE_FORMATO:
         raise ValueError(f"Versione del formato non gestita: {dati.get('versione_formato')!r}")
     for sezione in ("aggiornato", "periodo", "fonti", "aziende", "copertura", "citta", "mete"):
@@ -32,16 +33,18 @@ def valida(dati):
                 raise ValueError(f"Treno {nome}: durata e km devono essere vuoti, mai zero")
             if not da_dove or max(da_dove) >= fonti or any(i >= aziende for i in di_chi):
                 raise ValueError(f"Treno {nome}: azienda o fonte non valida")
-            if not 1 <= giorni <= 28:
+            if giorni is None and tipo == TIPO_AUTOBUS:
+                continue  # chi pubblica una settimana sola non dice ogni quanto passa
+            if not giorni or not 1 <= giorni <= 28:
                 raise ValueError(f"Treno {nome}: giorni {giorni!r}")
 
 
-def leggi(percorso):
-    """Legge il file dei treni. Restituisce None se non esiste."""
+def leggi(percorso, tipo=TIPO):
+    """Legge il file dei treni, o degli autobus. Restituisce None se non esiste."""
     if not percorso.exists():
         return None
     dati = json.loads(percorso.read_text(encoding="utf-8"))
-    valida(dati)
+    valida(dati, tipo)
     return dati
 
 
@@ -56,9 +59,9 @@ def in_testo(dati):
     return f"{_riga(testa)[:-1]},\n" + ",\n".join(blocchi) + "}\n"
 
 
-def scrivi(dati, percorso):
+def scrivi(dati, percorso, tipo=TIPO):
     """Controlla il contenuto e sostituisce il file in un colpo solo."""
-    valida(dati)
+    valida(dati, tipo)
     percorso.parent.mkdir(parents=True, exist_ok=True)
     temporaneo = percorso.with_name(percorso.name + ".tmp")
     temporaneo.write_text(in_testo(dati), encoding="utf-8", newline="\n")

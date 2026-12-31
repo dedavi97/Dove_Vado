@@ -17,6 +17,10 @@ Serve solo Python: `python -m unittest discover -s tests -t .`
 | Differenze | Rotte nuove, sparite, tornate e cambiate, avviso per un calo forte di rotte o di settimane complete |
 | Pubblica | Con un vero git e un finto GitHub: esce solo il file dati, e si blocca se pubblicherebbe altro |
 
+## Aggiornamento automatico: `test_automatico.py`
+
+Le soglie (un cambio normale passa, un calo forte o un paese che sparisce si ferma), chi cala resta com'era e gli altri si aggiornano, niente pubblicazione se non va niente, server fermo dopo tre errori.
+
 ## Wikipedia: `test_wikipedia.py`
 
 Serve solo Python, e finge le risposte di Wikipedia:

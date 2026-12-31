@@ -74,6 +74,8 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `scanner/costruisci.py` | Storico, stati e contenuto del file |
 | `scanner/wikipedia.py` | Lettura delle pagine degli aeroporti e riassunto per rotta |
 | `scanner/differenze.py` | Riepilogo delle differenze |
+| `scanner/automatico.py` | L'aggiornamento senza domande: soglie, motivi e avvisi |
+| `.github/workflows/aggiorna-dati.yml` | Lo avvia su GitHub: lunedì aggiorna, giovedì tiene viva la copia dei file |
 | `scanner/pubblica.py` | Commit e push dei soli file dati |
 | `scanner/__main__.py` | Il flusso completo |
 | `cache/` | File scaricati dallo scanner, ignorati da git |
@@ -81,7 +83,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `tools/test_fonti/dati_scaricati/` | File scaricati (156 MB), ignorati da git, riscaricabili |
 | `tools/test_fonti_treni/` | Treni, Tappa 1: `citta.py` e `test_fonti_treni.py`. Il resto lo prende da `scanner/treni/`; i file scaricati (1,7 GB) sono in `cache/treni/`, ignorati da git |
 | `tools/test_fonti_autobus/` | Autobus, Tappa 1: `fonti.json` e `test_fonti_autobus.py`. Usa il lettore di `scanner/treni/`; i file scaricati (400 MB) sono in `cache/autobus/` |
-| `tools/test_github/` | Controlla se le fonti rispondono dal computer su cui gira. Lo usa anche `.github/workflows/prova-fonti.yml`, una prova che non pubblica niente |
+| `tools/test_github/` | Controlla se le fonti rispondono dal computer su cui gira. |
 | `tests/` | Test del progetto, vedi `tests/README.md` |
 | `tests/prova_browser.mjs` | Prova del sito in un Chrome invisibile, telefono e PC. Le schermate vanno in `tests/schermate/`, ignorate da git |
 
@@ -90,6 +92,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 - Aprire il sito: `Apri_Sito.bat`.
 - Sfondo della mappa: `tools\Prepara_Mappa.bat`, serve di rado.
 - Aggiornare i dati: `Aggiorna_Dati.bat`. Opzioni: `--prova FILE` scrive in FILE senza toccare git, `--senza-omaxim` produce un file senza frequenze, `--solo-treni`, `--solo-autobus` e `--solo-traghetti` aggiornano solo quelli (circa un minuto a file già scaricati).
+- Provare l'aggiornamento automatico: `Aggiorna_Dati.bat --automatico --prova CARTELLA`. Senza `--prova` pubblica da solo.
 - Rifare i gruppi di aeroporti dopo una modifica alle correzioni: `Rifai_Citta.bat`. Non scarica le rotte e non pubblica.
 - Test automatici: `Esegui_Test.bat`. Scanner e test Python usano solo la libreria standard; i test del sito richiedono Node e vengono saltati se manca.
 - Prova del sito in Chrome: `Prova_Sito.bat`, circa 30 secondi. A ogni versione che tocca il sito va eseguita e le schermate vanno guardate. Opzioni: `tel`, `pc`, `--solo ritorno`.
@@ -311,7 +314,7 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - **Stazioni negli aeroporti:** contano come la città, ma la durata si misura dalla stazione più centrale.
 - **Elron (Estonia):** gli identificativi contengono virgole, quindi le righe non si possono tagliare alla prima virgola.
 - **Finlandia:** Digitraffic risponde solo se si accettano risposte compresse.
-- **Transitous può fermarsi:** la sera del 31 dicembre 2026 rimandava ogni file a un suo indirizzo interno. Da lì arrivano 92 indirizzi su 127: senza una copia vecchia in cache si perderebbe mezza Europa. E `scarica.py` ritenta ogni file aspettando fino a un minuto.
+- **Transitous può fermarsi:** la sera del 31 dicembre 2026 rimandava ogni file a un suo indirizzo interno. Da lì arrivano 92 indirizzi su 127: senza una copia vecchia in cache si perderebbe mezza Europa. Dalla 0.15.0 dopo tre errori di fila `scarica.py` lascia stare quel server e usa le copie.
 - **Transitous:** scaricare i file da `api.transitous.org/gtfs/`, non interrogare l'API.
 
 ## Autobus
@@ -382,6 +385,17 @@ Dalla 0.13.0, in `main` dalla 0.14.0. Davide ha chiesto l'immagine della lista e
 - Le statistiche del pannello e dell'immagine vengono dalla stessa `righeStatistiche`.
 - `INDIRIZZO` in `sito/condividi.js` è scritto a mano: va cambiato con il nome del progetto (BACKLOG #25).
 - Il telefono lascia condividere solo nell'istante del tocco: per questo l'immagine si prepara all'apertura del foglio, non al tocco su "Condividi".
+
+## Aggiornamento automatico
+
+Dalla 0.15.0, ramo `feature/aggiornamento-automatico`. Gira su GitHub Actions ogni lunedì e pubblica su `main`. `Aggiorna_Dati.bat` resta per farlo a mano.
+
+- **Al posto della domanda, tre soglie** in `scanner/automatico.py`: un mezzo che perde più del 10% dei collegamenti, un paese che ne perde metà (se ne aveva almeno 100) o gli aeroporti completi che calano di oltre il 30%. Quel mezzo resta com'era, gli altri si aggiornano. I cambi veri, finora, non hanno superato il 7%.
+- Se qualcosa resta com'era l'esecuzione risulta fallita apposta: così GitHub manda l'email. Il motivo è in cima alla pagina dell'esecuzione.
+- Un calo vero e forte resta bloccato finché Davide non aggiorna a mano.
+- **Copia dei file:** sta nella cache di GitHub, che si cancella dopo 7 giorni senza uso. Per questo c'è il giro del giovedì. Se una fonte è ferma si usa la copia.
+- **Il sito va rifatto a richiesta** (`pages/builds`): per i commit fatti da un'azione GitHub Pages non riparte da solo.
+- `Aggiorna_Dati.bat` prende da solo i dati nuovi da GitHub, se c'è solo quello.
 
 ## Trappole
 

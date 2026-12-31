@@ -3,6 +3,7 @@ import csv
 import gzip
 import io
 import json
+import os
 import urllib.error
 import urllib.request
 import zipfile
@@ -27,7 +28,11 @@ class Scaricatore:
         return self._leggi(url)
 
     def _leggi(self, url, secondi=180):
-        richiesta = urllib.request.Request(url, headers={"User-Agent": self.ua})
+        intestazioni = {"User-Agent": self.ua}
+        # Da GitHub Actions le richieste senza firma si dividono un limite con tutti gli altri: con la sua chiave temporanea no.
+        if url == URL_ELENCO_GIORNI and os.environ.get("GITHUB_TOKEN"):
+            intestazioni["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
+        richiesta = urllib.request.Request(url, headers=intestazioni)
         with urllib.request.urlopen(richiesta, timeout=secondi) as risposta:
             return risposta.read()
 

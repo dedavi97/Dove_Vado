@@ -2,6 +2,13 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.15.0 · 31 dicembre 2026
+
+I dati si aggiornano da soli, una volta a settimana.
+
+- Voli, treni, autobus e traghetti si aggiornano ogni lunedì.
+- Se un mezzo perde di colpo troppi collegamenti, di solito è un guasto di chi pubblica gli orari: restano i dati di prima.
+
 ## 0.14.0 · 31 dicembre 2026
 
 Scegli tu cosa condividere.

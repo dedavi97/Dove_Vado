@@ -2,6 +2,8 @@
 
     python -m scanner                  uso normale, chiede conferma prima di pubblicare
     python -m scanner --prova FILE     scrive il risultato in FILE, senza toccare git
+    python -m scanner --automatico     tutto senza domande: pubblica solo cio' che non cala troppo, lo usa GitHub
+    python -m scanner --automatico --prova CARTELLA  lo stesso, ma scrive i file in CARTELLA e non pubblica
     python -m scanner --senza-omaxim   produce un file senza frequenze
     python -m scanner --senza-wikipedia  salta Wikipedia
     python -m scanner --solo-treni     aggiorna solo i treni, i voli restano come sono
@@ -17,6 +19,7 @@ from pathlib import Path
 from . import RADICE, versione
 from .area import leggi_aeroporti
 from .autobus import costruisci as autobus
+from .automatico import avvisa_github, motivi_terra, motivi_voli, racconta
 from .citta import aggiungi_citta, elenco_citta, leggi_correzioni
 from .costruisci import costruisci, importa_storico
 from .dati_file import leggi, scrivi
@@ -173,6 +176,44 @@ def chiedi_conferma(domanda="Pubblico? S/N: "):
         return False
 
 
+TERRA = {  # nome: (file, tipo, funzione che scrive)
+    "Treni": (FILE_TRENI, file_treni.TIPO, file_treni.scrivi),
+    "Autobus": (FILE_AUTOBUS, file_treni.TIPO_AUTOBUS, scrivi_autobus),
+    "Traghetti": (FILE_TRAGHETTI, file_treni.TIPO_TRAGHETTI, scrivi_traghetti),
+}
+
+
+def automatico(precedente, scaricatore, oggi, correzioni, prova=None):
+    """Aggiorna tutto senza domande. Restituisce 0 se va tutto bene, 2 se qualcosa e' rimasto com'era, 1 se la pubblicazione non riesce."""
+    esiti, da_scrivere, dati = {}, {}, precedente
+    try:
+        nuovi, avvisi = prepara(scaricatore, precedente, oggi, correzioni=correzioni)
+        print(riepilogo(precedente, nuovi, avvisi), flush=True)
+        esiti["Voli"] = motivi_voli(precedente, nuovi) if nuovi["rotte"] else ["nessuna rotta nel risultato"]
+    except ERRORI_RETE as errore:
+        esiti["Voli"] = [f"non riesco a scaricare gli aeroporti: {errore}"]
+    if not esiti["Voli"]:
+        dati, da_scrivere[FILE_DATI] = nuovi, (scrivi, nuovi)
+    for nome, (percorso, tipo, scrive) in TERRA.items():
+        print(flush=True)
+        nuovi = aggiorna_treni(dati, scaricatore, oggi, nome) if dati else None
+        esiti[nome] = motivi_terra(file_treni.leggi(percorso, tipo), nuovi) if nuovi else ["nessun orario leggibile"]
+        if not esiti[nome]:
+            da_scrivere[percorso] = (scrive, nuovi)
+    print("\n".join(racconta(esiti)))
+    avvisa_github(esiti)
+    for percorso, (scrive, contenuto) in da_scrivere.items():
+        scrive(contenuto, prova / percorso.name if prova else percorso)
+    if prova:
+        print(f"Prova scritta in {prova}")
+    elif da_scrivere:
+        riuscito, messaggio = pubblica(RADICE, list(da_scrivere), oggi.isoformat())
+        print(messaggio)
+        if not riuscito:
+            return 1
+    return 2 if any(esiti.values()) else 0
+
+
 def _chiedi_e_pubblica(da_scrivere, oggi):
     """da_scrivere: {percorso: (funzione che scrive, contenuto)}. Senza una S non cambia nessun file."""
     if not chiedi_conferma():
@@ -189,6 +230,7 @@ def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="scanner", description="Aggiorna i dati di Dove_Volo")
     parser.add_argument("--prova", type=Path, help="scrive qui il risultato, senza pubblicare")
+    parser.add_argument("--automatico", action="store_true", help="aggiorna tutto senza domande")
     parser.add_argument("--senza-omaxim", action="store_true", help="produce un file senza frequenze")
     parser.add_argument("--senza-wikipedia", action="store_true", help="salta Wikipedia")
     parser.add_argument("--solo-treni", action="store_true", help="aggiorna solo i treni")
@@ -213,6 +255,8 @@ def main(argv=None):
 
     oggi, scaricatore = date.today(), Scaricatore(CACHE, versione())
     precedente = leggi(FILE_DATI)
+    if args.automatico:
+        return automatico(precedente, scaricatore, oggi, correzioni, args.prova)
     if args.solo_treni or args.solo_autobus or args.solo_traghetti:
         nome, percorso, scrive = (("Autobus", FILE_AUTOBUS, scrivi_autobus) if args.solo_autobus
                                   else ("Traghetti", FILE_TRAGHETTI, scrivi_traghetti) if args.solo_traghetti

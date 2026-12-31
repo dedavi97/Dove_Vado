@@ -30,6 +30,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 41 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.10 | P | Punti azzurri e rosa chiari al posto del grigio, che si confondeva con i nomi. Richiesta di Davide. |
 | 37 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.9 | M | Mappa più riconoscibile: nomi di paesi e città in italiano, che aumentano ingrandendo, senza servizi esterni. Richiesta di Davide. |
 | 40 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.8 | P | Aggiungendo una tappa lo zoom della mappa resta quello attuale. Richiesta di Davide. |
 | 38 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.7 | M | Richieste di Davide: scelta aerei o treni sempre in vista, durata massima in Opzioni, aspetto diverso ma stesse informazioni per i due mezzi, omino al posto di "per conto tuo". |

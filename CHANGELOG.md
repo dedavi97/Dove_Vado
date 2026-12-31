@@ -2,6 +2,12 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.10 · 31 dicembre 2026
+
+Versione di prova: i punti non si confondono più con i nomi.
+
+- I punti che erano grigi ora sono azzurro chiaro per gli aeroporti e rosa chiaro per le stazioni. Vale all'inizio, quando scegli da dove partire, e per i ritorni fuori dal raggio.
+
 ## 0.7.0-treni.9 · 31 dicembre 2026
 
 Versione di prova: la mappa ha i nomi.

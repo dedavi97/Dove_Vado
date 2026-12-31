@@ -185,9 +185,10 @@ Formato di un volo nei file giornalieri: `[meta, compagnia, numero, partenza, ar
 Tema scuro, mobile first, font Inter (codici IATA in JetBrains Mono), touch target di almeno 44 px. Colori come variabili CSS, un colore = un significato:
 - sfondo `#0E1116`, superfici `#161B22`, bordi `#2A313C`, testo `#E6EDF3`, secondario `#9AA4B2`
 - blu `#4FA3FF` = rotta aerea attiva; sul ramo treni rosa `#F07FC4` = treno
+- sul ramo treni azzurro `#A9D2FF` e rosa `#F9C2E2` chiari = aeroporti e stazioni da cui partire, o fuori raggio. Non grigi: a Davide si confondevano con i nomi delle città
 - arancio `#F2A33A` tratteggiato = stagionale o annunciata
 - bianco spesso = tratte già nel giro
-- verde `#3DD68C` = ritorni dentro il raggio; grigio = possibili ma fuori raggio
+- verde `#3DD68C` = ritorni dentro il raggio; grigio = possibili ma fuori raggio (sul ramo treni solo le linee)
 
 Tre momenti nella stessa pagina:
 1. **Partenza:** header "Dove_Volo" + versione; campo "Partenza" con ricerca per città o codice; mappa con archi dall'aeroporto scelto; legenda; pannello in basso trascinabile con "N mete dirette", filtri a pillola (Attive, Stagionali, Paese) e lista: codice, città, voli/sett, compagnie, pallini dei 7 giorni, pulsante "+". Toccare un punto sulla mappa equivale al "+".

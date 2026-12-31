@@ -40,6 +40,8 @@ const colore = (nome) => stile.getPropertyValue(nome).trim();
 const COLORI = {
   attiva: colore("--attiva"),
   treno: colore("--treno"),
+  attivaChiaro: colore("--attiva-chiaro"),
+  trenoChiaro: colore("--treno-chiaro"),
   stagionale: colore("--stagionale"),
   ritorno: colore("--ritorno"),
   punto: colore("--secondario"),
@@ -313,6 +315,8 @@ function segnaposto(posto, mezzo, opzioni) {
   return new Forma([posto.lat, posto.lon], { renderer: disegno, ...opzioni });
 }
 
+const coloreChiaro = (mezzo) => (mezzo === "treno" ? COLORI.trenoChiaro : COLORI.attivaChiaro);
+
 function coloreMeta(meta) {
   if (meta.stato !== "attiva") return COLORI.stagionale;
   return meta.mezzo === "treno" ? COLORI.treno : COLORI.attiva;
@@ -338,7 +342,7 @@ function disegnaPartenze() {
   for (const posto of Object.values(stato.rete.luoghi)) {
     if (inTreno ? !stato.rete.treniDa[posto.id] || !(posto.abitanti >= 50000) : !posto.partenze) continue;
     puntoCliccabile(posto, stato.mezzo, {
-      radius: 3, stroke: false, fillColor: COLORI.punto, fillOpacity: 0.8,
+      radius: 3, stroke: false, fillColor: coloreChiaro(stato.mezzo), fillOpacity: 0.85,
     }, () => iniziaGiro(posto.id, false)).bindTooltip(testoLuogo(posto), { className: "etichetta" })
       .addTo(livelloPunti);
   }
@@ -382,7 +386,7 @@ function disegnaRitorni({ dentro, fuori }) {
       dashArray: meta.stato === "attiva" ? null : "4 6",
     }).addTo(livelloArchi);
     segnaposto(meta, meta.mezzo, {
-      radius: 3, stroke: false, fillColor: COLORI.punto, fillOpacity: 0.7,
+      radius: 3, stroke: false, fillColor: coloreChiaro(meta.mezzo), fillOpacity: 0.6,
     }).bindTooltip(testoMeta(meta), { className: "etichetta" }).addTo(livelloPunti);
   }
   for (const meta of dentro) {

@@ -44,7 +44,6 @@ const COLORI = {
   treno: colore("--treno"),
   autobus: colore("--autobus"),
   traghetto: colore("--traghetto"),
-  mano: colore("--mano"),
   attivaChiaro: colore("--attiva-chiaro"),
   trenoChiaro: colore("--treno-chiaro"),
   autobusChiaro: colore("--autobus-chiaro"),
@@ -503,15 +502,15 @@ function iconaTratta(punti, da, a, mezzo, classe = "") {
 
 // Il giro va disegnato per ultimo: bianco e spesso, sopra alle linee delle mete. In mezzo a ogni tratta c'e' l'icona del mezzo.
 function disegnaGiro() {
-  const linea = (punti, peso, opacita, aMano = false) => L.polyline(punti, {
-    renderer: disegno, interactive: false, color: aMano ? COLORI.mano : COLORI.giro, weight: peso, opacity: opacita, dashArray: aMano ? "2 8" : null,
+  const linea = (punti, peso, opacita) => L.polyline(punti, {
+    renderer: disegno, interactive: false, color: COLORI.giro, weight: peso, opacity: opacita,
   }).addTo(livelloArchi);
   stato.tappe.slice(1).forEach((tappa, i) => {
     if (!tappa.mezzo) return; // da scegliere: nessuna linea
     const [prima, da, a] = [stato.tappe[i].id, tappa.da, tappa.id].map(luogo);
     if (prima !== da) linea(puntiTratta(prima, da, "treno"), 1, 0.7); // lo spostamento per conto proprio
     const punti = puntiTratta(da, a, tappa.mezzo);
-    linea(punti, tappa.mezzo === MANO ? 5 : 3, 1, tappa.mezzo === MANO);
+    linea(punti, 3, 1);
     iconaTratta(punti, da, a, tappa.mezzo);
   });
   const visti = new Set();

@@ -2,6 +2,10 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.12.3 · 31 dicembre 2026
+
+- Gli spostamenti per conto tuo si disegnano come gli altri mezzi: linea bianca, e un'icona a esagono.
+
 ## 0.12.2 · 31 dicembre 2026
 
 - In alto c'è una casetta che riporta alla prima schermata da qualunque punto. Il viaggio in corso si recupera con "Riprendi".

@@ -195,7 +195,7 @@ Formato di un volo nei file giornalieri: `[meta, compagnia, numero, partenza, ar
 
 Tema scuro, mobile first, font Inter (codici IATA in JetBrains Mono), touch target di almeno 44 px. Colori come variabili CSS, un colore = un significato:
 - sfondo `#0E1116`, superfici `#161B22`, bordi `#2A313C`, testo `#E6EDF3`, secondario `#9AA4B2`
-- blu `#4FA3FF` = rotta aerea attiva; rosa `#F07FC4` = treno; giallo `#F5E04B` = autobus; rosso `#FF3B30` = traghetto; marrone `#8F5B36` = spostamento scritto a mano
+- blu `#4FA3FF` = rotta aerea attiva; rosa `#F07FC4` = treno; giallo `#F5E04B` = autobus; rosso `#FF3B30` = traghetto; marrone `#BD8357` = spostamento scritto a mano
 - azzurro `#A9D2FF`, rosa `#F9C2E2` e giallo `#FBF2B0` chiari = aeroporti, stazioni e fermate da cui partire, o fuori raggio. Non grigi: a Davide si confondevano con i nomi delle città
 - arancio `#F2A33A` tratteggiato = stagionale o annunciata
 - bianco spesso = tratte già nel giro
@@ -354,11 +354,11 @@ Dalla 0.10.0, uniti in `main` con la 0.10.1 il 31 dicembre 2026.
 - La tappa è `{ id, mezzo: "mano", da, nome, durata, km }` (`MANO` e `spostamentoAMano` in `sito/rete.js`). `durata` e `km` possono essere null: senza km vale la linea d'aria, senza durata il totale dice "almeno".
 - Il modulo è `#mano`, aperto se c'è `stato.mano`: allora il pannello mostra solo quello e toccare una meta in mappa sceglie l'arrivo. Si apre dalla matita, dal ritorno, da una tratta vuota e quando non c'è nessuna meta.
 - **Arrivo solo tra i luoghi noti**: detto a Davide, che ha dato l'ok a pubblicare così.
-- Marrone e a puntini, icona e linea (chiesto da Davide).
+- Stesso disegno degli altri mezzi (chiesto da Davide): linea bianca piena, icona marrone a esagono. Ogni mezzo ha una forma sua.
 
 ## Viaggi salvati
 
-Dalla 0.12.0, ramo `feature/viaggi-salvati`. Quanti se ne vuole, senza scadenza, con nome modificabile.
+Dalla 0.12.0, in `main` dalla 0.12.3. Quanti se ne vuole, senza scadenza, con nome modificabile.
 
 - In `localStorage`, chiave `dove_volo_viaggi`: da ricordare quando cambia il nome del progetto (BACKLOG #25).
 - Con il viaggio si salvano i suoi luoghi. Se i dati non li hanno più, `aggiungiLuoghi` li rimette nella rete (`salvato: true`): si disegnano, ma non si trovano nella ricerca. Va richiamata a ogni `creaRete`, quindi si passa sempre da `rifaiRete`.

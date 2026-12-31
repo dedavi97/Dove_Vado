@@ -12,7 +12,7 @@
   --treno: #F07FC4;
   --autobus: #F5E04B;
   --traghetto: #FF3B30;
-  --mano: #8F5B36; /* gli spostamenti scritti da chi viaggia */
+  --mano: #BD8357; /* gli spostamenti scritti da chi viaggia */
   --attiva-chiaro: #A9D2FF; /* aeroporti e stazioni non ancora collegati al viaggio: non grigi, o si confondono coi nomi */
   --treno-chiaro: #F9C2E2;
   --autobus-chiaro: #FBF2B0;
@@ -166,7 +166,8 @@ a { color: var(--testo); }
 .tessera-traghetto { align-items: flex-end; padding-bottom: 5px; background: rgb(255 59 48 / 0.24); clip-path: polygon(50% 0, 100% 96%, 0 96%); }
 .tessera-traghetto .icona { width: 15px; height: 15px; }
 
-.tessera-mano { border-radius: 10px; background: rgb(143 91 54 / 0.35); }
+.tessera-mano { background: rgb(189 131 87 / 0.26); clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); }
+.tessera-mano .icona { width: 16px; height: 16px; }
 
 .giro-totale { margin: 0; padding: 0 12px 10px 42px; color: var(--secondario); font-size: 13px; }
 
@@ -212,7 +213,9 @@ a { color: var(--testo); }
 .icona-mappa-traghetto::before { position: absolute; inset: 4px 4px 2px; background: var(--sfondo); clip-path: polygon(50% 0, 100% 100%, 0 100%); content: ""; }
 .icona-mappa.icona-mappa-traghetto.icona-mappa-ritorno { background: var(--ritorno); }
 .icona-mappa-traghetto .icona { position: relative; width: 11px; height: 11px; }
-.icona-mappa-mano { border-radius: 8px; }
+.icona-mappa.icona-mappa-mano { border: 0; border-radius: 0; background: var(--testo); clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); }
+.icona-mappa-mano::before { position: absolute; inset: 2px; background: var(--sfondo); clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); content: ""; }
+.icona-mappa-mano .icona { position: relative; width: 12px; height: 12px; }
 .icona-mappa-ritorno { border-color: var(--ritorno); }
 .icona-mappa .icona { width: 14px; height: 14px; }
 
@@ -245,7 +248,8 @@ a { color: var(--testo); }
 .linea-attiva::after { border-radius: 50%; background: var(--attiva); }
 .linea-stagionale { border-top: 2px dashed var(--stagionale); }
 .linea-giro { border-top: 3px solid var(--testo); }
-.linea-mano { border-top: 3px dotted var(--mano); }
+.linea-mano { border-top-color: var(--mano); }
+.linea-mano::after { position: absolute; top: -6px; left: 4px; width: 11px; height: 10px; background: var(--mano); clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); content: ""; }
 .linea-dentro { border-top: 3px solid var(--ritorno); }
 .linea-fuori { border-top-color: transparent; }
 .linea-fuori::after { position: absolute; top: -3px; left: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--attiva-chiaro); opacity: 0.5; content: ""; }

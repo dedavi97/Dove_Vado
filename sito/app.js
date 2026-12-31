@@ -4,7 +4,7 @@ import {
   testoDurata, testoGiorni, testoKm, testoStato, testoTotale, testoTratte, testoVicino,
 } from "./logica.js";
 import {
-  cercaLuoghi, controllaTerra, creaRete, gruppiRitorno, MANO, meteInsieme, modiDiretti, nomeFermata, nomeTappa, perCheNulla, portanoACasa, puntiDiPartenza, puntiTratta, riepilogoGiro, spostamentoAMano, statisticheGiro, stessaCitta, TERRA, terraDa,
+  cercaLuoghi, controllaTerra, creaRete, elencoMezzi, gruppiRitorno, luoghiDiPartenza, MANO, meteInsieme, modiDiretti, nomeFermata, nomeTappa, perCheNulla, portanoACasa, puntiDiPartenza, puntiTratta, riepilogoGiro, spostamentoAMano, statisticheGiro, stessaCitta, TERRA, terraDa,
   testoFrequenza, testoLuogo, togliTappa, trattaDaScegliere, veloceDaDire, VICINO_MASSIMO, VICINO_PASSO,
 } from "./rete.js";
 
@@ -163,7 +163,7 @@ const stato = {
   rete: null, // aeroporti e citta' con treni, autobus e traghetti insieme, vedi rete.js
   mancanti: [], // i mezzi di terra il cui file non si e' potuto leggere
   tappe: [], // il giro: { id, mezzo, da }. La prima e' la partenza, le mete si cercano dall'ultima
-  mezzo: "aereo", // con cosa si parte da casa: decide i punti sulla mappa. Poi i mezzi stanno insieme
+  mezzo: "aereo", // con cosa si parte da casa: decide i punti sulla mappa, "" sono tutti. Poi i mezzi stanno insieme
   da: perMezzo(() => null), // da dove si riparte con ogni mezzo: l'ultima tappa, o un posto vicino
   punti: perMezzo(() => []), // tra cui scegliere
   mano: null, // il modulo dello spostamento a mano, se aperto: { indice: la tratta da riempire o null, arrivo: id o null }
@@ -400,13 +400,12 @@ function etichettaFissa(aeroporto, testo) {
 function disegnaPartenze() {
   livelloArchi.clearLayers();
   livelloPunti.clearLayers();
-  const daTerra = stato.rete.terra[stato.mezzo]?.da;
-  const soglia = stato.mezzo === "traghetto" ? 0 : impostazioni.abitanti;
-  for (const posto of Object.values(stato.rete.luoghi)) {
-    if (daTerra ? !daTerra[posto.id] || (posto.abitanti || 0) < soglia : !posto.partenze) continue;
-    puntoCliccabile(posto, stato.mezzo, {
-      radius: 3, stroke: false, fillColor: coloreChiaro(stato.mezzo), fillOpacity: 0.85,
-    }, () => iniziaGiro(posto.id, false)).bindTooltip(testoLuogo(posto), { className: "etichetta" })
+  for (const { luogo: posto, mezzo } of luoghiDiPartenza(stato.rete, stato.mezzo, impostazioni.abitanti)) {
+    const mezzi = posto.tipo === "aeroporto" ? "" : ` · ${elencoMezzi(stato.rete, posto.id)}`;
+    puntoCliccabile(posto, mezzo, {
+      radius: 3, stroke: false, fillOpacity: 0.85,
+      fillColor: stato.mezzo ? coloreChiaro(mezzo) : COLORI[mezzo] || COLORI.attiva, // tutti insieme, i colori chiari si confondono
+    }, () => iniziaGiro(posto.id, false)).bindTooltip(testoLuogo(posto) + (stato.mezzo ? "" : mezzi), { className: "etichetta" })
       .addTo(livelloPunti);
   }
   livelloNomi.ridisegna();
@@ -1583,12 +1582,12 @@ function aggiornaTogli() {
 }
 
 function mostraInvito() {
-  const viaTerra = stato.mezzo !== "aereo";
+  const viaTerra = Boolean(TERRA[stato.mezzo]);
   pagina.titolo.textContent = "Da dove parti?";
-  pagina.campo.placeholder = viaTerra ? `Partenza: ${stato.mezzo === "traghetto" ? "porto o città" : "città"} con ${TERRA[stato.mezzo].tanti}` : "Partenza: città o aeroporto";
+  pagina.campo.placeholder = !stato.mezzo ? "Partenza: città, aeroporto o porto" : viaTerra ? `Partenza: ${stato.mezzo === "traghetto" ? "porto o città" : "città"} con ${TERRA[stato.mezzo].tanti}` : "Partenza: città o aeroporto";
   pagina.mezzi.hidden = !haMezzo("terra");
   pagina.mezzoPartenza.forEach((bottone) => {
-    bottone.hidden = !haMezzo(bottone.dataset.parti);
+    bottone.hidden = !haMezzo(bottone.dataset.parti || "terra");
     bottone.setAttribute("aria-pressed", String(bottone.dataset.parti === stato.mezzo));
   });
   pagina.ricerca.hidden = false;
@@ -1601,7 +1600,9 @@ function mostraInvito() {
   pagina.lista.replaceChildren();
   const nomi = (stato.precedente?.tappe || []).map(({ id }) => nomeTappa(luogo(id)));
   const riprendi = nomi.length && { nome: `Riprendi ${(nomi.length > 3 ? [nomi[0], "…", nomi[nomi.length - 1]] : nomi).join(" > ")}`, azione: riprendiViaggio };
-  mostraVuoto(stato.mezzo === "traghetto"
+  mostraVuoto(!stato.mezzo
+    ? "Scrivi un posto qui sopra, oppure tocca un punto sulla mappa. Se una città ha più mezzi vedi un segno solo, ma partendo da lì li trovi tutti."
+    : stato.mezzo === "traghetto"
     ? "Scrivi un porto o una città qui sopra, oppure tocca un punto sulla mappa."
     : viaTerra ? "Scrivi una città qui sopra, oppure tocca un punto sulla mappa. Sulla mappa ci sono le città più grandi: le altre si trovano scrivendo il nome." : "Scrivi una città o un codice qui sopra, oppure tocca un punto sulla mappa.", riprendi ? [riprendi] : []);
 }
@@ -1865,7 +1866,7 @@ function disegnaSuggerimenti() {
     voce.setAttribute("role", "option");
     voce.setAttribute("aria-selected", String(i === stato.evidenziato));
     const testo = crea("span", null, nome);
-    const spiega = tipo === "aeroporto" ? stato.dati.aeroporti[id].nome : `${id.startsWith("p-") ? "Porto" : "Città"}, in ${terraDa(stato.rete, id).join(", ").replace(/, (?=[^,]*$)/, " e ")}`;
+    const spiega = tipo === "aeroporto" ? stato.dati.aeroporti[id].nome : `${id.startsWith("p-") ? "Porto" : "Città"}, in ${elencoMezzi(stato.rete, id)}`;
     testo.append(crea("small", null, `${spiega} · ${nomePaese(paese)}`));
     const segno = crea("span", "codice", tipo === "aeroporto" ? id : undefined);
     if (tipo !== "aeroporto") segno.append(icona(stato.rete.terra[stato.mezzo]?.da[id] ? stato.mezzo : terraDa(stato.rete, id)[0] || "treno"));

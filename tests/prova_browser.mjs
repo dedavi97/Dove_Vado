@@ -216,6 +216,23 @@ const SCENARI = {
     ok((await p.titolo()) === "Dove vai da Vienna?", "si puo' partire da una stazione");
   },
 
+  async tutti(p, ok) {
+    await p.vai();
+    await p.conTreni();
+    const punti = () => p.js(`(() => { let n = 0; window.provaMappa.eachLayer((l) => { if (l instanceof L.CircleMarker) n += 1; }); return n; })()`);
+    const uno = [];
+    for (const mezzo of ["aereo", "treno", "autobus", "traghetto"]) {
+      await p.tocca(p.id(`mezzo-${mezzo}`));
+      uno.push(await punti());
+    }
+    await p.tocca(p.id("mezzo-tutti"));
+    const insieme = await punti();
+    ok(insieme > Math.max(...uno) && insieme < uno.reduce((a, b) => a + b), "con 'Tutti' ci sono tutti i posti, ognuno una volta");
+    await p.foto("mappa");
+    await p.parti("Genova");
+    ok((await p.titolo()) === "Dove vai da Genova?", "e si parte da li'");
+  },
+
   async viaggio(p, ok) {
     await p.vai();
     await p.conTreni();

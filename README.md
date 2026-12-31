@@ -4,7 +4,7 @@ Un sito per costruire viaggi in più tappe con **voli, treni, autobus e traghett
 
 **Il sito:** [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/)
 
-**Stato:** versione 0.10.3. Si sceglie una partenza, si aggiungono tappe in aereo, treno, autobus o traghetto diretto, o per conto proprio, e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
+**Stato:** versione 0.11.0. Si sceglie una partenza, si aggiungono tappe in aereo, treno, autobus o traghetto diretto, o per conto proprio, e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
 
 ## Come funziona
 

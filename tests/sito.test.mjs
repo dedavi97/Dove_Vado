@@ -9,7 +9,7 @@ import {
   testoDurata, testoGiorni, testoKm, testoMete, testoStato, testoTotale, testoTratte, testoVicino,
 } from "../sito/logica.js";
 import {
-  cercaLuoghi, controllaTerra, creaRete, gruppiRitorno, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
+  cercaLuoghi, controllaTerra, creaRete, elencoMezzi, gruppiRitorno, luoghiDiPartenza, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
   modiDiretti, spostamentoAMano, testoFrequenza, testoLuogo, terraDa, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 import { controllaNomi, scegliNomi } from "../sito/nomi.js";
@@ -1074,4 +1074,18 @@ test("a mano: togliendo un'altra tappa resta, togliendo quella prima la tratta e
   const tappe = [...giro(["TRN", "OTP"]), spostamentoAMano("OTP", "g4", { nome: "Bici" }), { id: "g1", mezzo: "treno", da: "g4" }];
   assert.equal(togliTappa(tappe, 3)[2].nome, "Bici");
   assert.equal(togliTappa(tappe, 1)[1].mezzo, null);
+});
+
+// ---------------------------------------------------------------- tutti i luoghi in partenza
+
+test("partenze: tutti insieme, ogni posto una volta, col segno del mezzo piu' raro", () => {
+  const rete = conNavi();
+  const tutti = luoghiDiPartenza(rete, "", 0);
+  assert.equal(new Set(tutti.map((p) => p.luogo.id)).size, tutti.length);
+  const segno = Object.fromEntries(tutti.map((p) => [p.luogo.id, p.mezzo]));
+  assert.deepEqual([segno.TRN, segno.g1, segno["p-porto"]], ["aereo", "traghetto", "traghetto"]);
+  for (const mezzo of rete.mezzi) for (const p of luoghiDiPartenza(rete, mezzo, 0)) assert.ok(segno[p.luogo.id]);
+  assert.ok(luoghiDiPartenza(rete, "", 1e9).some((p) => p.luogo.id === "p-porto"), "i porti non hanno soglia");
+  assert.ok(!luoghiDiPartenza(rete, "treno", 1e9).length);
+  assert.equal(elencoMezzi(rete, "g1"), "treno e traghetto");
 });

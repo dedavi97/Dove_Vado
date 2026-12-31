@@ -2,6 +2,13 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.11.0 · 31 dicembre 2026
+
+Tutti i luoghi insieme.
+
+- All'inizio c'è il pulsante "Tutti": sulla mappa vedi insieme aeroporti, stazioni, fermate e porti.
+- Una città con più mezzi ha un segno solo. Partendo da lì li trovi comunque tutti.
+
 ## 0.10.3 · 31 dicembre 2026
 
 Voli contati meglio dopo le feste.

@@ -137,6 +137,26 @@ export function terraDa(rete, id) {
   return Object.keys(rete.terra).filter((mezzo) => rete.terra[mezzo].da[id]);
 }
 
+// I posti da cui partire da mostrare sulla mappa. `mezzo` vuoto: tutti insieme, ognuno una volta sola.
+// Una citta' con piu' mezzi prende il segno del piu' raro: i porti sono pochi, e sotto a un treno sparirebbero.
+// I porti si mostrano sempre; di stazioni e fermate solo quelle in citta' sopra la soglia di abitanti.
+export function luoghiDiPartenza(rete, mezzo, soglia = 0) {
+  return Object.values(rete.luoghi).flatMap((luogo) => {
+    const daQui = terraDa(rete, luogo.id);
+    const abbastanza = (luogo.abitanti || 0) >= soglia;
+    if (mezzo === "aereo") return luogo.partenze ? [{ luogo, mezzo }] : [];
+    if (mezzo) return daQui.includes(mezzo) && (mezzo === "traghetto" || abbastanza) ? [{ luogo, mezzo }] : [];
+    if (luogo.partenze) return [{ luogo, mezzo: "aereo" }];
+    if (daQui.includes("traghetto")) return [{ luogo, mezzo: "traghetto" }];
+    return daQui.length && abbastanza ? [{ luogo, mezzo: daQui[0] }] : [];
+  });
+}
+
+// "treno, autobus e traghetto"
+export function elencoMezzi(rete, id) {
+  return terraDa(rete, id).join(", ").replace(/, (?=[^,]*$)/, " e ");
+}
+
 // Torino e la stazione del suo aeroporto sono due posti diversi: senza dirlo, in lista si leggerebbe "Torino" due volte.
 export function nomeFermata(rete, id) {
   const { nome } = rete.luoghi[id];

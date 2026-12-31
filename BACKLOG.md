@@ -33,6 +33,7 @@ Poco utili adesso, secondo Davide (31 dicembre 2026). Restano qui per non perder
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 57 | 2026-12-31 | Sito | Funzione | Chiuso in 0.11.0 | P | "Tutti" in partenza: aeroporti, stazioni, fermate e porti insieme sulla mappa. Richiesta di Davide. |
 | 56 | 2026-12-31 | Dati | Correzione | Chiuso in 0.10.3 | P | Dopo l'aggiornamento del 31 dicembre 612 aeroporti su 638 avevano la settimana incompleta, perché a omaxim mancavano due martedì. Ora si guarda fino a 42 giorni indietro, e lo scanner avvisa se succede di nuovo. |
 | 46 | 2026-12-31 | Sito | Funzione | Chiuso in 0.10.0 | G | Spostamenti scritti a mano: noleggio, passaggio, autobus privato, bici, qualunque cosa. Si arriva solo in un luogo già noto (aeroporto, città o porto); durata e km sono facoltativi. Idea di Davide. |
 | 55 | 2026-12-31 | Progetto | Funzione | Chiuso in 0.9.0 | G | Traghetti grandi o internazionali, come Tallinn-Helsinki: quarto mezzo, sul ramo `feature/traghetti`. Orari veri da 13 fonti (Baltico, Norvegia, Grecia, Scozia, Manica, Corsica, Toremar, Fred. Olsen, Polonia-Svezia); per le altre rotte OpenStreetMap, senza giorni. Baleària esclusa: il suo file è scaduto a marzo 2025. Idea di Davide. |

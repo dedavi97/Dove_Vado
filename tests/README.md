@@ -105,6 +105,7 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - senza il file dei treni, o con un file rotto, restano i soli aerei;
 - autobus: luoghi uniti a quelli dei treni, città piccole nascoste e contate ma trovate dalla ricerca, frequenza e durata vuote e mai zero, ritorno a casa anche in un paesino, ognuno dei due file può mancare, e sui dati veri Tallinn-Riga, Milano e la velocità di "Ultima tappa";
 - traghetti: porti uniti alle città, navi estive come le stagionali, durata e giorni vuoti e mai zero, il file può mancare, e i casi veri;
+- partenze tutte insieme, senza doppioni e con i porti sempre in vista;
 - spostamenti a mano: dati puliti, totali, durata mancante mai zero, tappe tolte;
 - changelog letto dal file vero, con frase e voci separate, impostazioni salvate, rovinate o senza memoria;
 - il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.
@@ -116,6 +117,7 @@ Si avvia con `Prova_Sito.bat` e dura circa 30 secondi. Serve Node 22 o più nuov
 | Scenario | Cosa controlla |
 |---|---|
 | `partenza` | Suggerimenti, domanda, mappa inquadrata, partenza da una stazione |
+| `tutti` | "Tutti" in partenza: ogni posto una volta sola |
 | `viaggio` | Torino > Bucarest > Tbilisi: zoom fermo, tappa in vista, almeno una meta visibile, ricerca e filtri |
 | `ultima_tappa` | Il filtro, il ritorno disegnato solo per la meta toccata, e da lì si torna davvero |
 | `ritorno` | Scelta, riepilogo, Cambia, Annulla, Ricomincia e Riprendi, tappa tolta senza inventare tratte |

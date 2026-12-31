@@ -28,7 +28,7 @@ Aggiornato il 29 dicembre 2026.
 
 ## Treni (ramo `feature/treni`)
 
-**Versione di prova:** 0.7.0-treni.8, solo sul ramo. Il sito pubblico non è toccato da questo lavoro.
+**Versione di prova:** 0.7.0-treni.9, solo sul ramo. Il sito pubblico non è toccato da questo lavoro.
 
 | Tappa | Stato |
 |---|---|

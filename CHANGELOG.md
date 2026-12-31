@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.9 · 31 dicembre 2026
+
+Versione di prova: la mappa ha i nomi.
+
+- Sulla mappa si leggono i paesi e le città principali, in italiano. Ingrandendo ne compaiono altri.
+- I nomi non si sovrappongono e stanno sotto a linee e punti, così le mete si vedono e si toccano come prima.
+- I confini sono un po' più chiari.
+- Una ventina di città ha il nome italiano anche nella lista, per esempio Brema, Digione, Stettino e San Gallo.
+
 ## 0.7.0-treni.8 · 29 dicembre 2026
 
 Versione di prova: la mappa non cambia più zoom da sola.

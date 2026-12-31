@@ -50,6 +50,8 @@ Sito per costruire viaggi multi-tratta con voli diretti in Europa. Esempio: scel
 | `sito/app.js` | Mappa, lista, ricerca, pannello |
 | `sito/stile.css` | Stile: i colori stanno solo qui, come variabili |
 | `sito/mondo.json` | Sfondo della mappa, il mondo intero, creato da `tools/prepara_mappa.py` |
+| `sito/nomi.json` | Nomi di paesi e città sulla mappa, creato dallo stesso script |
+| `sito/nomi.js` | Quali nomi mostrare e dove, senza sovrapporli. Testato |
 | `sito/vendor/leaflet/` | Leaflet 1.9.4, salvato nel sito con la sua licenza |
 | `tools/sito_locale.py` | Il server per provare il sito, usato da `Apri_Sito.bat` |
 | `dati/dove_volo.json` | Il file dati, creato alla prima pubblicazione. Il lato Python lo legge e scrive solo da `scanner/dati_file.py` |
@@ -249,6 +251,7 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - **Aerei e treni (dalla 0.7.0-treni.7, chiesto da Davide):** aspetto diverso ma stesse informazioni negli stessi posti. Aereo tondo e blu, treno quadrato e rosa (`tessera`, `Quadrato`, `coloreMeta`). La frequenza viene da `testoFrequenza`: "voli/sett" o "giorni/sett", dove 7 vuol dire almeno 26 giorni su 28. I pallini dei giorni restano solo ai voli, perché dei treni sappiamo quanti giorni ma non quali.
 - "Tutti / Aerei / Treni" è sempre in vista sopra la lista, anche nel ritorno. La durata massima dei treni sta in Opzioni, non tocca i ritorni e l'avviso dice sempre quanti treni nasconde: un limite nascosto aveva già fatto sparire Vienna-Venezia.
 - **Zoom (dalla 0.7.0-treni.8, chiesto da Davide):** aggiungendo una tappa lo zoom non cambia; `portaInVista` la mette al centro solo se è fuori vista. Si inquadra tutto solo partendo dalla ricerca, tornando a casa, togliendo tappe e cambiando filtri.
+- **Nomi sulla mappa (dalla 0.7.0-treni.9, chiesto da Davide):** vengono da Natural Earth, già in italiano, con lo zoom da cui mostrarli. `NOMI_BREVI` in `tools/prepara_mappa.py` li allinea a quelli della lista: Natural Earth scrive Ragusa per Dubrovnik e Candia per Heraklion. Il nome di un paese si sposta al massimo di 0,7 gradi: spostandolo di più, da telefono la Svizzera finiva in mare.
 - Lo spostamento tra aeroporto e stazione si scrive con i km e un omino, senza "per conto tuo".
 - Il nome di una tappa è la città (`nomeTappa`), la più vicina tra quelle con cui l'aeroporto è venduto: BGY si legge Bergamo.
 - `modiDiretti` guarda anche gli arrivi nella stessa città: da Bucarest a Zurigo il volo arriva a ZRH e non in centro. Senza, il sito negava un volo vero.
@@ -293,9 +296,9 @@ Il lavoro sui treni sta su `feature/treni`. A ogni inizio tappa si riporta `main
 - **Senza omaxim** le rotte conservano lo stato precedente finché non superano i 12 mesi: non sappiamo se volano, quindi non le segniamo come sparite.
 - **Il push di `Aggiorna_Dati.bat`** spinge tutto il ramo: per questo lo scanner si ferma prima di iniziare se ci sono commit non pubblicati o se GitHub è più avanti.
 - **Durate sporche:** nella prima prova 4 rotte su 17.520 hanno una durata assurda rispetto ai km (es. MRV>SUI, 219 km e 1435 minuti). Vengono dalla fonte e non sono corrette.
-- **Sfondo mappa:** CARTO ora chiede una chiave e stampa "API KEY REQUIRED" sulle tessere. Per questo lo sfondo è Natural Earth salvato nel sito: il mondo intero, perché a Davide una mappa tagliata ai bordi non va bene. Non ha nomi di città.
+- **Sfondo mappa:** CARTO ora chiede una chiave e stampa "API KEY REQUIRED" sulle tessere. Per questo lo sfondo è Natural Earth salvato nel sito: il mondo intero, perché a Davide una mappa tagliata ai bordi non va bene. I nomi ci sono dalla 0.7.0-treni.9.
 - **`maxBounds` di Leaflet:** se i limiti sono più piccoli di ciò che si vede allo zoom minimo, Leaflet ricentra la mappa e rovina l'inquadratura, soprattutto da telefono. `LIMITI_MAPPA` deve restare larga.
-- **Un solo canvas:** confini, archi e punti usano lo stesso `disegno`. Così i confini restano sotto e non coprono i punti.
+- **Strati della mappa:** archi e punti usano lo stesso canvas `disegno`. Sul ramo treni confini e nomi stanno in due riquadri sotto, `confini` e `nomi`, con `pointer-events: none`: uno strato sopra ai punti bloccherebbe i tocchi.
 - **Provare i tocchi con Chrome via CDP:** `Input.synthesizeTapGesture` non genera il clic, nemmeno su un link. Si usa `Input.dispatchTouchEvent`, con `touchStart` e `touchEnd`.
 - **Altezza della mappa:** la catena e i suoi messaggi la cambiano senza che scatti `resize`. Prima di inquadrare va chiamato `aggiornaMisureMappa()`, altrimenti da telefono le tappe finiscono sotto il pannello.
 - **Nomi nei dati:** `citta` è in inglese. La traduzione è in `NOMI_ITALIANI` di `sito/logica.js`, con chiave il nome esatto nei dati (es. `Basel, Switzerland/Mulhouse`). `NOMI_AEROPORTI` dà il nome completo alle città con più aeroporti (Milano Malpensa, Londra Heathrow) e distingue due Brest. Se ne aggiungi uno nuovo con lo stesso nome, un test sui dati veri fallisce. BGY è "Milan" nei dati e l'aeroporto "Il Caravaggio": la parola Bergamo non ci sarebbe mai. Le ricerche vanno provate sui dati veri, non solo su dati finti.

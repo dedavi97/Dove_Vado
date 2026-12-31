@@ -8,7 +8,6 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 |---|---|---|---|---|---|---|
 | 33 | 2026-12-29 | Sito | Funzione | Approvato | M | Statistiche del viaggio più ricche. Richiesta di Davide: oggi sono scarne. |
 | 39 | 2026-12-29 | Sito | Funzione | Aperto | M | Export dell'itinerario. Richiesta di Davide. Da decidere il formato, per esempio testo da copiare, PDF o calendario. |
-| 37 | 2026-12-29 | Sito | Miglioria | Aperto | M | Mappa più riconoscibile: oggi è così vuota che è difficile trovare i posti. Richiesta di Davide. Per esempio nomi dei paesi e delle città principali, che aumentano ingrandendo, senza servizi esterni. |
 | 34 | 2026-12-29 | Treni | Verifica | Aperto | P | Vienna-Milano non c'è in nessuna delle fonti controllate (Austria, Trenitalia, Trenord, Svizzera, DELFI, Italo). Non confermato se nel 2027 il notturno circoli: da riguardare al prossimo aggiornamento. |
 | 36 | 2026-12-29 | Dati | Verifica | Aperto | M | Collegamenti in un verso solo, segnalati da Davide: 503 voli su 18.601 (34 attivi, gli altri quasi tutti stagionali) e 2.310 treni su 55.628. Il sito li segnala. Da capire a campione quanti sono errori. |
 | 21 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 5, "Torna a casa" con quattro gruppi. Il volo con uno scalo si sovrappone al punto 17: da fare insieme. |
@@ -31,6 +30,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 37 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.9 | M | Mappa più riconoscibile: nomi di paesi e città in italiano, che aumentano ingrandendo, senza servizi esterni. Richiesta di Davide. |
 | 40 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.8 | P | Aggiungendo una tappa lo zoom della mappa resta quello attuale. Richiesta di Davide. |
 | 38 | 2026-12-29 | Sito | Miglioria | Chiuso in 0.7.0-treni.7 | M | Richieste di Davide: scelta aerei o treni sempre in vista, durata massima in Opzioni, aspetto diverso ma stesse informazioni per i due mezzi, omino al posto di "per conto tuo". |
 | 32 | 2026-12-29 | Sito | Funzione | Chiuso in 0.7.0-treni.6 | G | Sito centrato sul viaggio: itinerario in verticale, tappe come città, una lista sola per aerei e treni, filtri chiusi. Da provare. Comprende in parte il 26. |

@@ -12,6 +12,7 @@ import {
   cercaLuoghi, controllaTreni, creaRete, meteDaLuogo, meteInsieme, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete,
   modiDiretti, testoFrequenza, testoLuogo, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
+import { controllaNomi, scegliNomi } from "../sito/nomi.js";
 
 // I giri di soli aerei si scrivono come elenco di codici: ogni volo parte dalla tappa prima.
 const giro = (codici) => codici.map((id, i) => (i ? { id, mezzo: "aereo", da: codici[i - 1] } : { id, mezzo: null, da: null }));
@@ -664,6 +665,7 @@ test("treni sotto un giorno a settimana: non si vedono; gli altri dicono quanto 
   assert.equal(testo(13), "3 giorni/sett");
   assert.equal(testo(25), "6 giorni/sett");
   assert.equal(testo(28), "7 giorni/sett");
+  assert.equal(testoFrequenza({ mezzo: "aereo", voliSett: 1 }), "1 volo/sett");
   assert.equal(testoFrequenza({ mezzo: "aereo", voliSett: 34 }), "34 voli/sett");
   assert.equal(testoFrequenza({ mezzo: "aereo", voliSett: null }), "", "vuoto, mai zero");
 });
@@ -711,4 +713,45 @@ test("dati veri: treni collegati agli aeroporti", () => {
     const nomi = meteDaLuogo(rete, id, "treno").map((m) => m.citta);
     assert.deepEqual(nomi.filter((n, i) => nomi.indexOf(n) !== i), []);
   }
+});
+
+// Una mappa finta: 100 pixel per grado, 7 pixel a lettera.
+const VISTA = { zoom: 6, larghezza: 800, altezza: 600, proietta: (lat, lon) => ({ x: lon * 100, y: 600 - lat * 100 }), misura: (t) => t.length * 7 };
+const nomiVisti = (nomi, vista) => scegliNomi({ paesi: [], citta: [], ...nomi }, { ...VISTA, ...vista }).map((n) => n.nome);
+
+test("nomi sulla mappa: aumentano ingrandendo, e i paesi spariscono da troppo vicino", () => {
+  const nomi = { paesi: [["Italia", 3, 4, 2, 7], ["Andorra", 1, 1, 5, 10]], citta: [["Roma", 2, 2, 2.7], ["Siena", 5, 5, 6.1]] };
+  assert.deepEqual(nomiVisti(nomi, { zoom: 3 }), ["Italia", "Roma"]);
+  assert.deepEqual(nomiVisti(nomi, { zoom: 6 }), ["Italia", "Andorra", "Roma", "Siena"]);
+  assert.deepEqual(nomiVisti(nomi, { zoom: 9 }), ["Andorra", "Roma", "Siena"]);
+});
+
+test("nomi sulla mappa: mai uno sopra l'altro, vince la citta' piu' importante", () => {
+  const vicine = [["Milano", 3, 3, 4], ["Monza", 3.01, 3.01, 5]];
+  assert.deepEqual(nomiVisti({ citta: vicine }), ["Milano", "Monza"], "la seconda si sposta di lato");
+  assert.deepEqual(nomiVisti({ citta: vicine }, { vietati: [[0, 0, 800, 600]] }), [], "niente sotto legenda ed etichette");
+  const tante = Array.from({ length: 40 }, (_, i) => [`Citta ${i}`, 3, 3 + i / 100, 4]);
+  const scelti = scegliNomi({ paesi: [], citta: tante }, VISTA);
+  assert.ok(scelti.length > 1 && scelti.length < 40);
+});
+
+test("nomi sulla mappa: evitano le mete finche' possono, e fuori schermo non ci sono", () => {
+  const aDestra = [[305, 290, 345, 310]];
+  const [libero] = scegliNomi({ paesi: [], citta: [["Pisa", 3, 3, 4]] }, VISTA);
+  const [spostato] = scegliNomi({ paesi: [], citta: [["Pisa", 3, 3, 4]] }, { ...VISTA, punti: aDestra });
+  assert.ok(libero.x > 300 && spostato.x < 300);
+  const paese = (punti) => scegliNomi({ paesi: [["Italia", 3, 3, 4, 9]], citta: [] }, { ...VISTA, punti })[0].y;
+  assert.ok(Math.abs(paese([[250, 250, 350, 350]]) - paese([])) <= 70, "un paese si sposta meno di un grado: resta a casa sua");
+  assert.deepEqual(nomiVisti({ citta: [["Lontana", 50, 50, 4]] }), []);
+});
+
+test("nomi sulla mappa: il file vero si legge, e' in italiano e segue i nomi della lista", () => {
+  const nomi = controllaNomi(JSON.parse(readFileSync(new URL("../sito/nomi.json", import.meta.url), "utf8")));
+  const citta = nomi.citta.map((c) => c[0]);
+  for (const nome of ["Torino", "Monaco di Baviera", "Lipsia", "Dubrovnik", "Heraklion"]) assert.ok(citta.includes(nome), nome);
+  assert.ok(nomi.paesi.some((p) => p[0] === "Germania"));
+  const livelli = nomi.citta.map((c) => c[3]);
+  assert.deepEqual(livelli, [...livelli].sort((a, b) => a - b), "in ordine di importanza");
+  assert.equal(controllaNomi(null), null);
+  assert.equal(controllaNomi({ paesi: [] }), null);
 });

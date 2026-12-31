@@ -64,7 +64,7 @@ Serve solo Python, con file di orari finti creati al momento:
 
 ## Sito: `sito.test.mjs`
 
-Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js` e `sito/rete.js`, senza browser:
+Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete.js` e `sito/nomi.js`, senza browser:
 
 - ricerca in italiano e in inglese, per codice e per nome dell'aeroporto;
 - mete, somma dei voli e unione dei giorni;
@@ -77,6 +77,7 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js` e `sito/ret
 - collegamenti in un verso solo segnalati, e i casi veri Vienna-Venezia, Salisburgo-Venezia, Groningen-Guernsey;
 - treni sotto un giorno a settimana nascosti, e quanto spesso passano gli altri, scritto come per i voli;
 - aerei e treni in una lista sola, nome della tappa come città, ricerca e filtro per mezzo;
+- nomi sulla mappa: aumentano ingrandendo, non si sovrappongono, evitano le mete, restano al loro posto;
 - senza il file dei treni, o con un file rotto, restano i soli aerei;
 - changelog letto dal file vero, impostazioni salvate, rovinate o senza memoria;
 - il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.

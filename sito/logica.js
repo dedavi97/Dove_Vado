@@ -5,6 +5,10 @@ export const VERSIONE_FORMATO = 1;
 
 // I dati dicono "Turin" e "Milan": in italiano si mostra e si cerca "Torino" e "Milano".
 export const NOMI_ITALIANI = {
+  "Bremen": "Brema", "Dijon": "Digione", "Toulon": "Tolone", "Perpignan": "Perpignano", "Magdeburg": "Magdeburgo",
+  "Koblenz": "Coblenza", "Ulm": "Ulma", "Göttingen": "Gottinga", "Passau": "Passavia", "Flensburg": "Flensburgo", "Coburg": "Coburgo",
+  "Szczecin": "Stettino", "Lublin": "Lublino", "Odesa": "Odessa", "Pula": "Pola", "Constanta": "Constanța", "Larissa": "Larissa",
+  "Lárisa": "Larissa", "Sankt Gallen": "San Gallo", "Chur": "Coira", "Zug": "Zugo", "Solothurn": "Soletta", "Schwyz": "Svitto",
   "Amsterdam": "Amsterdam", "Athens": "Atene", "Barcelona": "Barcellona",
   "Basel, Switzerland/Mulhouse": "Basilea", "Belgrade": "Belgrado", "Brussels": "Bruxelles",
   "Bucharest": "Bucarest", "Chania": "La Canea", "Cologne": "Colonia", "Copenhagen": "Copenaghen",

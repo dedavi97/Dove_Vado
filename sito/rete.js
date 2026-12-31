@@ -291,7 +291,7 @@ export function puntiTratta(da, a, mezzo) {
 
 // Quanto spesso passa, per tutti e due i mezzi: "34 voli/sett" o "3 giorni/sett". I treni si contano a giorni.
 export function testoFrequenza(meta) {
-  if (meta.mezzo !== "treno") return meta.voliSett ? `${meta.voliSett} voli/sett` : "";
+  if (meta.mezzo !== "treno") return meta.voliSett ? `${meta.voliSett} ${meta.voliSett === 1 ? "volo" : "voli"}/sett` : "";
   const giorni = meta.giorniSu28 >= 26 ? 7 : Math.min(6, Math.round(meta.giorniSu28 / 4));
   return giorni === 1 ? "1 giorno/sett" : `${giorni} giorni/sett`;
 }

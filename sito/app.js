@@ -8,17 +8,20 @@ import {
   testoFrequenza, testoLuogo, togliTappa, trattaDaScegliere, trovaRitorni, veloceDaDire, VICINO_KM, VICINO_MASSIMO, VICINO_PASSO,
 } from "./rete.js";
 
+import { controllaNomi, scegliNomi } from "./nomi.js";
+
 const L = window.L;
 const FILE_DATI = "dati/dove_volo.json";
 const FILE_TRENI = "dati/treni.json";
 const FILE_MAPPA = "sito/mondo.json";
+const FILE_NOMI = "sito/nomi.json";
 const CENTRO_EUROPA = [50, 14];
 // Il mondo intero. Deve restare piu' grande di cio' che mostra un telefono allo zoom minimo:
 // se e' piu' piccolo, Leaflet ricentra la mappa sul mezzo di questi limiti e sposta l'inquadratura.
 const LIMITI_MAPPA = [[-85, -180], [85, 180]];
 const SCHEDE = ["giro", "impostazioni", "aiuto", "informazioni"];
 const CREDITI_MAPPA = [
-  { nome: "Natural Earth", url: "https://www.naturalearthdata.com/", licenza: "Pubblico dominio", ruolo: "confini sulla mappa" },
+  { nome: "Natural Earth", url: "https://www.naturalearthdata.com/", licenza: "Pubblico dominio", ruolo: "confini e nomi sulla mappa" },
   { nome: "Leaflet", url: "https://leafletjs.com/", licenza: "BSD-2", ruolo: "disegno della mappa" },
   { nome: "Material Symbols", url: "https://fonts.google.com/icons", licenza: "Apache 2.0", ruolo: "icone" },
 ];
@@ -43,7 +46,9 @@ const COLORI = {
   giro: colore("--testo"),
   sfondo: colore("--sfondo"),
   terra: colore("--terra"),
-  confine: colore("--bordo"),
+  confine: colore("--confine"),
+  nomePaese: colore("--nome-paese"),
+  nomeCitta: colore("--secondario"),
 };
 
 const PIEDI = "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4"
@@ -182,21 +187,114 @@ L.control.zoom({ position: "topright" }).addTo(mappa);
 // La tolleranza allarga la zona toccabile intorno ai punti piccoli.
 const disegno = L.canvas({ padding: 0.3, tolerance: 12 });
 
+// Dal basso: confini, nomi, poi archi e punti. I due strati sotto non ricevono tocchi, quindi non li bloccano.
+for (const [nome, altezza] of [["confini", 350], ["nomi", 360]]) {
+  mappa.createPane(nome).style.zIndex = altezza;
+  mappa.getPane(nome).style.pointerEvents = "none";
+}
+
 // Lo sfondo sono i confini dei paesi, salvati nel sito: nessun servizio esterno da cui dipendere.
 fetch(FILE_MAPPA)
   .then((r) => (r.ok ? r.json() : null))
   .then((confini) => {
     if (!confini) return;
     L.geoJSON(confini, {
-      renderer: disegno, // lo stesso dei punti: un secondo strato sopra bloccherebbe i tocchi
+      renderer: L.canvas({ pane: "confini", padding: 0.3 }),
       interactive: false,
       style: { color: COLORI.confine, weight: 1, fillColor: COLORI.terra, fillOpacity: 1 },
-    }).addTo(mappa).bringToBack();
+    }).addTo(mappa);
   })
   .catch(() => {});
 
+const CARATTERI = { paese: "600 11px Inter, system-ui, sans-serif", citta: "500 12px Inter, system-ui, sans-serif" };
+
+// I nomi si riscrivono quando la mappa si ferma: durante lo zoom spariscono, durante il trascinamento si muovono con lei.
+const LivelloNomi = L.Layer.extend({
+  onAdd() {
+    this._tela = L.DomUtil.create("canvas", "", this.getPane("nomi"));
+    this.ridisegna();
+  },
+  getEvents() {
+    return { moveend: this.ridisegna, resize: this.ridisegna, zoomstart: this.nascondi };
+  },
+  nascondi() {
+    this._tela.style.visibility = "hidden";
+  },
+  carica(nomi) {
+    this._nomi = nomi;
+    this.ridisegna();
+  },
+  ridisegna() {
+    if (!this._nomi || !this._map) return;
+    const { x: larghezza, y: altezza } = this._map.getSize();
+    const nitidezza = window.devicePixelRatio || 1;
+    const tela = this._tela;
+    tela.width = larghezza * nitidezza;
+    tela.height = altezza * nitidezza;
+    tela.style.width = `${larghezza}px`;
+    tela.style.height = `${altezza}px`;
+    tela.style.visibility = "";
+    L.DomUtil.setPosition(tela, this._map.containerPointToLayerPoint([0, 0]));
+    const penna = tela.getContext("2d");
+    penna.scale(nitidezza, nitidezza);
+    penna.textBaseline = "middle";
+    penna.lineJoin = "round";
+    penna.lineWidth = 3;
+    penna.strokeStyle = COLORI.terra;
+    const testo = (nome, tipo) => (tipo === "paese" ? nome.toUpperCase() : nome);
+    const usa = (tipo) => {
+      penna.font = CARATTERI[tipo];
+      penna.letterSpacing = tipo === "paese" ? "1px" : "0px";
+    };
+    const scelti = scegliNomi(this._nomi, {
+      zoom: this._map.getZoom(), larghezza, altezza,
+      proietta: (lat, lon) => this._map.latLngToContainerPoint([lat, lon]),
+      misura: (nome, tipo) => {
+        usa(tipo);
+        return penna.measureText(testo(nome, tipo)).width;
+      },
+      ...ingombri(),
+    });
+    for (const { tipo, nome, x, y, punto } of scelti) {
+      usa(tipo);
+      penna.fillStyle = tipo === "paese" ? COLORI.nomePaese : COLORI.nomeCitta;
+      penna.strokeText(testo(nome, tipo), x, y);
+      penna.fillText(testo(nome, tipo), x, y);
+      if (punto) penna.fillRect(punto.x - 1, punto.y - 1, 2, 2);
+    }
+  },
+});
+
+// Cosa c'e' gia' sulla mappa: i punti delle mete, che i nomi evitano se possono, ed etichette e legenda, dove non vanno mai.
+function ingombri() {
+  const punti = [];
+  const vietati = [];
+  const origine = mappa.getContainer().getBoundingClientRect();
+  const vieta = (elemento) => {
+    const { left, top, right, bottom } = elemento.getBoundingClientRect();
+    vietati.push([left - origine.left, top - origine.top, right - origine.left, bottom - origine.top]);
+  };
+  if (!pagina.legenda.hidden) vieta(pagina.legenda);
+  livelloPunti.eachLayer((segno) => {
+    if (segno instanceof L.CircleMarker) {
+      const { x, y } = mappa.latLngToContainerPoint(segno.getLatLng());
+      const raggio = segno.getRadius();
+      punti.push([x - raggio, y - raggio, x + raggio, y + raggio]);
+    } else if (segno.getElement?.()) {
+      vieta(segno.getElement());
+    }
+  });
+  return { punti, vietati };
+}
+
 const livelloArchi = L.layerGroup().addTo(mappa);
 const livelloPunti = L.layerGroup().addTo(mappa);
+const livelloNomi = new LivelloNomi().addTo(mappa);
+// Il carattere serve prima di misurare i nomi; se non arriva si usa quello di sistema.
+Promise.all([
+  fetch(FILE_NOMI).then((r) => (r.ok ? r.json() : null)),
+  document.fonts?.load(CARATTERI.citta).catch(() => {}),
+]).then(([nomi]) => livelloNomi.carica(controllaNomi(nomi))).catch(() => {}); // senza nomi la mappa funziona lo stesso
 
 // Sulla mappa gli aerei sono tondi e i treni quadrati, come le loro icone: si distinguono anche senza i colori.
 const Quadrato = L.CircleMarker.extend({
@@ -244,6 +342,7 @@ function disegnaPartenze() {
     }, () => iniziaGiro(posto.id, false)).bindTooltip(testoLuogo(posto), { className: "etichetta" })
       .addTo(livelloPunti);
   }
+  livelloNomi.ridisegna();
 }
 
 function disegnaMete(visibili) {
@@ -363,6 +462,7 @@ function disegnaRotte(adatta) {
   if (scelta) etichettaFissa(scelta, testoMeta(scelta)).addTo(livelloPunti);
 
   if (adatta) inquadra(mostrate);
+  livelloNomi.ridisegna(); // anche se la mappa non si muove, i punti sono cambiati
 }
 
 function inquadra(mostrate) {

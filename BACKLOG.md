@@ -27,6 +27,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 45 | 2026-12-31 | Sito | Funzione | Chiuso in 0.7.0-treni.16 | M | Filtro "Ultima tappa": solo mete da cui poi c'è un diretto per casa o vicino, al posto del gruppo "Con una tappa in mezzo". Richiesta di Davide. |
 | 44 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.15 | P | Barra di scorrimento sottile. Richiesta di Davide. |
 | 43 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.14 | P | Ritorni con una tappa leggibili a colpo d'occhio, in lista e sulla mappa. Richiesta di Davide. |
 | 21 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.13 | M | Tappa 5, "Torna a casa" con quattro gruppi: volo diretto, treno diretto, vicino a casa, con una tappa in mezzo. |

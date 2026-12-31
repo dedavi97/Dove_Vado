@@ -235,8 +235,6 @@ a { color: var(--testo); }
 .linea { position: relative; display: block; flex: none; width: 18px; height: 0; border-top: 2px solid var(--attiva); }
 .linea-treno { border-top-color: var(--treno); }
 .linea-attiva::after, .linea-treno::after { position: absolute; top: -5px; left: 5px; width: 8px; height: 8px; background: var(--treno); content: ""; }
-.linea-tappa { border-top: 1px solid var(--ritorno); }
-.linea-tappa::after { position: absolute; top: -5px; left: 4px; box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--ritorno); border-radius: 50%; background: var(--attiva); content: ""; }
 .linea-chiara { border-top-color: transparent; }
 .linea-chiara::before, .linea-chiara::after { position: absolute; top: -5px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--attiva-chiaro); content: ""; }
 .linea-chiara::after { left: 11px; border-radius: 0; background: var(--treno-chiaro); }
@@ -478,7 +476,7 @@ a { color: var(--testo); }
 .meta[aria-expanded="true"] { background: var(--bordo); }
 .segno { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--secondario); }
 .segno .codice { font-size: 11px; }
-.meta.stagionale .icona { color: var(--stagionale); }
+.meta.stagionale .segno .icona { color: var(--stagionale); }
 .meta.stagionale .tessera { background: rgb(242 163 58 / 0.16); }
 .meta-nome { font-weight: 500; }
 .meta-paese { color: var(--secondario); font-weight: 400; }
@@ -512,10 +510,8 @@ a { color: var(--testo); }
 .gruppo-vuoto h3 { font-size: 13px; }
 .gruppo-vuoto { padding: 8px 12px; }
 
-/* Un ritorno con una tappa: una linea con i colori dei mezzi, il cambio in mezzo e casa in fondo */
-.meta-tappa { display: block; }
-.tappa-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.tappa-tempo { flex: none; font-size: 14px; font-weight: 600; }
+/* L'ultima tappa e il ritorno: una linea con i colori dei mezzi, la meta in mezzo e casa in fondo */
+.poi-casa { grid-column: 1 / -1; margin-top: 6px; }
 .striscia { display: flex; align-items: center; margin-top: 8px; }
 .striscia-punto { flex: none; width: 10px; height: 10px; border: 2px solid var(--testo); border-radius: 50%; }
 .striscia-casa { border-color: var(--ritorno); background: var(--ritorno); }
@@ -527,12 +523,37 @@ a { color: var(--testo); }
 .striscia-targhetta { display: flex; flex: none; align-items: center; gap: 3px; padding: 0 4px; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .striscia-targhetta .icona { width: 15px; height: 15px; color: inherit; }
 .striscia-nomi { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; margin-top: 3px; color: var(--secondario); font-size: 12px; }
-.striscia-cambio .icona, .meta-cammino .icona { width: 14px; height: 14px; vertical-align: -2px; }
+.striscia-meta { color: var(--testo); text-align: center; }
+.meta-cammino .icona { width: 14px; height: 14px; vertical-align: -2px; }
 .striscia-arrivo { color: var(--ritorno); font-weight: 500; text-align: right; }
-.tratta-dettaglio { display: grid; grid-template-columns: 32px 1fr; gap: 8px; margin-top: 10px; }
-.tratta-capi { display: block; font-size: 13px; font-weight: 500; }
-.meta-cammino { margin-left: 40px; }
-.mostra-altri { flex: 1; min-height: var(--tocco); border: 0; background: none; color: var(--ritorno); font-weight: 500; cursor: pointer; }
+.meta-casa { display: flex; flex-wrap: wrap; grid-column: 2 / -1; gap: 0 10px; margin-top: 4px; color: var(--ritorno); font-size: 13px; }
+.meta-casa strong { font-weight: 500; }
+.meta-casa .pezzo { white-space: nowrap; }
+.meta-casa .icona { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; color: inherit; }
+.ritorno-avvertenza { grid-column: 2 / -1; }
+.gruppo .azione { margin-top: 8px; }
+
+/* Verde come i ritorni: accende il filtro delle mete da cui poi si torna */
+.ultima-tappa {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: calc(100% - 24px);
+  min-height: var(--tocco);
+  margin: 0 12px 10px;
+  padding: 6px 12px;
+  border: 1px solid var(--bordo);
+  border-radius: 10px;
+  background: none;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.ultima-tappa strong { font-weight: 600; }
+.ultima-tappa .icona { width: 20px; height: 20px; color: var(--ritorno); }
+.ultima-tappa-casa { display: block; color: var(--secondario); font-size: 12px; }
+.ultima-tappa[aria-pressed="true"] { border-color: var(--ritorno); background: rgb(61 214 140 / 0.12); }
 
 .riepilogo { padding: 0 12px 12px; }
 .riepilogo-totale {

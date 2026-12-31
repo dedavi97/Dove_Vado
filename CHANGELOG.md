@@ -2,6 +2,14 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.16 · 31 dicembre 2026
+
+Versione di prova: scegliere l'ultima tappa sapendo che da lì si torna.
+
+- Nuovo pulsante "Ultima tappa" sopra la lista: restano solo le mete da cui poi c'è un collegamento diretto per casa, o vicino a casa. L'ordine è quello di sempre, non dal più rapido.
+- Sotto a ogni meta c'è scritto come si torna. Toccandola vedi il ritorno in verde sulla mappa.
+- "Torna a casa" è più semplice: volo diretto, treno diretto, vicino a casa. Se vuoi passare ancora da un posto, un pulsante ti porta alla lista con il filtro già acceso.
+
 ## 0.7.0-treni.15 · 31 dicembre 2026
 
 Versione di prova: più spazio nel pannello.

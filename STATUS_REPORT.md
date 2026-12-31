@@ -28,7 +28,7 @@ Aggiornato il 29 dicembre 2026.
 
 ## Treni (ramo `feature/treni`)
 
-**Versione di prova:** 0.7.0-treni.15, solo sul ramo. Il sito pubblico non è toccato da questo lavoro.
+**Versione di prova:** 0.7.0-treni.16, solo sul ramo. Il sito pubblico non è toccato da questo lavoro.
 
 | Tappa | Stato |
 |---|---|
@@ -37,7 +37,7 @@ Aggiornato il 29 dicembre 2026.
 | 3 · Scanner treni | Fatta: 2.456 luoghi, 57.503 collegamenti diretti, 47 fonti, 0,6 MB compressi |
 | 4 · Selettore Aereo / Treno | Fatta, provata da Davide. Corretti i problemi segnalati nella 0.7.0-treni.4 |
 | 4 bis · Viaggio al centro | Fatto il pannello nuovo (0.7.0-treni.6), con le correzioni di Davide nella 0.7.0-treni.7. Statistiche del viaggio nella 0.7.0-treni.12 |
-| 5 · Torna a casa | Fatta (0.7.0-treni.13). Percorsi resi più leggibili su richiesta di Davide nella 0.7.0-treni.14, da provare |
+| 5 · Torna a casa | Fatta (0.7.0-treni.13). Nella 0.7.0-treni.16 la tappa in mezzo è diventata il filtro "Ultima tappa", come chiesto da Davide. Da provare |
 | 6 · Rifiniture | Da fare |
 
 **Cosa serve da Davide:** provare il pannello nuovo su PC e telefono. Provare "Torna a casa". Poi viene la Tappa 6, le rifiniture prima di pubblicare i treni.

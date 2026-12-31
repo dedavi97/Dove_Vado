@@ -384,31 +384,39 @@ function disegnaRitorni({ dentro, fuori, conTappa }) {
       color: COLORI.ritorno, weight: 1.5, fillColor: COLORI.ritorno, fillOpacity: 0.1,
     }).addTo(livelloArchi);
   }
+  // I posti che non portano a casa restano come punti spenti, senza linea: le linee sono solo ritorni veri.
   const passaggi = new Map(conTappa.map((ritorno) => [ritorno.prima.chiave, ritorno]));
+  const inVista = new Set(primiConTappa().map(({ chiave }) => chiave));
+  const unoScelto = Boolean(stato.selezionata);
   for (const meta of fuori) {
-    const passaggio = passaggi.get(meta.chiave); // da li' si torna a casa: colore pieno, e si puo' scegliere
-    const scelto = passaggio && passaggio.chiave === stato.selezionata;
-    L.polyline(puntiTratta(luogo(meta.da), meta, meta.mezzo), {
-      renderer: disegno, interactive: false, color: scelto ? COLORI.ritorno : COLORI.punto, weight: scelto ? 3 : 1, opacity: scelto ? 1 : 0.2,
-      dashArray: meta.stato === "attiva" ? null : "4 6",
-    }).addTo(livelloArchi);
-    if (scelto) {
-      L.polyline(puntiTratta(luogo(passaggio.poi.da), passaggio.poi, passaggio.poi.mezzo), {
-        renderer: disegno, interactive: false, color: COLORI.ritorno, weight: 3, opacity: 1,
-        dashArray: passaggio.poi.stato === "attiva" ? null : "4 6",
-      }).addTo(livelloArchi);
+    const ritorno = passaggi.get(meta.chiave);
+    if (!ritorno) {
+      segnaposto(meta, meta.mezzo, { radius: 2.5, stroke: false, fillColor: coloreChiaro(meta.mezzo), fillOpacity: 0.35 })
+        .bindTooltip(testoMeta(meta), { className: "etichetta" }).addTo(livelloPunti);
+      continue;
     }
-    const punto = passaggio
-      ? puntoCliccabile(meta, meta.mezzo, {
-        radius: scelto ? 6 : 4, stroke: false, fillColor: coloreMeta(meta), fillOpacity: 1,
-      }, () => scegliRitorno(passaggio.prima, passaggio.poi))
-      : segnaposto(meta, meta.mezzo, { radius: 3, stroke: false, fillColor: coloreChiaro(meta.mezzo), fillOpacity: 0.45 });
-    punto.bindTooltip(testoMeta(meta), { className: "etichetta" }).addTo(livelloPunti);
+    const scelto = ritorno.chiave === stato.selezionata;
+    const conLinea = scelto || inVista.has(ritorno.chiave);
+    if (conLinea) {
+      for (const tratta of [ritorno.prima, ritorno.poi]) {
+        const da = luogo(tratta.da);
+        const punti = puntiTratta(da, tratta, tratta.mezzo);
+        L.polyline(punti, {
+          renderer: disegno, interactive: false, color: COLORI.ritorno, weight: scelto ? 4 : 1.5, opacity: scelto ? 1 : unoScelto ? 0.15 : 0.5,
+          dashArray: tratta.stato === "attiva" ? null : "4 6",
+        }).addTo(livelloArchi);
+        if (scelto) iconaTratta(punti, da, tratta, tratta.mezzo, "icona-mappa-ritorno");
+      }
+    }
+    puntoCliccabile(meta, meta.mezzo, {
+      radius: scelto ? 8 : conLinea ? 6 : 4, stroke: conLinea, color: COLORI.ritorno, weight: 2, fillColor: coloreMeta(meta), fillOpacity: 1,
+    }, () => scegliRitorno(ritorno.prima, ritorno.poi))
+      .bindTooltip(testoMeta(meta), { className: "etichetta" }).addTo(livelloPunti);
   }
   for (const meta of dentro) {
     const scelta = meta.chiave === stato.selezionata;
     L.polyline(puntiTratta(luogo(meta.da), meta, meta.mezzo), {
-      renderer: disegno, interactive: false, color: COLORI.ritorno, weight: scelta ? 3 : 2, opacity: 0.9,
+      renderer: disegno, interactive: false, color: COLORI.ritorno, weight: scelta ? 4 : 2.5, opacity: scelta || !unoScelto ? 1 : 0.25,
       dashArray: meta.stato === "attiva" ? null : "4 6",
     }).addTo(livelloArchi);
     puntoCliccabile(meta, meta.mezzo, {
@@ -417,6 +425,14 @@ function disegnaRitorni({ dentro, fuori, conTappa }) {
       .bindTooltip(testoMeta(meta), { className: "etichetta" })
       .addTo(livelloPunti);
   }
+}
+
+function iconaTratta(punti, da, a, mezzo, classe = "") {
+  const centro = punti.length > 2 ? punti[Math.floor(punti.length / 2)] : [(da.lat + a.lat) / 2, (da.lon + a.lon) / 2];
+  L.marker(centro, {
+    interactive: false, keyboard: false,
+    icon: L.divIcon({ className: `icona-mappa icona-mappa-${mezzo} ${classe}`.trim(), html: codiceIcona(mezzo), iconSize: [22, 22] }),
+  }).addTo(livelloPunti);
 }
 
 // Il giro va disegnato per ultimo: bianco e spesso, sopra alle linee delle mete. In mezzo a ogni tratta c'e' l'icona del mezzo.
@@ -430,11 +446,7 @@ function disegnaGiro() {
     if (prima !== da) linea(puntiTratta(prima, da, "treno"), 1, 0.7); // lo spostamento per conto proprio
     const punti = puntiTratta(da, a, tappa.mezzo);
     linea(punti, 3, 1);
-    const centro = punti.length > 2 ? punti[Math.floor(punti.length / 2)] : [(da.lat + a.lat) / 2, (da.lon + a.lon) / 2];
-    L.marker(centro, {
-      interactive: false, keyboard: false,
-      icon: L.divIcon({ className: `icona-mappa icona-mappa-${tappa.mezzo}`, html: codiceIcona(tappa.mezzo), iconSize: [22, 22] }),
-    }).addTo(livelloPunti);
+    iconaTratta(punti, da, a, tappa.mezzo);
   });
   const visti = new Set();
   stato.tappe.forEach(({ id }, i) => {
@@ -473,7 +485,8 @@ function disegnaRotte(adatta) {
     disegnaMete(mostrate);
   } else if (stato.fase === "ritorno") {
     const ritorni = ritorniAttuali();
-    mostrate = [...ritorni.dentro, ...ritorni.conTappa.map((x) => ({ ...x.prima, chiave: x.chiave, passaggio: true }))];
+    const inVista = new Set(primiConTappa().map(({ chiave }) => chiave));
+    mostrate = [...ritorni.dentro, ...ritorni.conTappa.map((x) => ({ ...x.prima, chiave: x.chiave, passaggio: !inVista.has(x.chiave) }))];
     disegnaRitorni(ritorni);
   }
   disegnaGiro();
@@ -481,7 +494,7 @@ function disegnaRotte(adatta) {
   const scelta = mostrate.find((m) => m.chiave === stato.selezionata);
   if (scelta) etichettaFissa(scelta, testoMeta(scelta)).addTo(livelloPunti);
 
-  if (adatta) inquadra(mostrate.filter((m) => !m.passaggio)); // le tappe in mezzo sono ovunque: si inquadra casa
+  if (adatta) inquadra(mostrate.filter((m) => !m.passaggio)); // le tappe in mezzo sono ovunque: si inquadrano solo quelle con la linea
   livelloNomi.ridisegna(); // anche se la mappa non si muove, i punti sono cambiati
 }
 
@@ -760,6 +773,9 @@ const ritorniSelezionabili = ({ dentro, conTappa }) => [...dentro, ...conTappa];
 
 const PRIMI_CON_TAPPA = 8;
 
+// Sulla mappa hanno la linea solo i primi della lista, anche quando e' aperta tutta: con 166 non si leggerebbe piu' niente.
+const primiConTappa = () => ritorniAttuali().inLista.slice(0, PRIMI_CON_TAPPA);
+
 // Perche' un gruppo e' vuoto. Dove i dati mancano lo dice, invece di far credere che i treni non ci siano.
 function perCheSenzaRitorno(mezzo, casa) {
   if (!stato.da[mezzo]) return perCheNulla(stato.rete, ultimaTappa(), mezzo, stato.raggioVicino);
@@ -779,53 +795,92 @@ function titoloGruppo(nome, quanti, spiega) {
   return voce;
 }
 
-// Un ritorno con una tappa: due mezzi, dove si passa, dove si arriva, quanto si sta a bordo.
+// Un ritorno con una tappa si legge come una linea: da dove sono, dove cambio, dove arrivo.
+function striscia(ritorno, casa) {
+  const { prima, poi, km } = ritorno;
+  const segno = crea("span", "striscia");
+  for (const tratta of [prima, poi]) {
+    const pezzo = crea("span", `striscia-tratta striscia-${tratta.mezzo}${tratta.stato === "attiva" ? "" : " striscia-stagionale"}`);
+    const targhetta = crea("span", "striscia-targhetta");
+    targhetta.append(icona(tratta.mezzo), testoDurata(tratta.durata) || "?");
+    pezzo.append(targhetta);
+    segno.append(crea("span", "striscia-punto"), pezzo);
+  }
+  segno.append(crea("span", "striscia-punto striscia-casa"));
+
+  const nomi = crea("span", "striscia-nomi");
+  const cambio = crea("span", "striscia-cambio");
+  if (km) cambio.append(`${km} km `, icona("piedi"));
+  nomi.append(
+    crea("span", null, nomeTappa(luogo(ultimaTappa()))),
+    cambio,
+    crea("span", "striscia-arrivo", ritorno.aCasa ? casa : `${poi.citta}, a ${testoKm(ritorno.distanza)}`),
+  );
+  return [segno, nomi];
+}
+
+function trattaInDettaglio(tratta) {
+  const inTreno = tratta.mezzo === "treno";
+  const voce = crea("span", "tratta-dettaglio");
+  const testo = crea("span");
+  const capi = [tratta.da, tratta.id].map((id) => (inTreno ? nomeFermata(stato.rete, id) : id)).join(" > ");
+  testo.append(
+    crea("span", "tratta-capi", capi),
+    crea("span", "meta-dettagli", [nomiCompagnie(tratta, 3), testoFrequenza(tratta)].filter(Boolean).join(" · ")),
+  );
+  if (tratta.giorni) testo.append(pallini(tratta.giorni));
+  voce.append(tessera(tratta.mezzo), testo);
+  return voce;
+}
+
 function rigaConTappa(ritorno, casa) {
   const { prima, poi, km, minuti, chiave } = ritorno;
   const scelta = chiave === stato.selezionata;
-  const riga = crea("button", "meta ritorno-riga");
+  const riga = crea("button", "meta meta-tappa ritorno-riga");
   riga.type = "button";
   riga.dataset.chiave = chiave;
   riga.setAttribute("aria-expanded", String(scelta));
   riga.addEventListener("click", () => selezionaMeta(chiave));
-  const segno = crea("span", "segno segno-doppio");
-  segno.setAttribute("role", "img");
-  segno.setAttribute("aria-label", `in ${prima.mezzo}, poi in ${poi.mezzo}`);
-  segno.append(tessera(prima.mezzo), tessera(poi.mezzo));
 
-  const centro = crea("span");
+  const testa = crea("span", "tappa-testa");
   const nome = crea("span", "meta-nome", `Via ${nomeTappa(luogo(prima.id))}`);
   nome.append(crea("span", "meta-paese", ` · ${nomePaese(prima.paese)}`));
   const conTreni = prima.mezzo === "treno" || poi.mezzo === "treno";
-  centro.append(
-    nome,
-    crea("span", "meta-vicino", ritorno.aCasa ? `Torna a ${casa}` : `Arriva a ${poi.citta}, ${testoKm(ritorno.distanza)} da ${casa}`),
-    crea("span", "meta-dettagli", minuti ? `${conTreni ? "circa " : ""}${testoDurata(minuti)} a bordo, attesa esclusa` : "Durata non nota"),
-  );
-  if (km) {
-    const cammino = crea("span", "meta-dettagli meta-cammino", `${km} km `);
-    cammino.append(icona("piedi"), ` fino a ${poi.mezzo === "treno" ? nomeFermata(stato.rete, poi.da) : testoLuogo(luogo(poi.da))}`);
-    centro.append(cammino);
-  }
+  testa.append(nome, crea("span", "tappa-tempo", minuti ? `${conTreni ? "circa " : ""}${testoDurata(minuti)}` : "Durata non nota"));
+  riga.append(testa, crea("span", "nascosto", ` in ${prima.mezzo}, poi in ${poi.mezzo}. `), ...striscia(ritorno, casa));
   for (const tratta of [prima, poi]) {
     const avvertenza = testoStato(tratta);
-    if (avvertenza) centro.append(crea("span", "meta-avvertenza", `${tratta === prima ? "Prima" : "Seconda"} tratta ${avvertenza}`));
+    if (avvertenza) riga.append(crea("span", "meta-avvertenza", `${tratta === prima ? "Prima" : "Seconda"} tratta ${avvertenza}`));
   }
   if (scelta) {
-    for (const tratta of [prima, poi]) {
-      const inTreno = tratta.mezzo === "treno";
-      const capi = [tratta.da, tratta.id].map((id) => (inTreno ? nomeFermata(stato.rete, id) : id)).join(" > ");
-      centro.append(crea("span", "meta-dettagli", [capi, testoDurata(tratta.durata), nomiCompagnie(tratta, 3), testoFrequenza(tratta)].filter(Boolean).join(" · ")));
-      if (tratta.giorni) centro.append(pallini(tratta.giorni));
+    riga.append(trattaInDettaglio(prima));
+    if (km) {
+      const cammino = crea("span", "meta-dettagli meta-cammino", `${km} km `);
+      cammino.append(icona("piedi"), ` fino a ${poi.mezzo === "treno" ? nomeFermata(stato.rete, poi.da) : testoLuogo(luogo(poi.da))}`);
+      riga.append(cammino);
     }
+    riga.append(trattaInDettaglio(poi));
   }
-  riga.append(segno, centro);
   const azione = crea("button", "scegli", "Scegli");
   azione.type = "button";
   azione.setAttribute("aria-label", `Torna passando da ${nomeTappa(luogo(prima.id))}`);
   azione.addEventListener("click", () => scegliRitorno(prima, poi));
   const voce = crea("li", "riga-meta");
   voce.append(riga, azione);
+  return voce;
+}
+
+function voceMostraAltri(quanti) {
+  const bottone = crea("button", "mostra-altri", `Mostra altri ${quanti}`);
+  bottone.type = "button";
+  bottone.addEventListener("click", () => {
+    const { scrollTop } = pagina.scorrimento;
+    stato.tuttiConTappa = true;
+    disegnaPannello();
+    pagina.scorrimento.scrollTop = scrollTop;
+  });
+  const voce = crea("li", "riga-meta");
+  voce.append(bottone);
   return voce;
 }
 
@@ -844,29 +899,26 @@ function disegnaListaRitorni() {
     mostraNessunaPartenza();
     return;
   }
-  const gruppo = (nome, mete, vuoto) => [titoloGruppo(nome, mete.length, mete.length ? "" : vuoto), ...mete.map((meta) => rigaMeta(meta, casa))];
-  const visti = stato.tuttiConTappa ? inLista : inLista.slice(0, PRIMI_CON_TAPPA);
-  const voci = [];
-  if (mezzo !== "treno") voci.push(...gruppo("Volo diretto", aereo, perCheSenzaRitorno("aereo", casa)));
-  if (mezzo !== "aereo" && stato.rete.treni) voci.push(...gruppo("Treno diretto", treno, perCheSenzaRitorno("treno", casa)));
-  voci.push(...gruppo("Vicino a casa", vicino, `Nessun collegamento diretto entro ${stato.raggio} km: prova ad allargare il raggio.`));
-  voci.push(
-    titoloGruppo("Con una tappa in mezzo", inLista.length, inLista.length
-      ? "Due collegamenti diretti. La coincidenza è da verificare: gli orari non li abbiamo, e può servire una notte."
-      : "Nessun posto da cui ripartire verso casa: prova ad allargare il raggio."),
-    ...visti.map((ritorno) => rigaConTappa(ritorno, casa)),
-  );
-  pagina.lista.replaceChildren(...voci);
+  const visti = stato.tuttiConTappa ? inLista : primiConTappa();
   const altri = inLista.length - visti.length;
-  mostraVuoto("", altri ? [{
-    nome: `Mostra altri ${altri}`,
-    azione: () => {
-      const { scrollTop } = pagina.scorrimento;
-      stato.tuttiConTappa = true;
-      disegnaPannello();
-      pagina.scorrimento.scrollTop = scrollTop;
-    },
-  }] : []);
+  const diretti = (mete) => mete.map((meta) => rigaMeta(meta, casa));
+  const gruppi = [
+    mezzo !== "treno" && ["Volo diretto", aereo.length, "", perCheSenzaRitorno("aereo", casa), () => diretti(aereo)],
+    mezzo !== "aereo" && stato.rete.treni && ["Treno diretto", treno.length, "", perCheSenzaRitorno("treno", casa), () => diretti(treno)],
+    ["Vicino a casa", vicino.length, "", `Nessun collegamento diretto entro ${stato.raggio} km: prova ad allargare il raggio.`, () => diretti(vicino)],
+    ["Con una tappa in mezzo", inLista.length,
+      "Il tempo è solo a bordo. La coincidenza è da verificare: gli orari non li abbiamo, e può servire una notte.",
+      "Nessun posto da cui ripartire verso casa: prova ad allargare il raggio.",
+      () => [...visti.map((ritorno) => rigaConTappa(ritorno, casa)), ...(altri ? [voceMostraAltri(altri)] : [])]],
+  ].filter(Boolean);
+  // Prima come si torna davvero, in fondo i gruppi vuoti con il motivo.
+  const pieni = gruppi.filter(([, quanti]) => quanti);
+  const vuoti = gruppi.filter(([, quanti]) => !quanti);
+  pagina.lista.replaceChildren(
+    ...pieni.flatMap(([nome, quanti, spiega, , righe]) => [titoloGruppo(nome, quanti, spiega), ...righe()]),
+    ...vuoti.map(([nome, , , motivo]) => titoloGruppo(nome, 0, motivo)),
+  );
+  mostraVuoto("");
 }
 
 // L'itinerario: una citta' sotto l'altra, e in mezzo come ci si arriva.

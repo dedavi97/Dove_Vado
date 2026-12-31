@@ -27,6 +27,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 43 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.14 | P | Ritorni con una tappa leggibili a colpo d'occhio, in lista e sulla mappa. Richiesta di Davide. |
 | 21 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.13 | M | Tappa 5, "Torna a casa" con quattro gruppi: volo diretto, treno diretto, vicino a casa, con una tappa in mezzo. |
 | 17 | 2026-11-01 | Sito | Funzione | Chiuso in 0.7.0-treni.13 | M | Ritorno con una tappa in mezzo: i posti raggiungibili dall'ultima tappa che hanno un collegamento diretto verso casa o entro il raggio, in aereo e in treno. Richiesta di Davide. |
 | 33 | 2026-12-29 | Sito | Funzione | Chiuso in 0.7.0-treni.12 | M | Statistiche del viaggio nel riepilogo: tempo e km per mezzo, paesi, città, tratta più lunga e più rara, spostamenti. Richiesta di Davide. |

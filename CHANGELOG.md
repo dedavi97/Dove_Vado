@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.14 · 31 dicembre 2026
+
+Versione di prova: i ritorni con una tappa si capiscono a colpo d'occhio.
+
+- In lista ogni ritorno con una tappa è una linea: da dove sei, dove cambi, casa. Su ogni metà ci sono il mezzo e la durata, in azzurro l'aereo e in rosa il treno.
+- Sulla mappa i primi otto ritorni della lista sono disegnati per intero, in verde, fino a casa. Tocca una riga qualsiasi: quel percorso si accende e gli altri si attenuano.
+- Sono sparite le linee grigie verso i posti che non portano a casa: resta solo un punto spento.
+- I gruppi senza risultati sono in fondo, e "Mostra altri" sta sotto alla lista.
+
 ## 0.7.0-treni.13 · 31 dicembre 2026
 
 Versione di prova: "Torna a casa" completo.

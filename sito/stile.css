@@ -203,6 +203,7 @@ a { color: var(--testo); }
   background: var(--sfondo);
 }
 .icona-mappa-treno { border-radius: 6px; }
+.icona-mappa-ritorno { border-color: var(--ritorno); }
 .icona-mappa .icona { width: 14px; height: 14px; }
 
 .legenda {
@@ -224,17 +225,17 @@ a { color: var(--testo); }
 .linea { position: relative; display: block; flex: none; width: 18px; height: 0; border-top: 2px solid var(--attiva); }
 .linea-treno { border-top-color: var(--treno); }
 .linea-attiva::after, .linea-treno::after { position: absolute; top: -5px; left: 5px; width: 8px; height: 8px; background: var(--treno); content: ""; }
-.linea-tappa { border-top-color: var(--secondario); }
-.linea-tappa::before, .linea-tappa::after { position: absolute; top: -5px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--attiva); content: ""; }
-.linea-tappa::after { left: 11px; border-radius: 0; background: var(--treno); }
+.linea-tappa { border-top: 1px solid var(--ritorno); }
+.linea-tappa::after { position: absolute; top: -5px; left: 4px; box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--ritorno); border-radius: 50%; background: var(--attiva); content: ""; }
 .linea-chiara { border-top-color: transparent; }
 .linea-chiara::before, .linea-chiara::after { position: absolute; top: -5px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--attiva-chiaro); content: ""; }
 .linea-chiara::after { left: 11px; border-radius: 0; background: var(--treno-chiaro); }
 .linea-attiva::after { border-radius: 50%; background: var(--attiva); }
 .linea-stagionale { border-top: 2px dashed var(--stagionale); }
 .linea-giro { border-top: 3px solid var(--testo); }
-.linea-dentro { border-top-color: var(--ritorno); }
-.linea-fuori { border-top-color: var(--secondario); }
+.linea-dentro { border-top: 3px solid var(--ritorno); }
+.linea-fuori { border-top-color: transparent; }
+.linea-fuori::after { position: absolute; top: -3px; left: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--attiva-chiaro); opacity: 0.5; content: ""; }
 
 /* Pannello in basso, trascinabile */
 .pannello {
@@ -498,9 +499,30 @@ a { color: var(--testo); }
 .gruppo h3 { margin: 0; font-size: 14px; font-weight: 600; }
 .gruppo p { margin: 2px 0 0; color: var(--secondario); font-size: 13px; }
 .gruppo-vuoto h3 { color: var(--secondario); }
-.segno-doppio .tessera { width: 26px; height: 26px; }
-.segno-doppio .icona { width: 15px; height: 15px; }
-.meta-cammino .icona { width: 14px; height: 14px; vertical-align: -2px; }
+.gruppo-vuoto h3 { font-size: 13px; }
+.gruppo-vuoto { padding: 8px 12px; }
+
+/* Un ritorno con una tappa: una linea con i colori dei mezzi, il cambio in mezzo e casa in fondo */
+.meta-tappa { display: block; }
+.tappa-testa { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.tappa-tempo { flex: none; font-size: 14px; font-weight: 600; }
+.striscia { display: flex; align-items: center; margin-top: 8px; }
+.striscia-punto { flex: none; width: 10px; height: 10px; border: 2px solid var(--testo); border-radius: 50%; }
+.striscia-casa { border-color: var(--ritorno); background: var(--ritorno); }
+.striscia-tratta { display: flex; flex: 1; align-items: center; min-width: 0; color: var(--attiva); }
+.striscia-treno { color: var(--treno); }
+.striscia-stagionale { color: var(--stagionale); }
+.striscia-tratta::before, .striscia-tratta::after { flex: 1; min-width: 4px; border-top: 2px solid currentColor; content: ""; }
+.striscia-stagionale::before, .striscia-stagionale::after { border-top-style: dashed; }
+.striscia-targhetta { display: flex; flex: none; align-items: center; gap: 3px; padding: 0 4px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.striscia-targhetta .icona { width: 15px; height: 15px; color: inherit; }
+.striscia-nomi { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; margin-top: 3px; color: var(--secondario); font-size: 12px; }
+.striscia-cambio .icona, .meta-cammino .icona { width: 14px; height: 14px; vertical-align: -2px; }
+.striscia-arrivo { color: var(--ritorno); font-weight: 500; text-align: right; }
+.tratta-dettaglio { display: grid; grid-template-columns: 32px 1fr; gap: 8px; margin-top: 10px; }
+.tratta-capi { display: block; font-size: 13px; font-weight: 500; }
+.meta-cammino { margin-left: 40px; }
+.mostra-altri { flex: 1; min-height: var(--tocco); border: 0; background: none; color: var(--ritorno); font-weight: 500; cursor: pointer; }
 
 .riepilogo { padding: 0 12px 12px; }
 .riepilogo-totale {

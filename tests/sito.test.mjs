@@ -989,3 +989,62 @@ test("autobus, dati veri: luoghi uniti ai treni, Tallinn-Riga, e la soglia dimez
   assert.ok(ritorni.size > 50);
   assert.ok(performance.now() - inizio < 1500, "deve restare svelto anche con migliaia di posti");
 });
+
+// ---------------------------------------------------------------- traghetti
+
+// Da Zurigo per finta: un porto suo (p-porto) senza abitanti, una linea estiva e una senza giorni.
+const TRAGHETTI = {
+  ...TRENI, tipo: "dove_volo_traghetti", aziende: ["Moby"], copertura: { IT: "parziale", ES: "assente" },
+  citta: { g1: TRENI.citta.g1, g4: TRENI.citta.g4, "p-porto": { nome: "Porto finto", paese: "IT", lat: 44.7, lon: 8.03, abitanti: null } },
+  mete: {
+    g1: [["g4", 600, 600, 280, [0], [0], null, 1], ["p-porto", 120, 120, 150, [0], [0], null, 0]],
+    g4: [["g1", 600, 600, 280, [0], [0], null, 1]],
+    "p-porto": [["g1", 120, 120, 150, [0], [0], 28, 0]],
+  },
+};
+const conNavi = () => creaRete(MISTI, { treno: TRENI, traghetto: TRAGHETTI }, 4, 50000);
+
+test("traghetti: i porti sono luoghi, e quelli piccoli non si nascondono", () => {
+  const rete = conNavi();
+  assert.deepEqual(rete.mezzi, ["aereo", "treno", "traghetto"]);
+  assert.equal(rete.luoghi["p-porto"].nome, "Porto finto");
+  const mete = meteDaLuogo(rete, "g1", "traghetto");
+  assert.deepEqual(mete.map((m) => [m.id, m.piccola, m.stato]).sort(), [["g4", false, "stagionale"], ["p-porto", false, "attiva"]]);
+  assert.equal(testoStato(mete.find((m) => m.id === "g4")), "stagionale, di solito d'estate");
+  assert.equal(testoFrequenza(mete[0]), "");
+});
+
+test("traghetti: le linee estive seguono il filtro Stagionali e la durata massima", () => {
+  const mete = meteDaLuogo(conNavi(), "g1", "traghetto");
+  const visti = (filtri) => filtraMete(mete, { ...FILTRI, ...filtri }).map((m) => m.id).sort();
+  assert.deepEqual(visti(), ["g4", "p-porto"]);
+  assert.deepEqual(visti({ stagionali: false }), ["p-porto"]);
+  assert.deepEqual(visti({ attive: false }), ["g4", "p-porto"], "'Voli attivi' riguarda solo i voli");
+  assert.deepEqual(visti({ durata: 4 }), ["p-porto"]);
+});
+
+test("traghetti: un ritorno solo estivo vale meno di uno che c'e' adesso", () => {
+  const rete = creaRete(MISTI, { traghetto: TRAGHETTI });
+  const poi = (partenza, ultima, meta) => portanoACasa(rete, { ultima, da: { traghetto: ultima }, partenza, mete: [{ id: meta }], raggio: 0 }).get(meta)?.poi;
+  assert.equal(poi("g1", "p-porto", "g4").stato, "stagionale");
+  assert.equal(poi("g1", "g4", "p-porto").stato, "attiva");
+});
+
+test("traghetti: lontano dal mare lo dice, e la linea non copre l'aereo", () => {
+  const rete = conNavi();
+  assert.match(perCheNulla(rete, "MAD", "traghetto", 50), /non ci sono porti/);
+  const { g1, g4 } = rete.luoghi;
+  assert.notDeepEqual(puntiTratta(g1, g4, "traghetto")[6], puntiTratta(g1, g4, "aereo")[12]);
+});
+
+test("traghetti, dati veri: Helsinki-Tallinn, le stesse citta' degli altri mezzi, e Malpensa senza porti", () => {
+  const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}.json`, import.meta.url), "utf8"));
+  const file = Object.fromEntries([["treno", "treni"], ["autobus", "autobus"], ["traghetto", "traghetti"]].map(([m, n]) => [m, controllaTerra(leggi(n), m)]));
+  const rete = creaRete(leggi("dove_volo"), file, 4, 50000);
+  const citta = (nome) => cercaLuoghi(rete, nome, 8, true).find((l) => l.tipo === "citta" && l.nome === nome).id;
+  assert.ok(trattaDiretta(rete, citta("Helsinki"), citta("Tallinn"), "traghetto"));
+  assert.deepEqual(terraDa(rete, citta("Tallinn")), ["treno", "autobus", "traghetto"]);
+  assert.ok(trattaDiretta(rete, citta("Pireo"), "JTR", "traghetto"), "Santorini e' il suo aeroporto");
+  assert.equal(puntiDiPartenza(rete, "MXP", "traghetto").scelto, null);
+  assert.ok(puntiDiPartenza(rete, "GOA", "traghetto").scelto.luogo.nome === "Genova");
+});

@@ -1,14 +1,14 @@
 # Dove_Volo
 
-Un sito per costruire viaggi in più tappe con **voli, treni e autobus diretti in Europa**: parti da A, voli a B, poi a C, poi torni ad A o a un aeroporto vicino. È il fratello di [Dove_Arrivo](https://github.com/dedavi97/Dove_Arrivo), che fa lo stesso con i treni regionali italiani.
+Un sito per costruire viaggi in più tappe con **voli, treni, autobus e traghetti diretti in Europa**: parti da A, voli a B, poi a C, poi torni ad A o a un aeroporto vicino. È il fratello di [Dove_Arrivo](https://github.com/dedavi97/Dove_Arrivo), che fa lo stesso con i treni regionali italiani.
 
 **Il sito:** [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/)
 
-**Stato:** versione 0.8.0. Si sceglie una partenza, si aggiungono tappe in aereo, treno o autobus diretto e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
+**Stato:** versione 0.9.0-traghetti.2. Si sceglie una partenza, si aggiungono tappe in aereo, treno, autobus o traghetto diretto e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
 
 ## Come funziona
 
-Un programma Python sul PC raccoglie i dati in tre file JSON: voli, treni e autobus. Il sito è statico: legge quei file, senza server e senza account.
+Un programma Python sul PC raccoglie i dati in quattro file JSON: voli, treni, autobus e traghetti. Il sito è statico: legge quei file, senza server e senza account.
 
 ## Aprire il sito sul PC
 
@@ -22,6 +22,7 @@ Serve Python 3, senza installare altro. Avvia `Apri_Sito.bat`: il sito si apre n
 | Aeroporti | [OurAirports](https://ourairports.com/data/) | Pubblico dominio |
 | Treni | 47 orari pubblici, elencati con licenza in `scanner/treni/fonti.json`; molti attraverso [Transitous](https://transitous.org/sources/) | Diversa per ogni fonte |
 | Autobus | 69 orari pubblici, elencati con licenza in `scanner/autobus/fonti.json`, più le linee internazionali di Lux Express da Wikipedia | Diversa per ogni fonte |
+| Traghetti | 13 orari pubblici, elencati con licenza in `scanner/traghetti/fonti.json`, più le rotte segnate su [OpenStreetMap](https://www.openstreetmap.org/copyright) | Diversa per ogni fonte; OpenStreetMap ODbL |
 | Posizione delle città | [GeoNames](https://www.geonames.org/) | CC BY 4.0 |
 | Sfondo della mappa | [Natural Earth](https://www.naturalearthdata.com/), disegnato con [Leaflet](https://leafletjs.com/) | Pubblico dominio; Leaflet BSD-2 |
 | Rotte stagionali e annunciate | Pagine degli aeroporti su [Wikipedia](https://en.wikipedia.org/) | CC BY-SA |
@@ -30,7 +31,7 @@ Dove_Volo è un progetto personale, aperto e gratuito. Scarica solo file pubblic
 
 ## Aggiornare i dati
 
-Serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Prima chiede anche se aggiornare i treni: la prima volta scarica circa 1,3 GB, poi solo i file cambiati. Se rispondi `S` pubblica solo `dati/dove_volo.json` e, se li hai aggiornati, i treni in `dati/treni.json`; con qualsiasi altra risposta non cambia nulla.
+Serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Prima chiede anche se aggiornare treni, autobus e traghetti: la prima volta scarica quasi 2 GB, poi solo i file cambiati. Se rispondi `S` pubblica solo i file dati che hai aggiornato, nella cartella `dati`; con qualsiasi altra risposta non cambia nulla.
 
 Ogni aeroporto è legato alla sua città, anche se è lontana: Beauvais è Parigi. Per cambiare un legame, per esempio dire che un aeroporto vale per due città, modifica `dati/correzioni_citta.json` e avvia `Rifai_Citta.bat`: ci mette pochi secondi, mostra i legami e non pubblica nulla.
 

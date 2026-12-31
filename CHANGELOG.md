@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni e autobus sono riassunte nella 0.7.0 e nella 0.8.0.
 
+## 0.9.0-traghetti.2 · 31 dicembre 2026
+
+I traghetti nel sito.
+
+- Quarto mezzo accanto ad aerei, treni e autobus: Helsinki-Tallinn, Genova-Palermo, Ancona-Spalato. Sono viola, a forma di triangolo.
+- Si può partire da un porto, e "Torna a casa", "Ultima tappa" e statistiche contano anche i traghetti.
+- Le navi che ci sono solo d'estate sono arancio, come i voli stagionali.
+- Di circa metà delle tratte non sappiamo ogni quanto parte la nave: il sito non mostra nulla invece di inventare.
+
 ## 0.9.0-traghetti.1 · 31 dicembre 2026
 
 I dati dei traghetti, non ancora nel sito.

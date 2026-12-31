@@ -18,6 +18,11 @@ def motivo_blocco(cartella, percorsi):
     if conta.returncode != 0:
         return "Il ramo non e' collegato a GitHub."
     indietro, avanti = map(int, conta.stdout.split())
+    if indietro and not avanti:
+        # L'aggiornamento automatico pubblica dati ogni settimana: se di nuovo ci sono solo quelli, si prendono da soli.
+        nuovi = _git(cartella, "diff", "--name-only", "HEAD", "@{u}").stdout.split()
+        if set(nuovi) <= set(_relativi(cartella, percorsi)) and _git(cartella, "merge", "--ff-only", "--quiet", "@{u}").returncode == 0:
+            indietro = 0
     if indietro:
         return "Su GitHub ci sono modifiche che qui mancano: scaricale prima con 'git pull'."
     if avanti:

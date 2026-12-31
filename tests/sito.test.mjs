@@ -9,7 +9,7 @@ import {
   testoDurata, testoGiorni, testoKm, testoMete, testoStato, testoTotale, testoTratte, testoVicino,
 } from "../sito/logica.js";
 import {
-  cercaLuoghi, controllaTerra, creaRete, elencoMezzi, gruppiRitorno, luoghiDiPartenza, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
+  aeroportiCitta, cercaLuoghi, controllaTerra, creaRete, elencoMezzi, gruppiRitorno, luoghiDiPartenza, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
   modiDiretti, spostamentoAMano, testoFrequenza, testoLuogo, terraDa, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 import { dividiRighe, nomeFile, righeStatistiche, righeViaggio, testoViaggio } from "../sito/condividi.js";
@@ -1151,6 +1151,27 @@ test("dati veri: con Tutti la ricerca mette prima i posti piu' collegati", () =>
   const nomi = cercaLuoghi(reteVera(), "mila", 8, "").map((l) => l.nome);
   assert.equal(nomi[0], "Milano");
   assert.ok(nomi.indexOf("Milano Malpensa") < nomi.indexOf("Milas") || !nomi.includes("Milas"));
+});
+
+// ---------------------------------------------------------------- piu' aeroporti nella stessa citta'
+
+test("dati veri: da Orly si riparte anche da Charles de Gaulle, senza doppioni", () => {
+  const rete = reteVera();
+  const citta = aeroportiCitta(rete, "ORY");
+  assert.ok(citta.includes("ORY") && citta.includes("CDG") && !citta.includes("LYS"));
+  assert.ok(aeroportiCitta(rete, "MXP").includes("BGY") && aeroportiCitta(rete, "BGY").includes("MXP"));
+  assert.deepEqual(aeroportiCitta(rete, "TRN"), ["TRN"]);
+  const da = { aereo: "ORY" };
+  const [una, insieme] = [[], ["CDG"]].map((altri) => meteInsieme(rete, da, "ORY", "importanza", altri).filter((m) => m.mezzo === "aereo"));
+  assert.ok(insieme.length > una.length && new Set(insieme.map((m) => m.id)).size === insieme.length);
+  assert.ok(!insieme.some((m) => ["ORY", "CDG"].includes(m.id)));
+  for (const m of insieme) {
+    const singole = ["ORY", "CDG"].map((a) => meteDaLuogo(rete, a, "aereo").find((x) => x.id === m.id)).filter(Boolean);
+    assert.equal(m.partenze?.length ?? 1, singole.length);
+    assert.equal(m.stato === "attiva", singole.some((x) => x.stato === "attiva"));
+    if (singole.every((x) => x.stato === "attiva")) assert.equal(m.voliSett || 0, singole.reduce((n, x) => n + (x.voliSett || 0), 0));
+    if (m.partenze) assert.deepEqual(m.partenze.map((x) => x.da), ["ORY", "CDG"]);
+  }
 });
 
 // ---------------------------------------------------------------- condividere

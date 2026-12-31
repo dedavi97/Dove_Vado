@@ -1,0 +1,62 @@
+# Aggiorna i dati da solo. Le regole su cosa pubblicare stanno in scanner/automatico.py.
+# Si avvia anche a mano: scheda Actions, "Aggiorna i dati", "Run workflow".
+name: Aggiorna i dati
+on:
+  # SPENTO finche' Davide non da' l'ok: per accenderlo togliere il cancelletto a queste tre righe.
+  # schedule:
+  #   - cron: "17 4 * * 1" # lunedi' mattina: aggiorna e pubblica
+  #   - cron: "17 4 * * 4" # giovedi': rilegge solo la copia dei file, che GitHub butta dopo 7 giorni senza usarla
+  workflow_dispatch:
+  push: # solo per le prove su questo ramo: non pubblica niente
+    branches: [feature/aggiornamento-automatico]
+permissions:
+  contents: write # il commit dei file dati
+  pages: write # il sito va rifatto a richiesta: per i commit di un'azione GitHub non lo fa da solo
+concurrency: aggiorna-dati
+jobs:
+  aggiorna:
+    name: Voli, treni, autobus e traghetti
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      SOLO_COPIA: ${{ github.event.schedule == '17 4 * * 4' }}
+      PUBBLICA: ${{ github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - name: Riprende la copia dei file scaricati
+        uses: actions/cache/restore@v6
+        with:
+          path: cache
+          key: fonti-${{ github.run_id }}
+          restore-keys: fonti-
+      - name: Aggiorna
+        id: dati
+        if: env.SOLO_COPIA != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          prima=$(git rev-parse HEAD)
+          opzioni=""; [ "$PUBBLICA" = true ] || { opzioni="--prova prova"; mkdir -p prova; }
+          esito=0
+          /usr/bin/time -f "Tempo %E, memoria %M KB" python -X utf8 -m scanner --automatico $opzioni || esito=$?
+          df -h / | tail -1; du -sh cache
+          echo "esito=$esito" >> "$GITHUB_OUTPUT"
+          [ "$prima" = "$(git rev-parse HEAD)" ] || echo "pubblicato=si" >> "$GITHUB_OUTPUT"
+      - name: Conserva la copia dei file scaricati
+        if: env.SOLO_COPIA != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: cache
+          key: fonti-${{ github.run_id }}
+      - name: Rifa' il sito
+        if: steps.dati.outputs.pubblicato == 'si'
+        run: |
+          curl -sS --fail -X POST -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: Avvisa se qualcosa e' rimasto com'era
+        if: env.SOLO_COPIA != 'true' && steps.dati.outputs.esito != '0'
+        run: |
+          echo "Qualcosa non e' stato aggiornato: i motivi sono in cima alla pagina di questa esecuzione."
+          exit 1

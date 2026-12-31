@@ -13,6 +13,7 @@ import zipfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
+ERRORI_DI_FILA = 3  # poi il server e' fermo: aspettare un minuto per ogni suo file non serve
 UA = "gtfs-source-test/0.1 (personal, non-commercial)"
 
 
@@ -63,12 +64,19 @@ def scarica_tutto(fonti, cartella, oggi, avvisi):
         per_server[urllib.parse.urlsplit(fonte["url"]).netloc].append(fonte)
 
     def server(elenco):
-        for fonte in elenco:
+        di_fila = 0
+        for i, fonte in enumerate(elenco):
+            if di_fila == ERRORI_DI_FILA:
+                senza = [f["nome"] for f in elenco[i:] if not (cartella / f"{f['id']}.zip").exists()]
+                avvisi.append(f"{urllib.parse.urlsplit(fonte['url']).netloc} non risponde: per altre {len(elenco) - i} fonti uso la copia che c'e'"
+                              + (f", ma non c'e' per {', '.join(senza)}." if senza else "."))
+                break
             messaggio, avviso = scarica(fonte, cartella, oggi)
             if messaggio:
                 print(f"  {messaggio}", flush=True)
             if avviso:
                 avvisi.append(avviso)
+            di_fila = di_fila + 1 if avviso else 0
 
     with ThreadPoolExecutor(12) as gruppo:
         list(gruppo.map(server, per_server.values()))

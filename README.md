@@ -4,7 +4,7 @@ Un sito per costruire viaggi in più tappe con **voli, treni, autobus e traghett
 
 **Il sito:** [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/)
 
-**Stato:** versione 0.14.0. Si sceglie una partenza, si aggiungono tappe in aereo, treno, autobus o traghetto diretto, o per conto proprio, e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. I viaggi si salvano nel browser, senza account, e si condividono come immagine o testo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
+**Stato:** versione 0.16.0. Si sceglie una partenza, si aggiungono tappe in aereo, treno, autobus o traghetto diretto, o per conto proprio, e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. I viaggi si salvano nel browser, senza account, e si condividono come immagine o testo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
 
 ## Come funziona
 
@@ -31,7 +31,9 @@ Dove_Volo è un progetto personale, aperto e gratuito. Scarica solo file pubblic
 
 ## Aggiornare i dati
 
-Serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Prima chiede anche se aggiornare treni, autobus e traghetti: la prima volta scarica quasi 2 GB, poi solo i file cambiati. Se rispondi `S` pubblica solo i file dati che hai aggiornato, nella cartella `dati`; con qualsiasi altra risposta non cambia nulla.
+L'aggiornamento automatico su GitHub è pronto ma ancora spento: è in prova.
+
+Per aggiornare i dati serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Prima chiede anche se aggiornare treni, autobus e traghetti: la prima volta scarica quasi 2 GB, poi solo i file cambiati. Se rispondi `S` pubblica solo i file dati che hai aggiornato, nella cartella `dati`; con qualsiasi altra risposta non cambia nulla.
 
 Ogni aeroporto è legato alla sua città, anche se è lontana: Beauvais è Parigi. Per cambiare un legame, per esempio dire che un aeroporto vale per due città, modifica `dati/correzioni_citta.json` e avvia `Rifai_Citta.bat`: ci mette pochi secondi, mostra i legami e non pubblica nulla.
 

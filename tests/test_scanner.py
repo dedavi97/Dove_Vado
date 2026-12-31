@@ -485,6 +485,17 @@ class TestPubblica(unittest.TestCase):
         self.git(self.locale, "commit", "--quiet", "-am", "non pubblicato")
         self.assertIn("non ancora pubblicati", motivo_blocco(self.locale, [self.dati]))
 
+    def test_i_dati_pubblicati_da_github_si_prendono_da_soli(self):
+        self.scrivi_dati()
+        pubblica(self.locale, [self.dati], "2026-11-02")
+        altro = self.locale.parent / "github"
+        self.git(self.locale.parent, "clone", "--quiet", str(self.remoto), str(altro))
+        (altro / "dati" / "file.json").write_text("{}\n", encoding="utf-8")
+        self.git(altro, "commit", "--quiet", "-am", "Dati aggiornati")
+        self.git(altro, "push", "--quiet")
+        self.assertIsNone(motivo_blocco(self.locale, [self.dati]))
+        self.assertEqual(self.dati.read_text(encoding="utf-8"), "{}\n")
+
     def test_blocco_se_github_e_avanti(self):
         altro = self.locale.parent / "altro"
         self.git(self.locale.parent, "clone", "--quiet", str(self.remoto), str(altro))

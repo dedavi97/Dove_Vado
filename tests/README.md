@@ -78,6 +78,7 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - treni sotto un giorno a settimana nascosti, e quanto spesso passano gli altri, scritto come per i voli;
 - aerei e treni in una lista sola, nome della tappa come città, ricerca e filtro per mezzo;
 - nomi sulla mappa: aumentano ingrandendo, non si sovrappongono, evitano le mete, restano al loro posto;
+- torna a casa sui dati veri: i gruppi non si sovrappongono, le due tratte con una tappa in mezzo esistono e si attaccano, valgono mezzo, raggio e vicinanza;
 - statistiche: tornano con i totali, la tratta più rara, frequenze sconosciute mai zero;
 - opzioni: distanza tra stazione e aeroporto sul caso vero Udine-Trieste, luogo proposto, treni rari, ordine, quanti nomi;
 - senza il file dei treni, o con un file rotto, restano i soli aerei;

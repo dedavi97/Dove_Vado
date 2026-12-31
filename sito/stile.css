@@ -224,6 +224,9 @@ a { color: var(--testo); }
 .linea { position: relative; display: block; flex: none; width: 18px; height: 0; border-top: 2px solid var(--attiva); }
 .linea-treno { border-top-color: var(--treno); }
 .linea-attiva::after, .linea-treno::after { position: absolute; top: -5px; left: 5px; width: 8px; height: 8px; background: var(--treno); content: ""; }
+.linea-tappa { border-top-color: var(--secondario); }
+.linea-tappa::before, .linea-tappa::after { position: absolute; top: -5px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--attiva); content: ""; }
+.linea-tappa::after { left: 11px; border-radius: 0; background: var(--treno); }
 .linea-chiara { border-top-color: transparent; }
 .linea-chiara::before, .linea-chiara::after { position: absolute; top: -5px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--attiva-chiaro); content: ""; }
 .linea-chiara::after { left: 11px; border-radius: 0; background: var(--treno-chiaro); }
@@ -490,6 +493,14 @@ a { color: var(--testo); }
   cursor: pointer;
 }
 .scegli:hover { background: rgb(61 214 140 / 0.1); }
+
+.gruppo { padding: 14px 12px 8px; border-top: 1px solid var(--bordo); }
+.gruppo h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.gruppo p { margin: 2px 0 0; color: var(--secondario); font-size: 13px; }
+.gruppo-vuoto h3 { color: var(--secondario); }
+.segno-doppio .tessera { width: 26px; height: 26px; }
+.segno-doppio .icona { width: 15px; height: 15px; }
+.meta-cammino .icona { width: 14px; height: 14px; vertical-align: -2px; }
 
 .riepilogo { padding: 0 12px 12px; }
 .riepilogo-totale {

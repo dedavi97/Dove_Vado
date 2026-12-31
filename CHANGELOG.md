@@ -2,6 +2,14 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.13 · 31 dicembre 2026
+
+Versione di prova: "Torna a casa" completo.
+
+- I ritorni sono in quattro gruppi: volo diretto, treno diretto, vicino a casa, con una tappa in mezzo. Se un gruppo è vuoto, il sito dice perché.
+- Con una tappa in mezzo vedi da dove puoi passare per tornare, con due collegamenti diretti. Possono essere anche un treno e un volo. La coincidenza è da verificare, perché gli orari non ci sono.
+- Sulla mappa i posti da cui puoi tornare con una tappa hanno il colore pieno e si possono toccare.
+
 ## 0.7.0-treni.12 · 31 dicembre 2026
 
 Versione di prova: il viaggio in numeri.

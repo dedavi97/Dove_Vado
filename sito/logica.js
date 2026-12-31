@@ -208,10 +208,6 @@ export function testoStato(meta) {
   return meta.vistaUltima ? `stagionale, vista il ${testoData(meta.vistaUltima)}` : "stagionale";
 }
 
-export function testoRitorni(numero, raggio) {
-  return `${numero === 1 ? "1 ritorno" : `${numero} ritorni`} entro ${raggio} km`;
-}
-
 export function testoVicino(distanza, citta) {
   return distanza === 0 ? `Torna a ${citta}` : `A ${testoKm(distanza)} da ${citta}`;
 }

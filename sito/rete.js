@@ -244,6 +244,93 @@ export function trovaRitorni(rete, partenza, mete, raggio) {
   return { dentro: conDistanza.filter((m) => m.distanza <= raggio), fuori: conDistanza.filter((m) => m.distanza > raggio) };
 }
 
+// "A casa" vuol dire la partenza, o un altro punto della stessa citta': partendo da Milano, tornare a Linate e' tornare a casa.
+function puntiCasa(rete, partenza) {
+  return new Set([partenza, ...(rete.venduto[partenza] || [])]);
+}
+
+// I ritorni diretti in gruppi: in aereo a casa, in treno a casa, vicino a casa. `fuori`: oltre il raggio.
+export function gruppiRitorno(rete, partenza, mete, raggio) {
+  const casa = puntiCasa(rete, partenza);
+  const { dentro, fuori } = trovaRitorni(rete, partenza, mete, raggio);
+  const diretti = [...dentro, ...fuori].filter((m) => casa.has(m.id));
+  return {
+    aereo: diretti.filter((m) => m.mezzo === "aereo"),
+    treno: diretti.filter((m) => m.mezzo === "treno"),
+    vicino: dentro.filter((m) => !casa.has(m.id)),
+    fuori: fuori.filter((m) => !casa.has(m.id)),
+  };
+}
+
+// I collegamenti che finiscono a casa o entro il raggio, raccolti per luogo da cui partono.
+function versoCasa(rete, partenza, raggio) {
+  const casa = puntiCasa(rete, partenza);
+  const qui = rete.luoghi[partenza];
+  const arrivi = new Map();
+  for (const l of Object.values(rete.luoghi)) {
+    const distanza = l.id === partenza ? 0 : distanzaKm(qui, l);
+    if (casa.has(l.id) || distanza <= raggio) arrivi.set(l.id, { distanza, aCasa: casa.has(l.id) });
+  }
+  const partono = new Map();
+  const aggiungi = (da, a, mezzo, durata, attiva) => {
+    if (!arrivi.has(a) || arrivi.has(da)) return;
+    if (!partono.has(da)) partono.set(da, []);
+    partono.get(da).push({ da, a, mezzo, durata, attiva, ...arrivi.get(a) });
+  };
+  for (const r of rete.dati.rotte) if (r.stato !== "nascosta") aggiungi(r.da, r.a, "aereo", r.durata_min, r.stato === "attiva");
+  for (const [da, righe] of Object.entries(rete.treniDa)) {
+    for (const [codice, , frequente] of righe) aggiungi(da, rete.luogoDi[codice], "treno", frequente, true);
+  }
+  return { arrivi, partono };
+}
+
+// I ritorni con una tappa in mezzo: `prima` porta in un posto da cui `poi` porta a casa o vicino, tutti e due diretti.
+// Per ogni posto resta il modo migliore: attivo adesso, fino a casa, poi il piu' breve. Gli orari non si confrontano.
+export function ritorniConTappa(rete, { ultima, da, partenza, mete, raggio, vicino = VICINO_KM, mezzo = "" }) {
+  const { arrivi, partono } = versoCasa(rete, partenza, raggio);
+  // Ripartire da dove sono gia' sarebbe un ritorno diretto con un giro a vuoto.
+  const esclusi = new Set([ultima, da.aereo, da.treno, ...(rete.venduto[ultima] || [])]);
+  const origini = [...partono.keys()].filter((id) => !esclusi.has(id)).map((id) => rete.luoghi[id]);
+  const migliori = new Map();
+  const meglio = (a, b) => a.fermo - b.fermo || a.lontano - b.lontano || a.costo - b.costo || 0;
+  const vicini = new Map();
+  for (const prima of mete) {
+    if (arrivi.has(prima.id) || esclusi.has(prima.id) || (mezzo && prima.mezzo !== mezzo)) continue;
+    if (!vicini.has(prima.id)) {
+      const stessaCitta = new Set(rete.venduto[prima.id] || []);
+      vicini.set(prima.id, origini.map((o) => ({ id: o.id, km: o.id === prima.id ? 0 : distanzaKm(prima, o) }))
+        .filter((o) => o.km <= vicino || stessaCitta.has(o.id)));
+    }
+    for (const { id, km } of vicini.get(prima.id)) {
+      for (const poi of partono.get(id)) {
+        if (mezzo && poi.mezzo !== mezzo) continue;
+        const minuti = prima.durata && poi.durata ? prima.durata + poi.durata : null;
+        const proposta = {
+          prima, poi, km, minuti,
+          fermo: Number(prima.stato !== "attiva" || !poi.attiva),
+          lontano: Number(!poi.aCasa),
+          costo: (minuti ?? Infinity) + km, // un chilometro di spostamento pesa come un minuto
+        };
+        const attuale = migliori.get(prima.id);
+        if (!attuale || meglio(proposta, attuale) < 0) migliori.set(prima.id, proposta);
+      }
+    }
+  }
+  return [...migliori.values()].sort(meglio).map(({ prima, poi, km, minuti }) => ({
+    chiave: `via ${prima.id}`, prima, km, minuti, distanza: poi.distanza, aCasa: poi.aCasa,
+    poi: { ...trattaDiretta(rete, poi.da, poi.a, poi.mezzo), da: poi.da },
+  }));
+}
+
+// Londra ha sei aeroporti: in lista basta il ritorno migliore per ogni citta'.
+export function unaPerCitta(rete, ritorni) {
+  const viste = new Set();
+  return ritorni.filter(({ prima }) => {
+    const citta = `${nomeTappa(rete.luoghi[prima.id])} ${prima.paese}`;
+    return !viste.has(citta) && viste.add(citta);
+  });
+}
+
 // Ogni tratta con il suo mezzo, gli spostamenti in mezzo, i totali e quanto si arriva lontano dalla partenza.
 export function riepilogoGiro(rete, tappe) {
   const tratte = tappe.slice(1).map((tappa, i) => {

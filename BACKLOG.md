@@ -9,7 +9,6 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 | 39 | 2026-12-29 | Sito | Funzione | Aperto | M | Export dell'itinerario. Richiesta di Davide. Da decidere il formato, per esempio testo da copiare, PDF o calendario. |
 | 34 | 2026-12-29 | Treni | Verifica | Aperto | P | Vienna-Milano non c'è in nessuna delle fonti controllate (Austria, Trenitalia, Trenord, Svizzera, DELFI, Italo). Non confermato se nel 2027 il notturno circoli: da riguardare al prossimo aggiornamento. |
 | 36 | 2026-12-29 | Dati | Verifica | Aperto | M | Collegamenti in un verso solo, segnalati da Davide: 503 voli su 18.601 (34 attivi, gli altri quasi tutti stagionali) e 2.310 treni su 55.628. Il sito li segnala. Da capire a campione quanti sono errori. |
-| 21 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 5, "Torna a casa" con quattro gruppi. Il volo con uno scalo si sovrappone al punto 17: da fare insieme. |
 | 22 | 2026-12-29 | Treni | Funzione | Aperto | M | Tappa 6, rifiniture, prova su telefono e merge. |
 | 23 | 2026-12-29 | Treni | Miglioria | Aperto | M | Treni spezzati al confine: restano pezzi non ricuciti (Venezia-Vienna è salita da 17 a 26 giorni su 28 nella 0.7.0-treni.5) e treni contati due volte quando le fonti hanno orari diversi. |
 | 24 | 2026-12-29 | Progetto | Decisione | In discussione | - | Rapporto con Dove_Arrivo. |
@@ -17,7 +16,6 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 | 28 | 2026-12-29 | Progetto | Decisione | In discussione | G | Autobus a lunga percorrenza. Idea di Davide, da valutare dopo i treni. |
 | 29 | 2026-12-29 | Dati | Verifica | Aperto | P | Aeroporti che oggi fanno città da soli ma servono una città vicina: Hahn (Francoforte), Shannon (Limerick), Billund, East Midlands. Da rivedere con i treni in `dati/correzioni_citta.json`. |
 | 26 | 2026-12-29 | Sito | Decisione | In discussione | G | Revamp grafico, a parte e dopo i treni. |
-| 17 | 2026-11-01 | Sito | Funzione | Aperto | M | Chiudere il giro con una tappa intermedia: quando scegli il rientro, mostrare anche gli aeroporti raggiungibili dall'ultima tappa che hanno un volo diretto verso la base (la partenza o un aeroporto nel raggio), per capire quale tappa si può raggiungere e porta anche a casa. Richiesta di Davide, ripetuta il 29 dicembre 2026. Ora vale anche per i treni: da fare con il 21. |
 | 1 | 2026-11-01 | Dati | Verifica | Aperto, tocca a Davide | P | Controllare le rotte di Torino nell'allegato del report sul PC di casa. Non blocca la 0.1.0. |
 | 15 | 2026-11-01 | Dati | Miglioria | Aperto | P | Rotte normali su Wikipedia da aeroporti che omaxim non vede mai (circa 340 nell'ultima prova): oggi sono escluse, perché senza conferma possono essere vecchie. Si perdono alcune rotte vere di aeroporti piccoli. |
 | 16 | 2026-11-01 | Dati | Miglioria | Aperto | P | Filtro "voli sospesi" di Wikipedia: scarta anche pagine con sospensioni parziali (LED, MSQ, DME, LGG...), che perdono solo le stagionali da Wikipedia. Restano alcune stagionali ucraine (11) da pagine che non lo dichiarano. |
@@ -29,6 +27,8 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 21 | 2026-12-29 | Treni | Funzione | Chiuso in 0.7.0-treni.13 | M | Tappa 5, "Torna a casa" con quattro gruppi: volo diretto, treno diretto, vicino a casa, con una tappa in mezzo. |
+| 17 | 2026-11-01 | Sito | Funzione | Chiuso in 0.7.0-treni.13 | M | Ritorno con una tappa in mezzo: i posti raggiungibili dall'ultima tappa che hanno un collegamento diretto verso casa o entro il raggio, in aereo e in treno. Richiesta di Davide. |
 | 33 | 2026-12-29 | Sito | Funzione | Chiuso in 0.7.0-treni.12 | M | Statistiche del viaggio nel riepilogo: tempo e km per mezzo, paesi, città, tratta più lunga e più rara, spostamenti. Richiesta di Davide. |
 | 42 | 2026-12-31 | Sito | Funzione | Chiuso in 0.7.0-treni.11 | M | In Opzioni le scelte prima implicite: distanza tra stazione e aeroporto, luogo proposto, treni rari, ordine, mezzo ricordato, nomi e stazioni sulla mappa. Richiesta di Davide. |
 | 41 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.10 | P | Punti azzurri e rosa chiari al posto del grigio, che si confondeva con i nomi. Richiesta di Davide. |

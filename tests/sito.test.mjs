@@ -6,10 +6,10 @@ import { test } from "node:test";
 import {
   cercaAeroporti, contaPartenze, controllaDati, distanzaKm, filtraMete, IMPOSTAZIONI_INIZIALI, leggiChangelog,
   leggiImpostazioni, meteDa, nomeCitta, nomePaese, normalizza, paesiDelleMete, puntiArco, salvaImpostazioni, testoData,
-  testoDurata, testoGiorni, testoKm, testoMete, testoRitorni, testoStato, testoTotale, testoTratte, testoVicino, treniTroppoLunghi,
+  testoDurata, testoGiorni, testoKm, testoMete, testoStato, testoTotale, testoTratte, testoVicino, treniTroppoLunghi,
 } from "../sito/logica.js";
 import {
-  cercaLuoghi, controllaTreni, creaRete, meteDaLuogo, meteInsieme, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
+  cercaLuoghi, controllaTreni, creaRete, gruppiRitorno, ritorniConTappa, unaPerCitta, meteDaLuogo, meteInsieme, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
   modiDiretti, testoFrequenza, testoLuogo, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
 import { controllaNomi, scegliNomi } from "../sito/nomi.js";
@@ -380,8 +380,6 @@ test("impostazioni: memoria che da' errore", () => {
 });
 
 test("testi della chiusura", () => {
-  assert.equal(testoRitorni(1, 150), "1 ritorno entro 150 km");
-  assert.equal(testoRitorni(3, 0), "3 ritorni entro 0 km");
   assert.equal(testoVicino(0, "Torino"), "Torna a Torino");
   assert.equal(testoVicino(123, "Torino"), "A 123 km da Torino");
   assert.equal(testoTratte(1), "1 tratta");
@@ -825,4 +823,60 @@ test("statistiche: la tratta piu' rara si sceglie in giorni, e chi non ha freque
 test("statistiche: una tratta da scegliere non le rompe", () => {
   const s = statisticheGiro(RETE, togliTappa(MISTO, 1));
   assert.deepEqual(s.perMezzo.map((m) => m.mezzo), ["treno"]);
+});
+
+const reteVera = () => {
+  const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}`, import.meta.url), "utf-8"));
+  return creaRete(leggi("dove_volo.json"), leggi("treni.json"));
+};
+function ritorniDa(rete, ultima, partenza, opzioni = {}) {
+  const da = Object.fromEntries(["aereo", "treno"].map((m) => [m, puntiDiPartenza(rete, ultima, m).scelto?.luogo.id || null]));
+  const mete = meteInsieme(rete, da, ultima);
+  return { da, mete, gruppi: gruppiRitorno(rete, partenza, mete, opzioni.raggio ?? 150),
+    conTappa: ritorniConTappa(rete, { ultima, da, partenza, mete, raggio: 150, ...opzioni }) };
+}
+
+test("torna a casa, dati veri: i gruppi non si sovrappongono e coprono tutto", () => {
+  const rete = reteVera();
+  const { mete, gruppi } = ritorniDa(rete, "OTP", "TRN");
+  assert.ok(gruppi.aereo.some((m) => m.id === "TRN"));
+  assert.ok(gruppi.vicino.some((m) => m.id === "MXP"));
+  assert.ok(gruppi.vicino.every((m) => m.distanza <= 150));
+  assert.equal(gruppi.aereo.length + gruppi.treno.length + gruppi.vicino.length + gruppi.fuori.length, mete.length);
+  // Da Milano citta' tornare a Linate e' tornare a casa, anche con il raggio a zero.
+  const milano = Object.values(rete.luoghi).find((l) => l.tipo === "citta" && l.nome === "Milano").id;
+  assert.ok(ritorniDa(rete, "OTP", milano, { raggio: 0 }).gruppi.aereo.some((m) => m.id === "MXP"));
+});
+
+test("torna a casa, dati veri: con una tappa in mezzo le due tratte esistono davvero e si attaccano", () => {
+  const rete = reteVera();
+  const { da, conTappa } = ritorniDa(rete, "TBS", "TRN");
+  assert.ok(conTappa.length > 5);
+  for (const { prima, poi, km, distanza, aCasa } of conTappa) {
+    assert.ok(trattaDiretta(rete, prima.da, prima.id, prima.mezzo), `${prima.da} > ${prima.id}`);
+    assert.ok(trattaDiretta(rete, poi.da, poi.id, poi.mezzo), `${poi.da} > ${poi.id}`);
+    assert.ok(km <= 50 || rete.venduto[prima.id]?.includes(poi.da));
+    assert.ok(aCasa || distanza <= 150);
+    assert.ok(![da.aereo, da.treno, "TBS"].includes(poi.da), "non si riparte da dove si e' gia'");
+  }
+  assert.equal(new Set(conTappa.map((r) => r.prima.id)).size, conTappa.length);
+  const citta = unaPerCitta(rete, conTappa).map((r) => nomeTappa(rete.luoghi[r.prima.id]) + r.prima.paese);
+  assert.equal(new Set(citta).size, citta.length);
+});
+
+test("torna a casa: con una tappa vale il mezzo scelto, e raggio e vicinanza contano", () => {
+  const rete = reteVera();
+  const solo = (mezzo) => ritorniDa(rete, "OTP", "TRN", { mezzo }).conTappa;
+  assert.ok(solo("aereo").length && solo("aereo").every((r) => r.prima.mezzo === "aereo" && r.poi.mezzo === "aereo"));
+  assert.ok(solo("treno").every((r) => r.prima.mezzo === "treno" && r.poi.mezzo === "treno"));
+  assert.ok(ritorniDa(rete, "OTP", "TRN", { raggio: 0 }).conTappa.every((r) => r.aCasa));
+  assert.ok(ritorniDa(rete, "OTP", "TRN", { vicino: 0 }).conTappa.every((r) => !r.km || rete.venduto[r.prima.id]?.includes(r.poi.da)));
+  const attive = ritorniDa(rete, "OTP", "TRN").conTappa.map((r) => r.prima.stato === "attiva" && r.poi.stato === "attiva");
+  assert.deepEqual(attive, [...attive].sort((a, b) => b - a), "prima cio' che c'e' adesso");
+});
+
+test("torna a casa: senza treni e senza ritorni non si rompe", () => {
+  const rete = creaRete(GIRO);
+  assert.deepEqual(gruppiRitorno(rete, "TRN", [], 150), { aereo: [], treno: [], vicino: [], fuori: [] });
+  assert.deepEqual(ritorniConTappa(rete, { ultima: "KEF", da: { aereo: "KEF", treno: null }, partenza: "TRN", mete: [], raggio: 150 }), []);
 });

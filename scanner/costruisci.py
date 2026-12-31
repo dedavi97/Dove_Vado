@@ -4,6 +4,7 @@ import statistics
 from datetime import date
 
 from .area import codice_unico
+from .compagnie import NOMI, sigla_unica, unisci_sigle
 from .dati_file import TIPO, VERSIONE_FORMATO
 from .settimana import giorni_in_testo, ricostruisci
 
@@ -55,7 +56,7 @@ def importa_storico(file_omaxim, area):
                 "vista_ultima": DATA_STORICO, "fonte": "omaxim",
             })
             for compagnia in rotta.get("carriers", []):
-                sigla = compagnia.get("iata")
+                sigla = sigla_unica(compagnia.get("iata"))
                 if not sigla:
                     continue
                 if compagnia.get("name"):
@@ -161,6 +162,8 @@ def costruisci(area, conosciuti, giornate, precedente, storico, oggi, rotte_wiki
     else:
         vecchie, nomi, citta = {}, {}, {}
 
+    nomi = {**NOMI, **{s: n for s, n in nomi.items() if n}}
+
     settimana = ricostruisci(giornate, area, conosciuti) if giornate else None
     if settimana and settimana["mete_ignote"]:
         avvisi.append("Codici sconosciuti a OurAirports, rotte scartate: "
@@ -208,7 +211,7 @@ def costruisci(area, conosciuti, giornate, precedente, storico, oggi, rotte_wiki
                 for sigla, c in sorted(attuale["compagnie"].items())
             ]
         else:
-            voce["compagnie"] = _senza_frequenze(vecchia["compagnie"]) if vecchia else []
+            voce["compagnie"] = _senza_frequenze(unisci_sigle(vecchia["compagnie"])) if vecchia else []
             if not voce["compagnie"] and wiki:
                 voce["compagnie"] = _compagnie_da_wikipedia(wiki["compagnie"], nomi)
             voce["stato"] = _stato_senza_voli(voce, vecchia, wiki, settimana, oggi)

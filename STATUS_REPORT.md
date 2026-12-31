@@ -2,7 +2,7 @@
 
 Aggiornato il 31 dicembre 2026.
 
-**Versione:** 0.16.0. Il sito è online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/). Si costruisce un viaggio in più tappe con voli, treni, autobus e traghetti diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
+**Versione:** 0.16.1. Il sito è online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/). Si costruisce un viaggio in più tappe con voli, treni, autobus e traghetti diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
 
 | Tappa | Stato |
 |---|---|
@@ -26,7 +26,7 @@ Aggiornato il 31 dicembre 2026.
 
 **In corso:** aggiornamento automatico (#54), sul ramo `feature/aggiornamento-automatico`: scritto e in prova su GitHub. L'avvio del lunedì è spento finché Davide non dà l'ok.
 
-**Prossimi, nell'ordine:** nome nuovo e 1.0 (#25).
+**Prossimi, nell'ordine:** nome nuovo "Dove Vado" e 1.0 (#25): preparato in [CAMBIO_NOME.md](CAMBIO_NOME.md), si esegue quando Davide può usare il PC.
 
 **Cosa serve da Davide:** aggiornare i dati quando serve con `Aggiorna_Dati.bat`: non si aggiornano da soli.
 

@@ -12,6 +12,7 @@ from urllib.error import URLError
 from scanner import __main__ as principale
 from scanner import versione
 from scanner.area import leggi_aeroporti
+from scanner.compagnie import unisci_sigle
 from scanner.costruisci import costruisci, entro_12_mesi, importa_storico
 from scanner.dati_file import in_testo, leggi, scrivi, valida
 from scanner.differenze import confronta, riepilogo
@@ -118,6 +119,19 @@ class TestSettimana(unittest.TestCase):
         rotte = ricostruisci(giornate, AREA, CONOSCIUTI)["rotte"]
         self.assertEqual(rotte[("TRN", "OTP")]["compagnie"]["W6"]["voli"], 1)
         self.assertNotIn(("TRN", "BGY"), rotte)
+
+    def test_una_compagnia_con_due_sigle_si_conta_una_volta(self):
+        voli = [volo("OTP", "DCT", "DCT502"), volo("OTP", "HBR", "HBR502"), volo("OTP", "HBR", "HBR504", partenza="15:00")]
+        rotta = ricostruisci([giornata("2026-11-02", {"TRN": voli})], AREA, CONOSCIUTI)["rotte"][("TRN", "OTP")]
+        self.assertEqual(rotta["compagnie"], {"HBR": {"voli": 2, "giorni": {1}}})
+        salvate = [{"iata": "DCT"}, {"iata": "HBR"}, {"iata": None, "nome": "A"}, {"iata": None, "nome": "B"}]
+        self.assertEqual([c["iata"] or c["nome"] for c in unisci_sigle(salvate)], ["HBR", "A", "B"])
+
+    def test_nomi_scritti_a_mano_solo_dove_mancano(self):
+        prima, _ = crea([giornata("2026-11-02", {"TRN": [volo("OTP", "TOM"), volo("OTP", "B0"), volo("OTP", "ZZZ")]})])
+        self.assertEqual(prima["compagnie"], {"B0": "La Compagnie", "TOM": "TUI Airways", "ZZZ": None})
+        prima["compagnie"]["TOM"] = "Nome di omaxim"
+        self.assertEqual(crea([giornata("2026-11-03", {"TRN": [volo("OTP", "TOM")]})], prima)[0]["compagnie"]["TOM"], "Nome di omaxim")
 
     def test_settimana_incompleta(self):
         copertura = ricostruisci(settimana_piena()[:5], AREA, CONOSCIUTI)["copertura"]

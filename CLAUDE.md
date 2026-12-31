@@ -39,7 +39,8 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 
 - Sito: https://dedavi97.github.io/Dove_Volo/ (GitHub Pages, ramo `main`, cartella radice). Si aggiorna da solo dopo ogni push.
 - Repo: https://github.com/dedavi97/Dove_Volo
-- Il nome del progetto cambierà, scelto da Davide: per ultimo, con la 1.0. Cosa toccare e cosa si rischia di perdere è in BACKLOG #25.
+- Il progetto si chiamerà **Dove Vado** (Davide): per ultimo, con la 1.0. Passi in `CAMBIO_NOME.md`, script in `tools/cambia_nome.py`. Non eseguirlo senza il suo ok.
+- Dove_Arrivo è un prodotto diverso: nessuna integrazione, al massimo un aspetto simile (Davide).
 
 ## Struttura
 
@@ -68,7 +69,9 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `scanner/autobus/` | Autobus: `fonti.json`, `linee_note.json` (linee scritte a mano, con fonte e data) e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
 | `dati/traghetti.json` | I collegamenti diretti in traghetto. Lato Python solo da `scanner/treni/file_treni.py`, con tipo `dove_volo_traghetti` |
 | `scanner/traghetti/` | Traghetti: `fonti.json`, `porti.json` (porto > città), `linee_note.json` (linee di OpenStreetMap scelte a mano) e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
+| `scanner/compagnie.py` | Nomi delle compagnie scritti a mano e sigle doppie da unire |
 | `scanner/fonti.py` | Download e cache |
+| `CAMBIO_NOME.md`, `tools/cambia_nome.py` | Il cambio di nome del progetto, preparato e non eseguito |
 | `scanner/area.py` | Aeroporti dell'area, eliporti, alias `MLH` |
 | `scanner/settimana.py` | Ricostruzione della settimana |
 | `scanner/costruisci.py` | Storico, stati e contenuto del file |
@@ -111,7 +114,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 6. **Regola stagionali:** una rotta assente adesso resta visibile come `stagionale` se Wikipedia la segna Seasonal oppure se è stata vista negli ultimi 12 mesi. Altrimenti si nasconde, ma resta nel file.
 7. **Storico iniziale:** alla prima esecuzione lo scanner importa il file omaxim del 4 ottobre 2026 (orario estivo), con `vista_ultima` uguale alla sua data.
 8. **Niente elicotteri:** fuori tutte le rotte da e per gli eliporti, Ceuta compresa, vedi sotto.
-9. **Compagnie senza nome** (ATV, B0, DCT, FNA, GPX, HBR, HTY, LID, LTR, TOM): per ora si mostra il codice.
+9. **Compagnie senza nome:** dalla 0.16.1 i nomi mancanti si scrivono in `scanner/compagnie.py`, dopo averli controllati. Quello di omaxim, se c'è, vince. Una sigla sconosciuta resta sigla.
 
 ### Come si combinano omaxim e Wikipedia (dalla 0.6.0)
 
@@ -257,6 +260,7 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - La sezione `citta` di `dati/dove_volo.json` ha per ogni città `nome`, `paese`, `lat`, `lon`, `aeroporti`. Il codice è `g` + numero GeoNames, oppure `a` + IATA per gli aeroporti senza una città da 15.000 abitanti con lo stesso nome. Nel sito serve solo a sapere con quale città è venduto un aeroporto, e può mancare.
 - Si raggruppa per **nome** (`citta` di omaxim), mai per vicinanza: il centro più vicino a Kalymnos è in Turchia, quello più vicino all'Elba è Piombino.
 - **Un aeroporto può valere per due città.** Regola nata dal dubbio di Davide su Bergamo: se accanto all'aeroporto c'è una città vera vale per tutte e due (BGY, TSF, BVA, CRL, LTN, LBC, RDO, VST); Orly è solo Parigi. Le scelte stanno in `dati/correzioni_citta.json`.
+- **Se accanto non c'è una città vera** vale solo per quella che serve (0.16.1): Hahn è Francoforte, Shannon è Limerick, OGU è Ordu e Giresun. Il nome leggibile va aggiunto a `NOMI_AEROPORTI`. Ercan è rimasto da solo: con Nicosia di mezzo c'è la linea verde.
 - Se `dati/dove_volo.json` arriva senza la sezione `citta`, si rifà con `Rifai_Citta.bat`.
 
 **Sito con i treni (dalla 0.7.0-treni.3):**
@@ -420,6 +424,7 @@ Dalla 0.15.0. **Ancora spento:** in `aggiorna-dati.yml` le righe `schedule` sono
 - **Rotte assenti da aeroporti con settimana incompleta:** diventano `stagionale` anche se magari volano in un giorno che manca. Nella prima prova 180 aeroporti su 603 non hanno la settimana completa.
 - **Senza omaxim** le rotte conservano lo stato precedente finché non superano i 12 mesi: non sappiamo se volano, quindi non le segniamo come sparite.
 - **Il push di `Aggiorna_Dati.bat`** spinge tutto il ramo: per questo lo scanner si ferma prima di iniziare se ci sono commit non pubblicati o se GitHub è più avanti.
+- **Una compagnia con due sigle:** omaxim scrive ogni volo di Hebridean due volte (DCT502 e HBR502), e quelli di Wick a volte 3B e a volte EDC. `UNITE` in `scanner/compagnie.py` le unisce; se ne spunta un'altra coppia, si aggiunge lì. Non vale per i voli in codeshare tra compagnie vere.
 - **Durate sporche:** nella prima prova 4 rotte su 17.520 hanno una durata assurda rispetto ai km (es. MRV>SUI, 219 km e 1435 minuti). Vengono dalla fonte e non sono corrette.
 - **Sfondo mappa:** CARTO ora chiede una chiave e stampa "API KEY REQUIRED" sulle tessere. Per questo lo sfondo è Natural Earth salvato nel sito: il mondo intero, perché a Davide una mappa tagliata ai bordi non va bene. I nomi ci sono dalla 0.7.0-treni.9.
 - **`maxBounds` di Leaflet:** se i limiti sono più piccoli di ciò che si vede allo zoom minimo, Leaflet ricentra la mappa e rovina l'inquadratura, soprattutto da telefono. `LIMITI_MAPPA` deve restare larga.

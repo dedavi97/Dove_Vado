@@ -3,7 +3,8 @@ from datetime import date, timedelta
 
 from .area import codice_unico
 
-MAX_GIORNI_FINESTRA = 21
+# Le giornate vecchie servono solo dove manca quel giorno della settimana: a Natale 2026 mancavano due martedi' di fila.
+MAX_GIORNI_FINESTRA = 42
 
 
 def ultimo_cambio_orario(giorno):
@@ -17,7 +18,7 @@ def ultimo_cambio_orario(giorno):
 
 
 def finestra(giornate):
-    """Sceglie le giornate da usare: stesso orario stagionale, massimo 3 settimane.
+    """Sceglie le giornate da usare: stesso orario stagionale, massimo 6 settimane.
 
     Subito dopo un cambio d'orario le giornate nuove sono meno di 7: allora si prendono le ultime 7.
     """

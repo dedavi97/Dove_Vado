@@ -2,7 +2,7 @@
 
 Aggiornato il 31 dicembre 2026.
 
-**Versione:** 0.10.2. Il sito è online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/). Si costruisce un viaggio in più tappe con voli, treni, autobus e traghetti diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
+**Versione:** 0.10.3. Il sito è online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/). Si costruisce un viaggio in più tappe con voli, treni, autobus e traghetti diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
 
 | Tappa | Stato |
 |---|---|
@@ -18,7 +18,7 @@ Aggiornato il 31 dicembre 2026.
 | Traghetti | Fatta con la 0.9.0: 274 luoghi, 1.079 collegamenti, 14 fonti |
 | Spostamenti a mano | Fatti con la 0.10.0 |
 
-**Dati attuali:** 628 aeroporti e 18.269 rotte visibili: 11.299 attive, 6.851 stagionali e 119 annunciate, ferme al 1° novembre. Treni del 29 dicembre, rielaborati il 31: 57.293 collegamenti diretti.
+**Dati attuali:** 638 aeroporti e 18.543 rotte visibili: 11.191 attive, 7.198 stagionali e 154 annunciate, al 31 dicembre. Settimana completa per 246 aeroporti: a omaxim mancano delle giornate. Treni del 31 dicembre: 57.408 collegamenti diretti.
 
 **Prossimo:** viaggi salvati (#50). Poi, nell'ordine: export (#39), aggiornamento automatico (#54), nome nuovo e 1.0 (#25).
 

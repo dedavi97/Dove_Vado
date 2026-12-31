@@ -2,6 +2,13 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.10.3 · 31 dicembre 2026
+
+Voli contati meglio dopo le feste.
+
+- Nei dati di fine dicembre mancavano due martedì: molte rotte sembravano volare meno del vero. Ora si guarda più indietro.
+- Tolte 826 rotte segnate attive senza che risultasse nessun volo, come Groningen-Guernsey.
+
 ## 0.10.2 · 31 dicembre 2026
 
 Colori nuovi, stavolta davvero diversi.

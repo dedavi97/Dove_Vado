@@ -56,5 +56,9 @@ def riepilogo(precedente, nuovi, avvisi):
         if prima and con_voli and stati["attiva"] < prima * 0.7:
             righe.append(f"ATTENZIONE: le rotte attive scendono da {prima} a {stati['attiva']}. "
                          "Controlla prima di pubblicare, soprattutto se non e' un cambio di stagione.")
+        completi_prima = sum(1 for a in precedente["aeroporti"].values() if a["settimana_completa"])
+        if con_voli and completi < completi_prima * 0.7:
+            righe.append(f"ATTENZIONE: gli aeroporti con la settimana completa scendono da {completi_prima} a {completi}: "
+                         "a omaxim mancano delle giornate. Conviene non pubblicare e riprovare tra qualche giorno.")
     righe += [f"AVVISO: {a}" for a in avvisi]
     return "\n".join(righe)

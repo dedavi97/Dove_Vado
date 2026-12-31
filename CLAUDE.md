@@ -186,7 +186,7 @@ Regola generale: `giorni` = 7 caratteri da lunedì a domenica, `1` = vola. Esemp
 
 ## Come si ricostruisce la settimana
 
-Per ogni aeroporto e giorno della settimana si prende la giornata più recente che lo contiene, poi si contano i voli per rotta e compagnia. Si usano solo le giornate dall'ultimo cambio d'orario (ultima domenica di marzo e di ottobre), al massimo 21; se sono meno di 7, le ultime 7.
+Per ogni aeroporto e giorno della settimana si prende la giornata più recente che lo contiene, poi si contano i voli per rotta e compagnia. Si usano solo le giornate dall'ultimo cambio d'orario (ultima domenica di marzo e di ottobre), al massimo 42; se sono meno di 7, le ultime 7.
 
 Formato di un volo nei file giornalieri: `[meta, compagnia, numero, partenza, arrivo, fuso_partenza, fuso_arrivo]`, con i fusi in minuti. Esempio: `["FRA", "EN", "EN297", "06:00", "07:25", "60", "60"]`.
 
@@ -354,6 +354,7 @@ Dalla 0.10.0, uniti in `main` con la 0.10.1 il 31 dicembre 2026.
 
 ## Trappole
 
+- **omaxim salta delle giornate** e tiene online solo gli ultimi 28 file. A Natale 2026 mancavano due martedì di fila: con 21 giorni restavano 26 aeroporti completi su 573 e 974 rotte attive senza un volo (le teneva in vita Wikipedia). Con 42 giorni sono 246 e 100. Le giornate vecchie si usano solo dove manca quel giorno della settimana. Lo scanner ora avvisa se le settimane complete calano di oltre il 30%.
 - **Nessuna giornata di omaxim è completa.** Sommandole, nel test 426 aeroporti dell'area su 582 hanno tutti e 7 i giorni. Per gli altri i numeri sono bassi: è il motivo di `settimana_completa`.
 - **Il file settimanale di omaxim è fermo al 4 ottobre 2026** e ha ancora l'orario estivo.
 - **omaxim può fermarsi all'improvviso:** è il lavoro di una sola persona.

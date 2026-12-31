@@ -92,6 +92,11 @@ class TestSettimana(unittest.TestCase):
         self.assertEqual(date_usate[0], "2026-10-25")
         self.assertNotIn("2026-10-24", date_usate)
 
+    def test_un_giorno_mancante_si_prende_da_settimane_prima(self):
+        giornate = [giornata("2026-11-03", {"TRN": [volo("OTP")]}),  # un martedi' di cinque settimane prima
+                    *(giornata(f"2026-12-{g:02}", {"TRN": [volo("OTP")]}) for g in (2, 3, 4, 5, 6, 7))]
+        self.assertTrue(ricostruisci(giornate, AREA, CONOSCIUTI)["copertura"]["TRN"]["completa"])
+
     def test_finestra_appena_dopo_il_cambio_prende_7_giornate(self):
         giornate = [giornata(f"2026-10-{g}", {}) for g in range(20, 28)]
         self.assertEqual(len(finestra(giornate)), 7)
@@ -344,6 +349,12 @@ class TestDifferenze(unittest.TestCase):
         precedente, _ = crea(settimana_piena() + settimana_piena("BGY", "OTP"))
         dati, _ = crea([giornata("2026-11-02", {"TRN": [volo("OTP")]})], precedente=precedente)
         self.assertIn("scendono", riepilogo(precedente, dati, []))
+
+    def test_settimane_incomplete_segnalate(self):
+        precedente, _ = crea(settimana_piena())
+        dati, _ = crea(settimana_piena()[:5], precedente=precedente)
+        self.assertIn("settimana completa scendono", riepilogo(precedente, dati, []))
+        self.assertNotIn("settimana completa scendono", riepilogo(precedente, precedente, []))
 
     def test_prima_esecuzione(self):
         dati, _ = crea(settimana_piena())

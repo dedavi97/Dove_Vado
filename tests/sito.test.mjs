@@ -428,8 +428,8 @@ test("dati veri: quattro fonti, stati validi, nessuna rotta ucraina attiva", () 
   assert.ok(dati.rotte.some((r) => r.stato === "attiva" && r.stagionale_wiki));
   const attiveUa = dati.rotte.filter((r) => r.stato === "attiva" && dati.aeroporti[r.da].paese === "UA");
   assert.deepEqual(attiveUa, []);
-  const annunciata = meteDa(dati, "OTP").find((m) => m.id === "TBS");
-  assert.match(testoStato(annunciata), /^annunciata, dal /);
+  const { da, a } = dati.rotte.find((r) => r.stato === "annunciata" && r.periodo?.dal); // alcune su Wikipedia non hanno data
+  assert.match(testoStato(meteDa(dati, da).find((m) => m.id === a)), /^annunciata, dal /);
 });
 
 test("controllo dei dati: file sbagliati rifiutati", () => {

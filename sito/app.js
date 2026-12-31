@@ -43,6 +43,7 @@ const COLORI = {
   treno: colore("--treno"),
   autobus: colore("--autobus"),
   traghetto: colore("--traghetto"),
+  mano: colore("--mano"),
   attivaChiaro: colore("--attiva-chiaro"),
   trenoChiaro: colore("--treno-chiaro"),
   autobusChiaro: colore("--autobus-chiaro"),
@@ -489,15 +490,15 @@ function iconaTratta(punti, da, a, mezzo, classe = "") {
 
 // Il giro va disegnato per ultimo: bianco e spesso, sopra alle linee delle mete. In mezzo a ogni tratta c'e' l'icona del mezzo.
 function disegnaGiro() {
-  const linea = (punti, peso, opacita, tratteggio = null) => L.polyline(punti, {
-    renderer: disegno, interactive: false, color: COLORI.giro, weight: peso, opacity: opacita, dashArray: tratteggio,
+  const linea = (punti, peso, opacita, aMano = false) => L.polyline(punti, {
+    renderer: disegno, interactive: false, color: aMano ? COLORI.mano : COLORI.giro, weight: peso, opacity: opacita, dashArray: aMano ? "2 7" : null,
   }).addTo(livelloArchi);
   stato.tappe.slice(1).forEach((tappa, i) => {
     if (!tappa.mezzo) return; // da scegliere: nessuna linea
     const [prima, da, a] = [stato.tappe[i].id, tappa.da, tappa.id].map(luogo);
     if (prima !== da) linea(puntiTratta(prima, da, "treno"), 1, 0.7); // lo spostamento per conto proprio
     const punti = puntiTratta(da, a, tappa.mezzo);
-    linea(punti, 3, 1, tappa.mezzo === MANO ? "2 7" : null);
+    linea(punti, tappa.mezzo === MANO ? 4 : 3, 1, tappa.mezzo === MANO);
     iconaTratta(punti, da, a, tappa.mezzo);
   });
   const visti = new Set();
@@ -660,7 +661,7 @@ function nomiCompagnie(meta, quante) {
   return nomi.length > quante ? `${nomi.slice(0, quante).join(", ")} +${nomi.length - quante}` : nomi.join(", ") || "Compagnia non indicata";
 }
 
-// Aereo tondo e blu, treno quadrato e rosa, autobus rombo e giallo, traghetto triangolo e viola: stessa grandezza e stesso posto, in lista e nell'itinerario.
+// Aereo tondo e blu, treno quadrato e rosa, autobus rombo e giallo, traghetto triangolo e turchese: stessa grandezza e stesso posto, in lista e nell'itinerario.
 function tessera(mezzo) {
   const forma = crea("span", `tessera tessera-${mezzo}`);
   forma.append(icona(mezzo));

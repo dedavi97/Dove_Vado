@@ -20,23 +20,6 @@
       <span class="versione" id="versione"></span>
     </div>
 
-    <div id="ricerca" class="ricerca">
-      <label for="partenza" class="nascosto">Partenza</label>
-      <input id="partenza" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
-             placeholder="Partenza: città o aeroporto"
-             role="combobox" aria-expanded="false" aria-controls="suggerimenti" aria-autocomplete="list">
-      <button id="togli-partenza" class="togli-partenza" type="button" aria-label="Togli la partenza" title="Togli la partenza" hidden>&times;</button>
-      <ul id="suggerimenti" class="suggerimenti" role="listbox" aria-label="Aeroporti e città trovati" hidden></ul>
-    </div>
-
-    <nav id="giro" class="giro" aria-label="Il tuo giro" hidden>
-      <button id="mostra-viaggio" class="mostra-viaggio" type="button">
-        <span id="giro-nomi" class="giro-nomi"></span>
-        <span id="giro-totale" class="giro-totale"></span>
-      </button>
-      <button id="ricomincia" class="ricomincia" type="button" title="Cancella tutto il viaggio">&#8635; Ricomincia</button>
-    </nav>
-
     <div class="schede" role="tablist" aria-label="Sezioni del sito">
       <button id="scheda-giro" class="scheda" type="button" role="tab" aria-controls="vista-giro" aria-selected="true">Giro</button>
       <button id="scheda-impostazioni" class="scheda" type="button" role="tab" aria-controls="vista-impostazioni" aria-selected="false">Opzioni</button>
@@ -63,21 +46,34 @@
           <span class="maniglia-segno"></span>
           <span id="titolo" class="pannello-titolo">Caricamento dei dati...</span>
         </button>
-        <button id="chiudi-giro" class="azione azione-testa azione-piena" type="button" hidden>Torna a casa</button>
-        <button id="annulla-testa" class="azione azione-testa azione-neutra" type="button" hidden>Annulla il rientro</button>
+        <button id="mostra-viaggio" class="mostra-viaggio" type="button" aria-expanded="false" aria-controls="itinerario" hidden>Itinerario</button>
+      </div>
+      <div id="azioni-testa" class="azioni-testa" hidden>
+        <button id="ricomincia" class="azione azione-neutra" type="button"></button>
+        <button id="chiudi-giro" class="azione azione-piena" type="button" hidden>Torna a casa</button>
+        <button id="annulla-testa" class="azione azione-neutra" type="button" hidden>Annulla il rientro</button>
+        <button id="cambia-ritorno" class="azione" type="button" hidden>Cambia il ritorno</button>
       </div>
       <div id="scorrimento" class="scorrimento">
         <div id="mezzi" class="mezzi" role="group" aria-label="Con cosa parti" hidden>
           <button id="mezzo-aereo" class="mezzo" type="button" aria-pressed="true"><svg class="icona icona-aereo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>Aereo</button>
           <button id="mezzo-treno" class="mezzo" type="button" aria-pressed="false"><svg class="icona icona-treno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM11 10H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>Treno</button>
         </div>
+        <div id="ricerca" class="ricerca">
+          <label for="partenza" class="nascosto">Partenza</label>
+          <input id="partenza" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+                 placeholder="Partenza: città o aeroporto"
+                 role="combobox" aria-expanded="false" aria-controls="suggerimenti" aria-autocomplete="list">
+          <button id="togli-partenza" class="togli-partenza" type="button" aria-label="Togli la partenza" title="Togli la partenza" hidden>&times;</button>
+          <ul id="suggerimenti" class="suggerimenti" role="listbox" aria-label="Aeroporti e città trovati" hidden></ul>
+        </div>
         <ol id="itinerario" class="itinerario" aria-label="Itinerario" hidden></ol>
+        <p id="giro-totale" class="giro-totale" hidden></p>
         <section id="riepilogo" class="riepilogo" aria-label="Totali del viaggio" hidden>
           <p id="riepilogo-totale" class="riepilogo-totale"></p>
           <p id="riepilogo-fine" class="riepilogo-fine"></p>
           <dl id="statistiche" class="statistiche" aria-label="Il viaggio in numeri"></dl>
           <p class="riepilogo-nota">Il tempo è solo quello a bordo, senza soste né spostamenti tra stazione e aeroporto. Quello dei treni è il più frequente. I giorni delle tratte non vengono confrontati: controlla che si incastrino prima di prenotare.</p>
-          <button id="nuovo-viaggio" class="azione azione-neutra nuovo-viaggio" type="button">&#8635; Nuovo viaggio</button>
         </section>
         <div id="buco" class="buco" role="group" aria-labelledby="buco-testo" hidden>
           <p id="buco-testo"></p>
@@ -85,7 +81,6 @@
         </div>
         <div id="azioni-rientro" class="azioni-rientro" hidden>
           <button id="annulla-rientro" class="azione azione-neutra" type="button">Annulla il rientro</button>
-          <button id="cambia-ritorno" class="azione" type="button" hidden>Cambia il ritorno</button>
         </div>
         <div id="domanda" class="domanda" hidden>
           <div class="comandi">
@@ -121,10 +116,10 @@
             <input id="raggio" class="raggio" type="range" min="0" max="400" step="10" value="150">
           </div>
           <p id="avviso" class="avviso" hidden></p>
+          <ul id="lista" class="lista"></ul>
         </div>
         <p id="vuoto" class="vuoto" hidden></p>
         <div id="vuoto-azioni" class="vuoto-azioni" hidden></div>
-        <ul id="lista" class="lista"></ul>
         <footer id="fonti" class="fonti"></footer>
       </div>
     </section>
@@ -282,10 +277,10 @@
 
       <h3>Cambiare idea</h3>
       <ul class="elenco">
-        <li><strong>Togliere una tappa:</strong> tocca la × accanto alla tappa, nell'itinerario. Se l'itinerario non si vede, scorri il pannello in su o tocca i nomi in alto. Le altre restano, e il sito ti chiede come andare tra le due rimaste vicine. Non sceglie mai al posto tuo.</li>
+        <li><strong>Togliere una tappa:</strong> tocca la × accanto alla tappa, nell'itinerario. Se l'itinerario non si vede, tocca "Itinerario" accanto alla domanda. Le altre restano, e il sito ti chiede come andare tra le due rimaste vicine. Non sceglie mai al posto tuo.</li>
         <li><strong>Annullare il rientro:</strong> "Annulla il rientro" toglie il ritorno e ti riporta ad aggiungere tappe.</li>
-        <li><strong>Cambiare solo il ritorno:</strong> "Cambia il ritorno", nel riepilogo.</li>
-        <li><strong>Ricominciare:</strong> "Ricomincia" cancella tutto il giro, senza chiedere conferma.</li>
+        <li><strong>Cambiare solo il ritorno:</strong> "Cambia il ritorno", in alto quando il viaggio è completo.</li>
+        <li><strong>Ricominciare:</strong> "Ricomincia" toglie tutto il viaggio, senza chiedere conferma. Se l'hai toccato per sbaglio, "Riprendi" lo rimette com'era.</li>
       </ul>
 
       <h3>Cosa vogliono dire i colori</h3>

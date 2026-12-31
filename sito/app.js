@@ -69,8 +69,6 @@ const pagina = {
   campo: document.getElementById("partenza"),
   togli: document.getElementById("togli-partenza"),
   suggerimenti: document.getElementById("suggerimenti"),
-  giro: document.getElementById("giro"),
-  giroNomi: document.getElementById("giro-nomi"),
   giroTotale: document.getElementById("giro-totale"),
   itinerario: document.getElementById("itinerario"),
   domanda: document.getElementById("domanda"),
@@ -94,6 +92,7 @@ const pagina = {
   ultimaTappaCasa: document.getElementById("ultima-tappa-casa"),
   ultimaTappaQuante: document.getElementById("ultima-tappa-quante"),
   azioniRientro: document.getElementById("azioni-rientro"),
+  azioniTesta: document.getElementById("azioni-testa"),
   annullaTesta: document.getElementById("annulla-testa"),
   mostraViaggio: document.getElementById("mostra-viaggio"),
   apriCerca: document.getElementById("apri-cerca"),
@@ -109,7 +108,6 @@ const pagina = {
   buco: document.getElementById("buco"),
   bucoTesto: document.getElementById("buco-testo"),
   bucoScelte: document.getElementById("buco-scelte"),
-  nuovoViaggio: document.getElementById("nuovo-viaggio"),
   mezzi: document.getElementById("mezzi"),
   filtroMezzo: [...document.querySelectorAll("[data-mezzo]")],
   mezzoAereo: document.getElementById("mezzo-aereo"),
@@ -152,6 +150,7 @@ const stato = {
   punti: { aereo: [], treno: [] }, // tra cui scegliere
   filtriAperti: false,
   cercaAperta: false,
+  precedente: null, // il viaggio tolto con Ricomincia, per chi l'ha toccato per sbaglio
   raggioVicino: impostazioni.vicino,
   fase: "tappe", // "tappe": si aggiungono tappe; "ritorno": si sceglie come tornare; "chiuso": giro finito
   raggio: impostazioni.raggio,
@@ -525,7 +524,7 @@ function portaInVista(posto) {
 }
 
 function spazioOccupatoDalPannello() {
-  return schermoLargo() ? 0 : pagina.pannello.offsetHeight;
+  return schermoLargo() ? 0 : altezzaFermata(fermata); // l'altezza d'arrivo, non quella a meta' animazione
 }
 
 // ---------------------------------------------------------------- catena del giro
@@ -542,17 +541,24 @@ function aggiornaMisureMappa() {
   mappa.invalidateSize({ pan: false });
 }
 
-// Con una tappa basta il campo Partenza; da due in poi ci sono i nomi del viaggio. Le tappe si cambiano nell'itinerario.
+// Sotto alla domanda i due modi di uscirne: ricominciare o tornare a casa.
 function disegnaTestata() {
-  const giroVero = stato.tappe.length >= 2;
-  pagina.ricerca.hidden = giroVero;
-  pagina.giro.hidden = !giroVero;
-  if (!giroVero) return;
-  const nomi = stato.tappe.map(({ id }) => nomeTappa(luogo(id)));
-  pagina.giroNomi.title = nomi.join(" > ");
-  // Contano da dove sono partito e dove sono adesso: le tappe in mezzo si leggono nell'itinerario.
-  pagina.giroNomi.textContent = (nomi.length > 3 ? [nomi[0], "…", nomi[nomi.length - 1]] : nomi).join(" > ");
-  pagina.giroTotale.textContent = testoGiroInBreve();
+  const { fase, tappe } = stato;
+  const intero = trattaDaScegliere(tappe) < 0;
+  pagina.azioniTesta.hidden = !tappe.length;
+  pagina.ricomincia.textContent = tappe.length < 2 ? "Cambia partenza" : "↻ Ricomincia";
+  pagina.chiudiGiro.hidden = fase !== "tappe" || tappe.length < 2 || !intero;
+  pagina.annullaTesta.hidden = fase !== "ritorno";
+  pagina.cambiaRitorno.hidden = fase !== "chiuso";
+  pagina.giroTotale.hidden = tappe.length < 2 || fase === "chiuso"; // a viaggio completo i totali sono nel riepilogo
+  if (!pagina.giroTotale.hidden) pagina.giroTotale.textContent = testoGiroInBreve();
+}
+
+// "Itinerario" serve solo se sta sopra, fuori vista. La freccia dice se toccando si va su o si torna alle mete.
+function disegnaMostraViaggio() {
+  const inizio = stato.tappe.length > 1 ? inizioPannello() : 0;
+  pagina.mostraViaggio.hidden = !inizio;
+  pagina.mostraViaggio.setAttribute("aria-expanded", String(pagina.scorrimento.scrollTop < inizio - 40));
 }
 
 function testoGiroInBreve() {
@@ -1067,10 +1073,8 @@ function disegnaPannello() {
   pagina.titolo.textContent = fase === "chiuso" ? "Il tuo viaggio, completo" : "Il tuo viaggio";
   pagina.mezzi.hidden = true;
   pagina.itinerario.hidden = false;
-  pagina.chiudiGiro.hidden = fase !== "tappe" || stato.tappe.length < 2 || !intero;
+  pagina.ricerca.hidden = true;
   pagina.azioniRientro.hidden = fase !== "chiuso";
-  pagina.annullaTesta.hidden = fase !== "ritorno";
-  pagina.cambiaRitorno.hidden = fase !== "chiuso";
   pagina.domanda.hidden = !chiede;
   pagina.ritorno.hidden = fase !== "ritorno" || !intero;
   pagina.strumenti.hidden = fase !== "tappe";
@@ -1241,6 +1245,7 @@ function aggiornaGiro(inquadraTutto = true) {
   aggiornaTogli();
   ridisegna(inquadraTutto);
   pagina.scorrimento.scrollTop = inizioPannello();
+  disegnaMostraViaggio();
 }
 
 // Da telefono si parte dalle mete, e l'itinerario e' subito sopra. Su uno schermo alto, se ci stanno, si vedono tutti e due.
@@ -1373,22 +1378,30 @@ function mostraInvito() {
   pagina.mezzi.hidden = !stato.rete?.treni;
   pagina.mezzoAereo.setAttribute("aria-pressed", String(!inTreno));
   pagina.mezzoTreno.setAttribute("aria-pressed", String(inTreno));
-  for (const parte of [pagina.buco, pagina.itinerario, pagina.domanda]) parte.hidden = true;
+  pagina.ricerca.hidden = false;
+  for (const parte of [pagina.buco, pagina.itinerario, pagina.domanda, pagina.mostraViaggio]) parte.hidden = true;
   pagina.filtri.hidden = true;
   pagina.avviso.hidden = true;
-  pagina.chiudiGiro.hidden = true;
   pagina.ritorno.hidden = true;
   pagina.riepilogo.hidden = true;
   pagina.azioniRientro.hidden = true;
-  pagina.annullaTesta.hidden = true;
   pagina.lista.replaceChildren();
+  const nomi = (stato.precedente?.tappe || []).map(({ id }) => nomeTappa(luogo(id)));
+  const riprendi = nomi.length && { nome: `Riprendi ${(nomi.length > 3 ? [nomi[0], "…", nomi[nomi.length - 1]] : nomi).join(" > ")}`, azione: riprendiViaggio };
   mostraVuoto(inTreno
     ? "Scrivi una città qui sopra, oppure tocca un punto sulla mappa. Sulla mappa ci sono le città più grandi: le altre si trovano scrivendo il nome."
-    : "Scrivi una città o un codice qui sopra, oppure tocca un punto sulla mappa.");
+    : "Scrivi una città o un codice qui sopra, oppure tocca un punto sulla mappa.", riprendi ? [riprendi] : []);
+}
+
+function riprendiViaggio() {
+  Object.assign(stato, stato.precedente);
+  aggiornaGiro();
 }
 
 // Torna all'inizio: nessun giro, tutti gli aeroporti sulla mappa, filtri azzerati.
 function ricomincia() {
+  const { tappe, fase, ritornoAggiunto, raggio } = stato;
+  stato.precedente = tappe.length > 1 ? { tappe, fase, ritornoAggiunto, raggio } : null;
   stato.tappe = [];
   stato.fase = "tappe";
   stato.ritornoAggiunto = false;
@@ -1462,9 +1475,11 @@ pagina.apriCerca.addEventListener("click", () => {
   if (stato.cercaAperta) pagina.cercaMeta.focus();
 });
 pagina.mostraViaggio.addEventListener("click", () => {
+  const inVista = pagina.mostraViaggio.getAttribute("aria-expanded") === "true";
   if (!schermoLargo() && fermata === 0) vaiAFermata(1);
-  pagina.scorrimento.scrollTo({ top: 0, behavior: "smooth" });
+  pagina.scorrimento.scrollTo({ top: inVista ? inizioPannello() : 0, behavior: "smooth" });
 });
+pagina.scorrimento.addEventListener("scroll", disegnaMostraViaggio, { passive: true });
 pagina.apriFiltri.addEventListener("click", () => {
   stato.filtriAperti = !stato.filtriAperti;
   disegnaFiltri();
@@ -1484,7 +1499,6 @@ for (const [campo, mezzo] of [[pagina.puntoAereo, "aereo"], [pagina.puntoTreno, 
   });
 }
 pagina.ricomincia.addEventListener("click", ricomincia);
-pagina.nuovoViaggio.addEventListener("click", ricomincia);
 pagina.chiudiGiro.addEventListener("click", chiudiGiro);
 pagina.annullaRientro.addEventListener("click", annullaRientro);
 pagina.annullaTesta.addEventListener("click", annullaRientro);
@@ -1504,17 +1518,17 @@ let vistaMappa = null; // centro e zoom salvati uscendo dal giro: una mappa nasc
 
 function mostraScheda() {
   const attiva = schedaDaIndirizzo();
-  if (attiva !== "giro" && !document.getElementById("vista-giro").hidden) {
+  const inGiro = attiva === "giro";
+  const affianco = schermoLargo(); // c'e' posto: la mappa resta, e le altre schede prendono il posto del pannello
+  if (!inGiro && !affianco && !document.getElementById("vista-giro").hidden) {
     vistaMappa = { centro: mappa.getCenter(), zoom: mappa.getZoom() };
   }
   for (const scheda of SCHEDE) {
     const aperta = scheda === attiva;
     document.getElementById(`scheda-${scheda}`).setAttribute("aria-selected", String(aperta));
-    document.getElementById(`vista-${scheda}`).hidden = !aperta;
+    document.getElementById(`vista-${scheda}`).hidden = !aperta && !(scheda === "giro" && affianco);
   }
-  const inGiro = attiva === "giro";
-  pagina.ricerca.classList.toggle("nascosta-in-pagina", !inGiro);
-  pagina.giro.classList.toggle("nascosta-in-pagina", !inGiro);
+  pagina.pannello.classList.toggle("coperto", !inGiro);
   if (inGiro) {
     mappa.invalidateSize({ pan: false });
     if (vistaMappa) mappa.setView(vistaMappa.centro, vistaMappa.zoom, { animate: false });
@@ -1583,11 +1597,15 @@ function applicaImpostazioni(nuove) {
   if (cambia("vicino")) stato.raggioVicino = impostazioni.vicino;
   if (!stato.rete) return;
   if (cambia("minimoGiorni")) stato.rete = creaRete(stato.dati, stato.rete.treni, impostazioni.minimoGiorni);
-  if (!partenza()) return;
+  if (!partenza()) {
+    if (schermoLargo()) disegnaPartenze(); // la mappa e' li' accanto: l'effetto si vede subito
+    return;
+  }
   aggiornaPartenza(cambia("vicino", "puntoProposto") ? {} : { ...stato.da });
   stato.selezionata = null;
   disegnaFiltroPaese();
   disegnaPannello();
+  if (schermoLargo()) disegnaRotte(false);
 }
 
 for (const campo of pagina.opzioni) {
@@ -1608,6 +1626,12 @@ function chiudiSuggerimenti() {
   pagina.campo.removeAttribute("aria-activedescendant");
 }
 
+// Prima il campo si chiude e il pannello scende: l'inquadratura della mappa conta su quell'altezza.
+function scegliTrovato(id) {
+  pagina.campo.blur();
+  iniziaGiro(id);
+}
+
 function disegnaSuggerimenti() {
   const voci = stato.trovati.map((trovato, i) => {
     const { id, tipo, nome, paese } = trovato;
@@ -1621,11 +1645,9 @@ function disegnaSuggerimenti() {
     const segno = crea("span", "codice", tipo === "aeroporto" ? id : undefined);
     if (tipo !== "aeroporto") segno.append(icona("treno"));
     voce.append(segno, testo);
-    // pointerdown arriva prima che il campo perda il fuoco e chiuda l'elenco
-    voce.addEventListener("pointerdown", (evento) => {
-      evento.preventDefault();
-      iniziaGiro(id);
-    });
+    // Il campo non deve perdere il fuoco, o l'elenco si chiude prima del clic. Con "click" si puo' anche scorrere col dito.
+    voce.addEventListener("pointerdown", (evento) => evento.preventDefault());
+    voce.addEventListener("click", () => scegliTrovato(id));
     return voce;
   });
   if (!voci.length) {
@@ -1660,7 +1682,11 @@ pagina.campo.addEventListener("input", () => {
   disegnaSuggerimenti();
 });
 
-pagina.campo.addEventListener("focus", () => pagina.campo.select());
+// Da telefono la tastiera copre meta' schermo: il pannello sale, cosi' si vedono i risultati.
+pagina.campo.addEventListener("focus", () => {
+  pagina.campo.select();
+  if (!schermoLargo()) vaiAFermata(2);
+});
 
 pagina.campo.addEventListener("keydown", (evento) => {
   if (evento.key === "Escape") {
@@ -1675,8 +1701,7 @@ pagina.campo.addEventListener("keydown", (evento) => {
     disegnaSuggerimenti();
   } else if (evento.key === "Enter") {
     evento.preventDefault();
-    iniziaGiro(stato.trovati[Math.max(stato.evidenziato, 0)].id);
-    pagina.campo.blur();
+    scegliTrovato(stato.trovati[Math.max(stato.evidenziato, 0)].id);
   }
 });
 
@@ -1684,11 +1709,12 @@ pagina.campo.addEventListener("blur", () => {
   chiudiSuggerimenti();
   if (partenza()) pagina.campo.value = testoLuogo(luogo(partenza()));
   aggiornaTogli();
+  if (!schermoLargo()) vaiAFermata(1);
 });
 
 // ---------------------------------------------------------------- pannello trascinabile
 
-const FERMATE = [0, 0.45, 0.85]; // 0 = solo il titolo
+const FERMATE = [0, 0.5, 0.9]; // 0 = solo il titolo
 let fermata = 1;
 
 function schermoLargo() {
@@ -1754,8 +1780,12 @@ window.addEventListener("resize", () => {
   if (!schermoLargo()) pagina.pannello.style.height = `${altezzaFermata(fermata)}px`;
   mappa.invalidateSize();
   // Passando da telefono a colonna cambia lo spazio per la mappa: si rifa' l'inquadratura.
-  if (schermoLargo() !== eraLargo && partenza()) disegnaRotte(true);
+  if (schermoLargo() !== eraLargo) {
+    mostraScheda();
+    if (partenza()) disegnaRotte(true);
+  }
   eraLargo = schermoLargo();
+  if (partenza()) disegnaMostraViaggio();
 });
 
 // ---------------------------------------------------------------- avvio

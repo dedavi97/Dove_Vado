@@ -28,6 +28,7 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 49 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.18 | M | "Ricomincia" accanto a "Torna a casa" e barra in alto ridotta: il viaggio sta tutto nel pannello, da PC mappa a tutta altezza. Richiesta di Davide. |
 | 48 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.17 | M | Schermata riordinata: la domanda fa da titolo, comandi su due righe, itinerario a una riga per tratta, mete subito in vista da telefono. Richiesta di Davide. |
 | 47 | 2026-12-31 | Sito | Miglioria | Chiuso in 0.7.0-treni.17 | P | Spostamento tra aeroporto e stazione segnato solo tra città diverse, con un'opzione per vederlo sempre. Dubbio di Davide. |
 | 45 | 2026-12-31 | Sito | Funzione | Chiuso in 0.7.0-treni.16 | M | Filtro "Ultima tappa": solo mete da cui poi c'è un diretto per casa o vicino, al posto del gruppo "Con una tappa in mezzo". Richiesta di Davide. |

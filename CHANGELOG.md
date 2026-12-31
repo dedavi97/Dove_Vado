@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici.
 
+## 0.7.0-treni.18 · 31 dicembre 2026
+
+Versione di prova: tutto il viaggio nel pannello, più spazio alla mappa.
+
+- "Ricomincia" è accanto a "Torna a casa", sotto alla domanda. Se lo tocchi per sbaglio, "Riprendi" rimette il viaggio com'era.
+- La barra in alto è molto più piccola. La partenza si scrive nel pannello, sotto a "Da dove parti?".
+- Da computer la mappa è a tutta altezza. Opzioni, Aiuto e Info si aprono di fianco, e se cambi un'opzione la mappa si aggiorna davanti a te.
+- "Itinerario", accanto alla domanda, porta alle tappe già scelte e poi di nuovo alle mete.
+
 ## 0.7.0-treni.17 · 31 dicembre 2026
 
 Versione di prova: una schermata più ordinata.

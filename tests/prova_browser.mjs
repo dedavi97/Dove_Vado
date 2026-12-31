@@ -345,6 +345,10 @@ const SCENARI = {
       ok(await p.visibile(`vista-${nome}`), `la scheda ${nome} si apre`);
       await p.foto(nome);
     }
+    const novita = (cosa) => p.js(`[...document.querySelectorAll("#info-changelog details")].${cosa}`);
+    ok((await novita("length")) > 1 && (await novita("findIndex((d) => d.open)")) === 0 && (await novita("filter((d) => d.open).length")) === 1, "nelle novita' e' aperta solo l'ultima versione");
+    await p.js(`document.getElementById("info-changelog").scrollIntoView()`);
+    await p.foto("novita");
   },
 
   async senza_treni(p, ok) {

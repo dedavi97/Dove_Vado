@@ -1205,10 +1205,13 @@ function caricaChangelog() {
   fetch("CHANGELOG.md", { cache: "no-cache" })
     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
     .then((testo) => {
-      pagina.infoChangelog.replaceChildren(...leggiChangelog(testo).flatMap(({ titolo, voci }) => {
+      pagina.infoChangelog.replaceChildren(...leggiChangelog(testo).map(({ titolo, frase, voci }, i) => {
+        const versione = crea("details", "dettagli");
+        versione.open = i === 0;
         const elenco = crea("ul");
         elenco.append(...voci.map((v) => crea("li", null, v)));
-        return [crea("h4", null, titolo), elenco];
+        versione.append(crea("summary", null, titolo), ...(frase ? [crea("p", null, frase)] : []), elenco);
+        return versione;
       }));
     })
     .catch(() => {

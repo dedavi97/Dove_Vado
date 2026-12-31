@@ -84,7 +84,7 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - statistiche: tornano con i totali, la tratta più rara, frequenze sconosciute mai zero;
 - opzioni: distanza tra stazione e aeroporto sul caso vero Udine-Trieste, luogo proposto, treni rari, ordine, quanti nomi;
 - senza il file dei treni, o con un file rotto, restano i soli aerei;
-- changelog letto dal file vero, impostazioni salvate, rovinate o senza memoria;
+- changelog letto dal file vero, con frase e voci separate, impostazioni salvate, rovinate o senza memoria;
 - il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.
 
 ## Prova nel browser: `prova_browser.mjs`
@@ -97,7 +97,7 @@ Si avvia con `Prova_Sito.bat` e dura circa 20 secondi. Serve Node 22 o più nuov
 | `viaggio` | Torino > Bucarest > Tbilisi: zoom fermo, tappa in vista, almeno una meta visibile, ricerca e filtri |
 | `ultima_tappa` | Il filtro, il ritorno disegnato solo per la meta toccata, e da lì si torna davvero |
 | `ritorno` | Scelta, riepilogo, Cambia, Annulla, Ricomincia e Riprendi, tappa tolta senza inventare tratte |
-| `opzioni` | Le opzioni hanno effetto, le schede si aprono, la mappa non si sposta |
+| `opzioni` | Le opzioni hanno effetto, le schede si aprono, nelle Novità è aperta solo l'ultima versione, la mappa non si sposta |
 | `senza_treni` | Senza il file dei treni resta il sito con i soli aerei |
 
 In ogni scenario: nessun errore nella pagina, niente che scorra di lato, pulsanti di almeno 44 px.

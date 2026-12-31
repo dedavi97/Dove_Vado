@@ -228,9 +228,12 @@ export function leggiChangelog(testo) {
   const versioni = [];
   for (const riga of testo.split(/\r?\n/)) {
     if (riga.startsWith("## ")) {
-      versioni.push({ titolo: riga.slice(3).trim(), voci: [] });
+      versioni.push({ titolo: riga.slice(3).trim(), frase: "", voci: [] });
     } else if (versioni.length && riga.trim()) {
-      versioni[versioni.length - 1].voci.push(riga.replace(/^- /, "").replaceAll("`", "").trim());
+      const ultima = versioni[versioni.length - 1];
+      const testoRiga = riga.replace(/^- /, "").replaceAll("`", "").trim();
+      if (riga.startsWith("- ")) ultima.voci.push(testoRiga);
+      else ultima.frase = `${ultima.frase} ${testoRiga}`.trim();
     }
   }
   return versioni;

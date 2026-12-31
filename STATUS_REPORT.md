@@ -2,7 +2,7 @@
 
 Aggiornato il 31 dicembre 2026.
 
-**Versione:** 0.7.0, online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/). Si costruisce un viaggio in più tappe con voli e treni diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
+**Versione:** 0.7.1. Il sito è online su [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/). Si costruisce un viaggio in più tappe con voli e treni diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
 
 | Tappa | Stato |
 |---|---|
@@ -13,16 +13,18 @@ Aggiornato il 31 dicembre 2026.
 | Treni 4 · Aerei e treni insieme, viaggio al centro | Fatta |
 | Treni 5 · Torna a casa e "Ultima tappa" | Fatta |
 | Unione in `main` | Fatta con la 0.7.0, su richiesta di Davide |
-| Treni 6 · Rifiniture | In corso: manca la prova su un telefono vero |
+| Treni 6 · Rifiniture | Fatta: prova sul telefono di Davide, nulla da segnalare |
 
 **Dati attuali:** 628 aeroporti, di cui 423 con la settimana completa, e 18.654 rotte: 11.378 attive, 7.157 stagionali e 119 annunciate. Il file dei voli pesa circa 4,8 MB, poco più di 0,3 MB compressi.
 
 **Prossimi passi, nell'ordine:**
-1. Davide prova il sito su un telefono vero (BACKLOG #14 e #22), poi si corregge ciò che emerge.
-2. Cambio del nome del progetto senza perdere nulla (BACKLOG #25): il nome nuovo lo sceglie Davide.
-3. Poi il resto del backlog: viaggi salvati nel browser (#50), export (#39), autobus (#28), spostamenti a mano (#46).
+1. Togliere i collegamenti in treno inventati attorno a Copenaghen (BACKLOG #51).
+2. Decidere sui 332 voli stagionali che dice solo Wikipedia (BACKLOG #52).
+3. Viaggi salvati nel browser (#50), export (#39), autobus (#28), spostamenti a mano (#46).
+4. Per ultimo il cambio del nome, con la pubblicazione della 1.0 (#25).
 
-**Cosa serve da Davide, oltre alla prova:**
+**Cosa serve da Davide:**
+- la decisione sul punto 52;
 - controllare le rotte di Torino (BACKLOG #1), che non blocca nulla;
 - aggiornare i dati quando serve con `Aggiorna_Dati.bat`: non si aggiornano da soli.
 

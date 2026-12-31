@@ -336,8 +336,8 @@ test("riepilogo: se manca una durata il totale e' un minimo", () => {
 test("changelog: versioni e voci, senza i segni del file", () => {
   const testo = "# Changelog\n\nIntro.\n\n## 0.2.0 · oggi\n\nFrase.\n\n- Una `cosa`\n- Altra\n\n## 0.1.0 · ieri\n- Prima\r\n";
   assert.deepEqual(leggiChangelog(testo), [
-    { titolo: "0.2.0 · oggi", voci: ["Frase.", "Una cosa", "Altra"] },
-    { titolo: "0.1.0 · ieri", voci: ["Prima"] },
+    { titolo: "0.2.0 · oggi", frase: "Frase.", voci: ["Una cosa", "Altra"] },
+    { titolo: "0.1.0 · ieri", frase: "", voci: ["Prima"] },
   ]);
   assert.deepEqual(leggiChangelog(""), []);
 });

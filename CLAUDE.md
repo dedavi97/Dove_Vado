@@ -38,7 +38,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 
 - Sito: https://dedavi97.github.io/Dove_Volo/ (GitHub Pages, ramo `main`, cartella radice). Si aggiorna da solo dopo ogni push.
 - Repo: https://github.com/dedavi97/Dove_Volo
-- Il nome del progetto cambierà, scelto da Davide: cosa toccare e cosa si rischia di perdere è in BACKLOG #25.
+- Il nome del progetto cambierà, scelto da Davide: per ultimo, con la 1.0. Cosa toccare e cosa si rischia di perdere è in BACKLOG #25.
 
 ## Struttura
 
@@ -201,7 +201,7 @@ Il disegno di partenza, tre momenti nella stessa pagina. Dalla 0.7.0 la schermat
 Come è stato realizzato, oltre il disegno:
 - Le rotte stagionali sono già tratteggiate perché i dati le hanno già; Wikipedia arriva con la 0.6.0.
 - Sopra i 900 px di larghezza il pannello diventa una colonna a sinistra.
-- **Schede:** Giro, Opzioni, Aiuto, Info. Usano l'indirizzo (`#aiuto`) così il tasto Indietro del telefono funziona. Le fonti con licenza stanno in Info; nel pannello restano la data e il rimando. Il testo di Novità viene da `CHANGELOG.md`: va scritto in parole semplici e ogni versione deve avere la sua voce, lo controlla un test.
+- **Schede:** Giro, Opzioni, Aiuto, Info. Usano l'indirizzo (`#aiuto`) così il tasto Indietro del telefono funziona. Le fonti con licenza stanno in Info; nel pannello restano la data e il rimando. Il testo di Novità viene da `CHANGELOG.md`: va scritto in parole semplici e corte, e ogni versione deve avere la sua voce, lo controlla un test. Ogni versione è un `details`, aperta solo l'ultima. Le versioni di prova di un ramo si riuniscono in quella finale.
 - **Impostazioni:** in `localStorage` di quel browser. Se la memoria non c'è, valgono i valori iniziali.
 - Toccare la riga di una meta la evidenzia; aggiungerla come tappa si fa col "+" o toccando il punto in mappa.
 - Il giro è `stato.tappe` in `sito/app.js` (ogni tappa ha anche il mezzo, vedi sotto): la prima è la partenza, le mete si cercano dall'ultima. Si può ripassare da un aeroporto già visitato, purché non sia l'ultima tappa.
@@ -285,6 +285,7 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 
 **Trappole dei dati ferroviari:**
 - **Treni spezzati al confine:** anche dentro la stessa fonte (ÖBB al Brennero e a Tarvisio, con lo stesso numero). Si uniscono con numero uguale, o con almeno tre fermate uguali al minuto. Sosta massima 30 minuti, 60 se fonte e numero sono gli stessi (a Tarvisio alcuni fermano 36). Nel dubbio no: un collegamento inventato è peggio di uno perso.
+- **Treni che si incrociano:** a Copenaghen un treno danese e uno svedese, in direzioni opposte, hanno gli stessi minuti in più stazioni della stessa città, e `_stesso_treno` li unisce: 333 collegamenti inventati, da correggere (BACKLOG #51).
 - **Numero del treno:** serve per unire i pezzi. gtfs.de non ce l'ha, DELFI sì.
 - **File pubblico di ÖBB:** non ha la parte italiana del diurno Vienna-Venezia. Il file con tutti gli operatori (copia Transitous) sì.
 - **SNCF:** gli autobus "Car TER" sono segnati come treni.
@@ -302,6 +303,7 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - **omaxim può fermarsi all'improvviso:** è il lavoro di una sola persona.
 - **Wikipedia:** il modello si chiama sia `Airport-dest-list` sia `Airport destination list`. La mappa da nome pagina a codice IATA passa da Wikidata (proprietà P238).
 - **Wikimedia può rispondere `maxlag`:** bisogna aspettare e riprovare, e non salvare l'errore nella cache.
+- **Voli in un verso solo:** se una stagionale è nota solo da Wikipedia e solo in un verso, quasi certamente è vecchia (BACKLOG #52).
 - **Wikipedia può elencare rotte morte.** La pagina di Kiev dice "voli sospesi dal 2022" e poi le elenca tutte: senza controllo erano 183 rotte ucraine attive. Per questo `leggi_pagina` scarta le pagine che lo dichiarano prima della tabella, e un test verifica che nessuna rotta ucraina sia attiva. Il filtro è prudente, vedi BACKLOG #16.
 - **Richieste a Wikipedia:** una a Wikidata per tutti i codici, poi le pagine a blocchi da 20, circa due minuti. Il risultato vale per la giornata in `cache/wikipedia_<data>.json`: per rifare la lettura va cancellato.
 - **Rotte assenti da aeroporti con settimana incompleta:** diventano `stagionale` anche se magari volano in un giorno che manca. Nella prima prova 180 aeroporti su 603 non hanno la settimana completa.

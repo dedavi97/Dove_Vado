@@ -12,6 +12,8 @@ import {
   cercaLuoghi, controllaTerra, creaRete, elencoMezzi, gruppiRitorno, luoghiDiPartenza, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
   modiDiretti, spostamentoAMano, testoFrequenza, testoLuogo, terraDa, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
+import { nomeFile, righeViaggio, testoViaggio } from "../sito/condividi.js";
+import { inquadratura } from "../sito/immagine.js";
 import { controllaNomi, scegliNomi } from "../sito/nomi.js";
 import { aggiungiLuoghi, leggiViaggi, nomeProposto, rimettiViaggio, salvaViaggio, stessoViaggio, togliViaggio, tratteSparite } from "../sito/viaggi.js";
 
@@ -1149,4 +1151,36 @@ test("dati veri: con Tutti la ricerca mette prima i posti piu' collegati", () =>
   const nomi = cercaLuoghi(reteVera(), "mila", 8, "").map((l) => l.nome);
   assert.equal(nomi[0], "Milano");
   assert.ok(nomi.indexOf("Milano Malpensa") < nomi.indexOf("Milas") || !nomi.includes("Milas"));
+});
+
+// ---------------------------------------------------------------- condividere
+
+test("condividi: il testo ha tutte le tratte in ordine, e gli spostamenti", () => {
+  const { tratte } = riepilogoRete(RETE, MISTO);
+  const righe = righeViaggio(RETE, MISTO, tratte, () => true);
+  assert.deepEqual(righe.map((r) => r.tipo).join(), "tappa,tratta,tappa,tratta,tappa,spostamento,tratta,tappa");
+  const testo = testoViaggio({ titolo: "Prova", righe, totale: "3 tratte", fine: "Ritorno.", indirizzo: "esempio.it" });
+  assert.match(testo, /^Prova\n\n1\. Torino > Bucarest Otopeni, in aereo\n/);
+  assert.match(testo, /3\. .* in treno\n/);
+  assert.match(testo, /km per conto proprio fino a /);
+  assert.match(testo, /Controlla ogni tratta prima di prenotare[^]*https:\/\/esempio\.it\/$/);
+  const aMano = [...giro(["TRN"]), spostamentoAMano("TRN", "OTP", { nome: "Bici" })];
+  const scritto = righeViaggio(RETE, aMano, riepilogoRete(RETE, aMano).tratte, () => true)[1];
+  assert.match(scritto.dettagli, /scritto a mano/, "chi riceve non l'ha scritto lui");
+});
+
+test("condividi: nome del file pulito", () => {
+  assert.equal(nomeFile("Torino > Città di Castello: 2/3"), "dove-volo-torino-citta-di-castello-2-3.png");
+  assert.equal(nomeFile("???"), "dove-volo-viaggio.png");
+});
+
+test("condividi: la mappa contiene tutti i punti, anche se sono vicinissimi", () => {
+  for (const punti of [[[45, 7], [60, 25], [38, -9]], [[45, 7], [45.01, 7.01]], [[45, 7]]]) {
+    const { proietta, zoom } = inquadratura(punti, 540, 400);
+    for (const [lat, lon] of punti) {
+      const { x, y } = proietta(lat, lon);
+      assert.ok(x >= 45 && x <= 495 && y >= 45 && y <= 355);
+    }
+    assert.ok(zoom <= 7);
+  }
 });

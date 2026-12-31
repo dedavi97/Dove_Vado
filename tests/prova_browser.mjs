@@ -483,6 +483,54 @@ const SCENARI = {
     ok(!(await p.visibile("buco")) && (await p.tappe()).length === 3, "la tratta vuota e' riempita");
   },
 
+  async condividi(p, ok) {
+    await p.vai();
+    await p.conTreni();
+    await p.tocca(p.id("mezzo-traghetto"));
+    await p.parti("Helsinki");
+    ok(!(await p.visibile("condividi-testa")), "a viaggio aperto non si condivide");
+    await p.aggiungi("traghetto g2673730");
+    await p.aggiungi("aereo CPH");
+    await p.tocca(p.id("apri-mano"));
+    await p.scrivi("mano-arrivo", "Amburgo");
+    await p.tocca(`document.querySelector(".mano-trovato")`);
+    await p.scrivi("mano-nome", "Passaggio di Anna");
+    await p.tocca(`document.querySelector("#mano [type=submit]")`);
+    await p.tocca(`document.querySelector('[data-mezzo="treno"]')`);
+    await p.tocca(`document.querySelector(".aggiungi")`);
+    await p.tocca(`document.querySelector('[data-mezzo="autobus"]')`);
+    await p.tocca(`document.querySelector(".aggiungi")`);
+    await p.tocca(p.id("chiudi-giro"));
+    if (await p.js(`Boolean(document.querySelector(".scegli"))`)) await p.tocca(`document.querySelector(".scegli")`);
+    else {
+      await p.tocca(`[...document.querySelectorAll("#lista .azione")].find((b) => /spostamento tuo/.test(b.textContent))`);
+      await p.tocca(`document.querySelector("#mano [type=submit]")`);
+    }
+    await p.foto("completo");
+    // Il formato "pc" finge il tocco come il telefono: qui serve un computer col mouse.
+    if (p.formato === "pc") {
+      await p.cmd("Emulation.setTouchEmulationEnabled", { enabled: false });
+      await p.js(`${p.id("condividi-testa")}.click()`);
+    } else await p.tocca(p.id("condividi-testa"));
+    await p.aspetta(`!${p.id("foglio-immagine")}.hidden && ${p.id("foglio-immagine")}.naturalWidth`, "l'immagine pronta");
+    const [largo, alto] = await p.js(`[${p.id("foglio-immagine")}.naturalWidth, ${p.id("foglio-immagine")}.naturalHeight]`);
+    ok(largo === 1080 && alto > 1200, `l'immagine e' alta e stretta (${largo} x ${alto})`);
+    ok(await p.visibile("foglio-scarica") && await p.visibile("foglio-copia-testo"), "si scarica e si copia il testo");
+    ok((await p.visibile("foglio-copia-immagine")) === (p.formato === "pc"), "l'immagine si copia dal computer, dal telefono si condivide");
+    if (p.formato === "pc") {
+      await p.js(`${p.id("foglio-copia-immagine")}.click()`);
+      await p.aspetta(`${p.id("foglio-stato")}.textContent`, "l'esito della copia");
+      const esito = await p.js(`${p.id("foglio-stato")}.textContent`);
+      ok(/copiat/i.test(esito) && !/non/i.test(esito), `la copia riesce (${esito})`);
+    }
+    await p.foto("foglio");
+    const dati = await p.js(`fetch(${p.id("foglio-immagine")}.src).then((r) => r.blob()).then((b) => new Promise((f) => { const l = new FileReader(); l.onload = () => f(l.result.split(",")[1]); l.readAsDataURL(b); }))`);
+    writeFileSync(join(SCHERMATE, `${p.formato}_condividi_IMMAGINE.png`), Buffer.from(dati, "base64"));
+    if (p.formato === "pc") await p.cmd("Emulation.setTouchEmulationEnabled", { enabled: true });
+    await p.tocca(p.id("foglio-chiudi"));
+    ok(!(await p.js(`${p.id("foglio")}.open`)), "e si chiude");
+  },
+
   async home(p, ok) {
     await p.vai();
     await p.conTreni();

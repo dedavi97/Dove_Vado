@@ -2,6 +2,14 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.13.0 · 31 dicembre 2026
+
+Il viaggio si condivide.
+
+- A viaggio completo c'è "Condividi": prepara un'immagine sola, con la mappa in alto, l'itinerario sotto e i totali.
+- Dal telefono la mandi con le app che usi già, dal computer la copi o la scarichi.
+- C'è anche "Copia testo", per avere il viaggio scritto in un messaggio.
+
 ## 0.12.3 · 31 dicembre 2026
 
 - Gli spostamenti per conto tuo si disegnano come gli altri mezzi: linea bianca, e un'icona a esagono.

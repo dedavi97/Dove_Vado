@@ -52,7 +52,8 @@ jobs:
           key: fonti-${{ github.run_id }}
       - name: Rifa' il sito
         if: steps.dati.outputs.pubblicato == 'si'
-        run: curl -sS --fail -X POST -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds"
+        run: |
+          curl -sS --fail -X POST -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds"
       - name: Avvisa se qualcosa e' rimasto com'era
         if: env.SOLO_COPIA != 'true' && steps.dati.outputs.esito != '0'
         run: |

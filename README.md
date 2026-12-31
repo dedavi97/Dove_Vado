@@ -31,7 +31,9 @@ Dove_Volo è un progetto personale, aperto e gratuito. Scarica solo file pubblic
 
 ## Aggiornare i dati
 
-Serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Prima chiede anche se aggiornare treni, autobus e traghetti: la prima volta scarica quasi 2 GB, poi solo i file cambiati. Se rispondi `S` pubblica solo i file dati che hai aggiornato, nella cartella `dati`; con qualsiasi altra risposta non cambia nulla.
+I dati si aggiornano da soli ogni lunedì, su GitHub. Se un mezzo perde di colpo troppi collegamenti resta com'era.
+
+Per aggiornarli a mano serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Prima chiede anche se aggiornare treni, autobus e traghetti: la prima volta scarica quasi 2 GB, poi solo i file cambiati. Se rispondi `S` pubblica solo i file dati che hai aggiornato, nella cartella `dati`; con qualsiasi altra risposta non cambia nulla.
 
 Ogni aeroporto è legato alla sua città, anche se è lontana: Beauvais è Parigi. Per cambiare un legame, per esempio dire che un aeroporto vale per due città, modifica `dati/correzioni_citta.json` e avvia `Rifai_Citta.bat`: ci mette pochi secondi, mostra i legami e non pubblica nulla.
 

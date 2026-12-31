@@ -10,8 +10,7 @@ In ordine di lavoro, deciso da Davide il 31 dicembre 2026.
 |---|---|---|---|---|---|---|
 | 39 | 2026-12-29 | Sito | Funzione | Fatto nella 0.14.0, da provare sul telefono | M | Export dell'itinerario: un'immagine con mappa, itinerario e totali, oppure solo mappa, lista, statistiche o testo. Le liste lunghe si dividono in più immagini. Richiesta di Davide. |
 | 54 | 2026-12-31 | Dati | Funzione | Scritto nella 0.15.0, spento, in prova su GitHub | M | Aggiornamento automatico dei dati ogni settimana su GitHub. Se un mezzo cala di colpo resta com'era e arriva un avviso. Richiesta di Davide. |
-| 58 | 2026-12-31 | Sito | Funzione | Fatto nella 0.16.0 | M | Arrivando in un aeroporto si ripartiva solo da quello: da Orly 126 mete, con Charles de Gaulle sarebbero 182. L'altro si sceglie già, ma dietro "Filtri". Le tappe sono città e non scali, quindi potrebbero contare tutti gli aeroporti della città. Attenzione: a Davide i doppioni in lista non piacciono, e 86 mete partono da tutti e due. Segnalato da Davide. |
-| 25 | 2026-12-29 | Progetto | Decisione | Per ultimo, con la 1.0 | M | Cambiare nome al progetto senza perdere nulla, chiesto da Davide: ultima cosa prima di pubblicare la 1.0. Il nome lo sceglie Davide. Dove compare oggi e a cosa stare attenti:<br>- repo GitHub: rinominandolo GitHub rimanda da solo dal vecchio indirizzo, ma quello del sito (`dedavi97.github.io/Dove_Volo`) cambia e il vecchio smette di funzionare;<br>- cartella sul PC di casa e di lavoro: i file solo locali e la cache dei treni (1,7 GB) vanno spostati con lei, e la memoria di Claude Code è legata al percorso;<br>- `index.html`, README, documenti, `.bat`, User-Agent dello scanner;<br>- `dove_volo_impostazioni` in `sito/logica.js` e `dove_volo_viaggi` in `sito/viaggi.js`, più l'indirizzo in `sito/condividi.js`: si cambia e basta: prima della 1.0 non serve conservare ciò che è salvato nei browser (Davide);<br>- `dove_volo_dati`, `dove_volo_treni` e `dove_volo_correzioni_citta`, i tipi dei file, e il nome `dati/dove_volo.json`: si cambiano insieme in scanner, sito e test, oppure si lasciano. |
+| 25 | 2026-12-29 | Progetto | Decisione | Preparato, da eseguire con la 1.0 | M | Il progetto si chiamerà **Dove Vado** (scelto da Davide). Passi, chi fa cosa e cosa si perde sono in [CAMBIO_NOME.md](CAMBIO_NOME.md). Si parte solo quando Davide può usare il PC. |
 
 ## Da parte
 
@@ -21,18 +20,19 @@ Poco utili adesso, secondo Davide (31 dicembre 2026). Restano qui per non perder
 |---|---|---|---|---|---|---|
 | 23 | 2026-12-29 | Treni | Miglioria | Aperto | M | Treni spezzati al confine: restano pezzi non ricuciti (Venezia-Vienna è salita da 17 a 26 giorni su 28 nella 0.7.0-treni.5) e treni contati due volte quando le fonti hanno orari diversi. Dalla 0.7.2 si uniscono anche quelli che la fonte dichiara. Praga-Villach resta in un verso solo. |
 | 34 | 2026-12-29 | Treni | Verifica | Aperto | P | Vienna-Milano non c'è in nessuna delle fonti controllate (Austria, Trenitalia, Trenord, Svizzera, DELFI, Italo). Non confermato se nel 2027 il notturno circoli: da riguardare al prossimo aggiornamento. |
-| 29 | 2026-12-29 | Dati | Verifica | Aperto | P | Aeroporti che oggi fanno città da soli ma servono una città vicina: Hahn (Francoforte), Shannon (Limerick), Billund, East Midlands. Da rivedere con i treni in `dati/correzioni_citta.json`. |
 | 15 | 2026-11-01 | Dati | Miglioria | Aperto | P | Rotte normali su Wikipedia da aeroporti che omaxim non vede mai (circa 340 nell'ultima prova): oggi sono escluse, perché senza conferma possono essere vecchie. Si perdono alcune rotte vere di aeroporti piccoli. |
 | 16 | 2026-11-01 | Dati | Miglioria | Aperto | P | Filtro "voli sospesi" di Wikipedia: scarta anche pagine con sospensioni parziali (LED, MSQ, DME, LGG...), che perdono solo le stagionali da Wikipedia. Restano alcune stagionali ucraine (11) da pagine che non lo dichiarano. |
-| 10 | 2026-11-01 | Dati | Miglioria | Aperto | P | Completare a mano i nomi delle compagnie senza nome. Nel file attuale: ATV, B0, DCT, FNA, GPX, HBR, TOM. |
-| 13 | 2026-11-01 | Sito | Miglioria | Aperto | P | Allungare l'elenco dei nomi italiani in `sito/logica.js`: oggi copre le città principali, le altre restano come nei dati. |
-| 24 | 2026-12-29 | Progetto | Decisione | In discussione | - | Rapporto con Dove_Arrivo. |
 | 26 | 2026-12-29 | Sito | Decisione | In discussione | G | Revamp grafico. In parte già fatto con le 0.7.0-treni.17 e 18 (48, 49): da vedere se serve altro dopo la prova su telefono. |
 
 ## Chiusi
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 58 | 2026-12-31 | Sito | Funzione | Chiuso in 0.16.0 | M | Arrivando in un aeroporto si ripartiva solo da quello: da Orly 126 mete, con Charles de Gaulle sarebbero 182. L'altro si sceglie già, ma dietro "Filtri". Le tappe sono città e non scali, quindi potrebbero contare tutti gli aeroporti della città. Attenzione: a Davide i doppioni in lista non piacciono, e 86 mete partono da tutti e due. Segnalato da Davide. |
+| 29 | 2026-12-29 | Dati | Verifica | Chiuso in 0.16.1 | P | Aeroporti che facevano città da soli ma servono una città vicina: 15 collegati, per esempio Hahn a Francoforte, Shannon a Limerick, East Midlands a Nottingham. Billund resta Billund: è un paese vero ed è il nome che si usa. |
+| 10 | 2026-11-01 | Dati | Miglioria | Chiuso in 0.16.1 | P | Compagnie senza nome: ora nessuna. I nomi scritti a mano stanno in `scanner/compagnie.py`, insieme alle due compagnie che omaxim scriveva con due sigle. |
+| 24 | 2026-12-29 | Progetto | Decisione | Chiuso il 31 dicembre 2026 | - | Rapporto con Dove_Arrivo: due prodotti simili per attività diverse, nessuna integrazione. Al massimo si somigliano nell'aspetto, e non c'è nulla da fare. Deciso da Davide. |
+| 13 | 2026-11-01 | Sito | Miglioria | Chiuso il 31 dicembre 2026 | P | Allungare l'elenco dei nomi italiani delle città: non si fa, a Davide interessa poco. |
 | 50 | 2026-12-31 | Sito | Funzione | Chiuso in 0.12.0 | M | Salvare i viaggi nel browser, senza account, e riprenderli dopo aver chiuso la pagina. Quanti se ne vuole, senza scadenza, con nome proposto e modificabile; una tratta sparita dai dati si segnala. Richiesta di Davide. |
 | 57 | 2026-12-31 | Sito | Funzione | Chiuso in 0.11.0 | P | "Tutti" in partenza: aeroporti, stazioni, fermate e porti insieme sulla mappa. Richiesta di Davide. |
 | 56 | 2026-12-31 | Dati | Correzione | Chiuso in 0.10.3 | P | Dopo l'aggiornamento del 31 dicembre 612 aeroporti su 638 avevano la settimana incompleta, perché a omaxim mancavano due martedì. Ora si guarda fino a 42 giorni indietro, e lo scanner avvisa se succede di nuovo. |

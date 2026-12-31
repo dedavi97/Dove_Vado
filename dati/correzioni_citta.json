@@ -14,6 +14,21 @@
     "WMI": ["Varsavia"],
     "ZIA": ["Mosca"],
     "RLG": ["Rostock"],
-    "RMU": ["Murcia"]
+    "RMU": ["Murcia"],
+    "HHN": ["Francoforte"],
+    "SNN": ["Limerick"],
+    "EMA": ["Nottingham"],
+    "OVD": ["Oviedo", "Gijón"],
+    "MME": ["Middlesbrough"],
+    "CDT": ["Castelló de la Plana"],
+    "ILD": ["Lleida"],
+    "SZY": ["Olsztyn"],
+    "OGU": ["Ordu", "Giresun"],
+    "GNY": ["Şanlıurfa"],
+    "KCO": ["İzmit"],
+    "LWN": ["Gyumri"],
+    "ACH": ["Sankt Gallen"],
+    "HUY": ["Kingston upon Hull"],
+    "AAQ": ["Anapa"]
   }
 }

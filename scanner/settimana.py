@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 
 from .area import codice_unico
+from .compagnie import numero_unico, sigla_unica
 
 # Le giornate vecchie servono solo dove manca quel giorno della settimana: a Natale 2026 mancavano due martedi' di fila.
 MAX_GIORNI_FINESTRA = 42
@@ -65,8 +66,8 @@ def ricostruisci(giornate, area, conosciuti):
         for volo in giornata["flights"][codice]:
             if len(volo) < 4:
                 continue
-            meta, compagnia = codice_unico(volo[0]), volo[1]
-            chiave_volo = (origine, giorno, meta, compagnia, volo[2], volo[3])
+            meta, compagnia = codice_unico(volo[0]), sigla_unica(volo[1])
+            chiave_volo = (origine, giorno, meta, compagnia, numero_unico(volo[1], volo[2]), volo[3])
             if chiave_volo in visti:
                 continue
             visti.add(chiave_volo)

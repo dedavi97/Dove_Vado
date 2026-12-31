@@ -2,6 +2,14 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.16.1 · 31 dicembre 2026
+
+Nomi più chiari per aeroporti e compagnie.
+
+- Quindici aeroporti ora portano il nome della città che servono: Hahn è Francoforte, Shannon è Limerick, East Midlands è Nottingham.
+- Tutte le compagnie aeree hanno un nome: prima dieci erano solo una sigla.
+- Alcuni voli in Scozia erano contati due volte, sotto due sigle diverse.
+
 ## 0.16.0 · 31 dicembre 2026
 
 Da una città si riparte da tutti i suoi aeroporti.

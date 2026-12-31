@@ -9,7 +9,7 @@ Serve solo Python: `python -m unittest discover -s tests -t .`
 | Gruppo | Cosa controlla |
 |---|---|
 | Area | Paesi inclusi ed esclusi, Russia solo europea, eliporti e aeroporti chiusi fuori |
-| Settimana | Conteggi, giorni da lunedì, giornata più recente, cambio d'orario, giorno mancante preso da settimane prima, settimana incompleta, durate, unione `MLH`-`BSL` |
+| Settimana | Conteggi, giorni da lunedì, giornata più recente, cambio d'orario, giorno mancante preso da settimane prima, settimana incompleta, durate, unione `MLH`-`BSL`, compagnia con due sigle contata una volta, nomi delle compagnie scritti a mano |
 | Storico | Import del file del 4 ottobre, città, rotte estive stagionali |
 | Regola stagionali | Limite dei 12 mesi, rotta sparita da più tempo nascosta ma nel file, ritorno di una rotta |
 | Senza frequenze | File senza omaxim: voli e giorni vuoti, mai zero, e file comunque valido |

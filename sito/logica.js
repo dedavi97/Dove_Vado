@@ -13,7 +13,7 @@ export const NOMI_ITALIANI = {
   "Basel, Switzerland/Mulhouse": "Basilea", "Belgrade": "Belgrado", "Brussels": "Bruxelles",
   "Bucharest": "Bucarest", "Chania": "La Canea", "Cologne": "Colonia", "Copenhagen": "Copenaghen",
   "Dublin": "Dublino", "Dusseldorf": "Düsseldorf", "Edinburgh": "Edimburgo", "Florence": "Firenze",
-  "Frankfurt": "Francoforte", "Gdansk": "Danzica", "Geneva": "Ginevra", "Genoa": "Genova",
+  "Kingston upon Hull": "Hull", "Castelló de la Plana": "Castellón", "Frankfurt": "Francoforte", "Gdansk": "Danzica", "Geneva": "Ginevra", "Genoa": "Genova",
   "Gothenburg": "Göteborg", "Hamburg": "Amburgo", "Hanover": "Hannover", "Izmir": "Smirne",
   "Kerkyra": "Corfù", "Krakow": "Cracovia", "Lamezia-Terme": "Lamezia Terme", "Lisbon": "Lisbona",
   "Ljubljana": "Lubiana", "London": "Londra", "Luxembourg": "Lussemburgo", "Lyon": "Lione",
@@ -66,6 +66,9 @@ const NOMI_AEROPORTI = {
   BFS: "Belfast International", BHD: "Belfast City",
   KEF: "Reykjavik Keflavik", RKV: "Reykjavik Città",
   LSI: "Shetland Sumburgh", LWK: "Shetland Tingwall",
+  HHN: "Francoforte Hahn", EMA: "Nottingham East Midlands", SNN: "Limerick Shannon", OVD: "Oviedo Asturie",
+  MME: "Middlesbrough Teesside", HUY: "Hull Humberside", CDT: "Castellón", ILD: "Lleida", ACH: "San Gallo", SZY: "Olsztyn",
+  OGU: "Ordu-Giresun", GNY: "Şanlıurfa", KCO: "İzmit", LWN: "Gyumri", AAQ: "Anapa",
   BES: "Brest (Francia)", BQT: "Brest (Bielorussia)", // due citta' diverse con lo stesso nome
 };
 

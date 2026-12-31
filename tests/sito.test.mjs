@@ -461,6 +461,7 @@ test("dati veri: si trovano con le parole che usa una persona", () => {
     ["Malpensa", "MXP"], ["Linate", "LIN"], ["Fiumicino", "FCO"], ["Ciampino", "CIA"],
     ["Stansted", "STN"], ["Gatwick", "LGW"], ["Bucarest", "OTP"], ["Tbilisi", "TBS"], ["Kutaisi", "KUT"],
     ["Barcellona", "BCN"], ["Atene", "ATH"], ["Keflavik", "KEF"], ["Torino", "TRN"],
+    ["Hahn", "HHN"], ["Shannon", "SNN"], ["Limerick", "SNN"], ["Nottingham", "EMA"], ["Olsztyn", "SZY"],
   ]) {
     assert.equal(primo(testo), atteso, testo);
   }
@@ -689,7 +690,7 @@ test("dati veri: treni collegati agli aeroporti", () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}.json`, import.meta.url), "utf8"));
   const rete = creaRete(leggi("dove_volo"), { treno: leggi("treni") });
   const proposta = (id) => rete.luoghi[puntiDiPartenza(rete, id, "treno").scelto?.luogo.id]?.nome;
-  for (const [id, atteso] of [["MXP", "Milano"], ["BGY", "Milano"], ["BVA", "Parigi"], ["CDG", "Parigi"], ["TRN", "Torino"], ["LHR", "Londra"], ["OTP", "Bucarest"], ["FCO", "Roma"]]) {
+  for (const [id, atteso] of [["MXP", "Milano"], ["BGY", "Milano"], ["BVA", "Parigi"], ["CDG", "Parigi"], ["TRN", "Torino"], ["LHR", "Londra"], ["OTP", "Bucarest"], ["FCO", "Roma"], ["HHN", "Francoforte"], ["SNN", "Limerick"], ["EMA", "Nottingham"], ["CDT", "Castellón"]]) {
     assert.equal(proposta(id), atteso, id);
   }
   const milano = cercaLuoghi(rete, "Milano").find((l) => l.tipo === "citta");

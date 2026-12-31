@@ -2,7 +2,7 @@
 
 Ponte tra il PC di casa e quello di lavoro: qui c'è tutto ciò che serve per lavorare al progetto.
 
-**File solo sul PC di casa, mai nel repo (scelta di Davide):** `HANDOFF_Dove_Volo_v1.md`, `docs/REPORT_FONTI.md`, `tools/test_fonti/note_report.md`, `docs/REPORT_FONTI_TRENI.md`, `tools/test_fonti_treni/note_report_treni.md`. Sono in `.gitignore`: non caricarli. Dove l'handoff non coincide con questo file, vale questo file.
+**File solo sul PC di casa, mai nel repo (scelta di Davide):** `HANDOFF_Dove_Volo_v1.md`, `docs/REPORT_FONTI.md`, `tools/test_fonti/note_report.md`, `docs/REPORT_FONTI_TRENI.md`, `tools/test_fonti_treni/note_report_treni.md`, `docs/REPORT_FONTI_AUTOBUS.md`. Sono in `.gitignore`: non caricarli. Dove l'handoff non coincide con questo file, vale questo file.
 
 ## Regole di lavoro
 
@@ -73,6 +73,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `tools/test_fonti/` | Test delle fonti della Tappa 1: `test_fonti.py`, `Test_Fonti.bat` |
 | `tools/test_fonti/dati_scaricati/` | File scaricati (156 MB), ignorati da git, riscaricabili |
 | `tools/test_fonti_treni/` | Treni, Tappa 1: `citta.py` e `test_fonti_treni.py`. Il resto lo prende da `scanner/treni/`; i file scaricati (1,7 GB) sono in `cache/treni/`, ignorati da git |
+| `tools/test_fonti_autobus/` | Autobus, Tappa 1: `fonti.json` e `test_fonti_autobus.py`. Usa il lettore di `scanner/treni/`; i file scaricati (400 MB) sono in `cache/autobus/` |
 | `tests/` | Test del progetto, vedi `tests/README.md` |
 | `tests/prova_browser.mjs` | Prova del sito in un Chrome invisibile, telefono e PC. Le schermate vanno in `tests/schermate/`, ignorate da git |
 
@@ -85,6 +86,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 - Test automatici: `Esegui_Test.bat`. Scanner e test Python usano solo la libreria standard; i test del sito richiedono Node e vengono saltati se manca.
 - Prova del sito in Chrome: `Prova_Sito.bat`, circa 20 secondi. A ogni versione che tocca il sito va eseguita e le schermate vanno guardate. Opzioni: `tel`, `pc`, `--solo ritorno`.
 - Test delle fonti dei treni: `tools\test_fonti_treni\Test_Fonti_Treni.bat`, circa un minuto a file già scaricati. `--aggiorna` riscarica tutto. Le parole del report stanno in `note_report_treni.md`.
+- Test delle fonti degli autobus: `tools\test_fonti_autobus\Test_Fonti_Autobus.bat`, circa un minuto a file già scaricati.
 - Test delle fonti: `tools\test_fonti\Test_Fonti.bat`. Aggiungi `--aggiorna` per riscaricare tutto. Usa solo la libreria standard di Python.
 - Per la parte a parole del report si cambia `note_report.md`, non `docs/REPORT_FONTI.md`, che viene riscritto a ogni esecuzione. Senza `note_report.md` (PC di lavoro) lo script scrive solo le tabelle.
 
@@ -298,6 +300,16 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - **Elron (Estonia):** gli identificativi contengono virgole, quindi le righe non si possono tagliare alla prima virgola.
 - **Finlandia:** Digitraffic risponde solo se si accettano risposte compresse.
 - **Transitous:** scaricare i file da `api.transitous.org/gtfs/`, non interrogare l'API.
+
+## Autobus
+
+Sul ramo `feature/autobus`. Davide vuole report schematici e corti.
+
+- **FlixBus:** file ufficiale, ODbL, orari in UTC, valido mesi. Turchia (Kamil Koç) a parte.
+- **BlaBlaCar:** il file copre solo una settimana, quindi la frequenza su 28 giorni non si può calcolare: va lasciata vuota.
+- **Orari nazionali:** contengono anche gli autobus di paese. Nel test contano solo le corse di almeno 80 km.
+- **Fonti inutilizzabili:** RegioJet (coordinate a -1), A-Express (nessuna corsa nel periodo), Optima Express e Centrotrans (scadute; Centrotrans ha solo linee di Sarajevo), Estonia internazionale (contiene solo voli interni), Slovak Lines (solo Bratislava-Vienna, sotto gli 80 km).
+- **Tratte interne:** i file non dicono se una tratta dentro un paese è davvero in vendita su un autobus internazionale. Da controllare a campione.
 
 ## Trappole
 

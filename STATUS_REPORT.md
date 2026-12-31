@@ -17,7 +17,7 @@ Aggiornato il 31 dicembre 2026.
 
 **Dati attuali:** 628 aeroporti e 18.269 rotte visibili: 11.299 attive, 6.851 stagionali e 119 annunciate, ferme al 1° novembre. Treni del 29 dicembre, rielaborati il 31: 57.182 collegamenti diretti.
 
-**Prossimo passo:** Davide sceglie la prossima cosa grossa tra viaggi salvati (BACKLOG #50), autobus (#28), export (#39) e spostamenti a mano (#46). Il cambio del nome (#25) è per ultimo, con la 1.0.
+**In corso:** autobus (BACKLOG #28), ramo `feature/autobus`. Test delle fonti fatto, verdetto "Va". Poi, nell'ordine: spostamenti a mano (#46), viaggi salvati (#50), export (#39), aggiornamento automatico (#54), nome nuovo e 1.0 (#25).
 
 **Cosa serve da Davide:** aggiornare i dati quando serve con `Aggiorna_Dati.bat`: non si aggiornano da soli.
 

@@ -4,12 +4,15 @@ Ogni punto ha un numero fisso. Peso: P piccolo, M medio, G grande.
 
 ## Aperti
 
+In ordine di lavoro, deciso da Davide il 31 dicembre 2026.
+
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
-| 39 | 2026-12-29 | Sito | Funzione | Aperto | M | Export dell'itinerario. Richiesta di Davide. Da decidere il formato, per esempio testo da copiare, PDF o calendario. |
-| 50 | 2026-12-31 | Sito | Funzione | Aperto | M | Salvare i viaggi nel browser, senza account, e riprenderli dopo aver chiuso la pagina. Oggi "Riprendi" ricorda solo l'ultimo tolto con Ricomincia, e solo finché la pagina resta aperta. Da decidere: quanti e per quanto tempo, se dare un nome, e cosa mostrare quando una tratta salvata non è più nei dati. Richiesta di Davide. |
-| 28 | 2026-12-29 | Progetto | Decisione | In discussione | G | Autobus a lunga percorrenza. Idea di Davide, da valutare dopo i treni. |
+| 28 | 2026-12-29 | Progetto | Funzione | In corso | G | Autobus a lunga percorrenza, sul ramo `feature/autobus`. Tappa 1 fatta: le fonti ci sono (FlixBus Europa e Turchia, BlaBlaCar, ALSA e alcuni orari nazionali), 1.708 città e 48.302 collegamenti, 40.294 senza un treno diretto. Poi: scanner, sito, "Torna a casa", rifiniture. |
 | 46 | 2026-12-31 | Sito | Funzione | Aperto, dopo gli autobus (28) | G | Spostamenti scritti a mano: noleggio, passaggio, autobus privato, bici, qualunque cosa. L'utente mette un nome e la tappa d'arrivo, il sito li disegna sulla mappa e li mette nell'itinerario. Da decidere: arrivo solo tra i luoghi già noti o anche un punto qualsiasi, durata e km facoltativi. Idea di Davide. |
+| 50 | 2026-12-31 | Sito | Funzione | Aperto | M | Salvare i viaggi nel browser, senza account, e riprenderli dopo aver chiuso la pagina. Oggi "Riprendi" ricorda solo l'ultimo tolto con Ricomincia, e solo finché la pagina resta aperta. Da decidere: quanti e per quanto tempo, se dare un nome, e cosa mostrare quando una tratta salvata non è più nei dati. Richiesta di Davide. |
+| 39 | 2026-12-29 | Sito | Funzione | Aperto | M | Export dell'itinerario. Richiesta di Davide. Da decidere il formato, per esempio testo da copiare, PDF o calendario. |
+| 54 | 2026-12-31 | Dati | Funzione | Aperto, prima della 1.0 | M | Aggiornamento automatico dei dati, senza avviare `Aggiorna_Dati.bat`. Da decidere dove gira e cosa fare quando i dati calano di colpo, visto che oggi conferma Davide. Richiesta di Davide. |
 | 25 | 2026-12-29 | Progetto | Decisione | Per ultimo, con la 1.0 | M | Cambiare nome al progetto senza perdere nulla, chiesto da Davide: ultima cosa prima di pubblicare la 1.0. Il nome lo sceglie Davide. Dove compare oggi e a cosa stare attenti:<br>- repo GitHub: rinominandolo GitHub rimanda da solo dal vecchio indirizzo, ma quello del sito (`dedavi97.github.io/Dove_Volo`) cambia e il vecchio smette di funzionare;<br>- cartella sul PC di casa e di lavoro: i file solo locali e la cache dei treni (1,7 GB) vanno spostati con lei, e la memoria di Claude Code è legata al percorso;<br>- `index.html`, README, documenti, `.bat`, User-Agent dello scanner;<br>- `dove_volo_impostazioni` in `sito/logica.js`: si cambia e basta: prima della 1.0 non serve conservare ciò che è salvato nei browser (Davide);<br>- `dove_volo_dati`, `dove_volo_treni` e `dove_volo_correzioni_citta`, i tipi dei file, e il nome `dati/dove_volo.json`: si cambiano insieme in scanner, sito e test, oppure si lasciano. |
 
 ## Da parte

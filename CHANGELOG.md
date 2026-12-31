@@ -1,22 +1,16 @@
 # Changelog · Dove_Volo
 
-Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni e autobus sono riassunte nella 0.7.0 e nella 0.8.0.
+Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
-## 0.9.0-traghetti.2 · 31 dicembre 2026
+## 0.9.0 · 31 dicembre 2026
 
-I traghetti nel sito.
+Arrivano i traghetti.
 
-- Quarto mezzo accanto ad aerei, treni e autobus: Helsinki-Tallinn, Genova-Palermo, Ancona-Spalato. Sono viola, a forma di triangolo.
+- Quarto mezzo accanto ad aerei, treni e autobus: Helsinki-Tallinn, Genova-Palermo, Calais-Dover. Sono viola, a forma di triangolo.
+- Ci sono le tratte da 50 km in su, e tra due paesi anche quelle più corte.
 - Si può partire da un porto, e "Torna a casa", "Ultima tappa" e statistiche contano anche i traghetti.
 - Le navi che ci sono solo d'estate sono arancio, come i voli stagionali.
 - Di circa metà delle tratte non sappiamo ogni quanto parte la nave: il sito non mostra nulla invece di inventare.
-
-## 0.9.0-traghetti.1 · 31 dicembre 2026
-
-I dati dei traghetti, non ancora nel sito.
-
-- Più di mille collegamenti diretti tra 274 porti e città: Helsinki-Tallinn, Calais-Dover, Ancona-Spalato, Pireo-Creta.
-- Ci sono le tratte da 50 km in su, e tra due paesi anche quelle più corte.
 
 ## 0.8.0 · 31 dicembre 2026
 

@@ -333,7 +333,7 @@ Fatti sul ramo `feature/autobus`, uniti in `main` con la 0.8.0 il 31 dicembre 20
 
 ## Traghetti
 
-Fatti sul ramo `feature/traghetti`, versioni `0.9.0-traghetti.N`. Non ancora uniti in `main`: serve l'ok di Davide.
+Fatti sul ramo `feature/traghetti`, uniti in `main` con la 0.9.0 il 31 dicembre 2026.
 
 - **Quali (Davide: "non quelli brevi, roba internazionale o grossa"):** da 50 km in su, e da 15 km tra due paesi (Calais-Dover). Valori in `scanner/traghetti/costruisci.py`.
 - **Orari veri** da 13 fonti. **Il resto da OpenStreetMap** (ODbL): 225 linee scelte a mano in `linee_note.json`, senza giorni e a volte senza durata. Dopo un anno lo scanner avvisa di ricontrollarle.

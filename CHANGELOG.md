@@ -2,6 +2,15 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 0.10.0 · 31 dicembre 2026
+
+Spostamenti per conto tuo.
+
+- Noleggio, passaggio, bici o altro: tocca la matita accanto a "Filtri", scegli dove arrivi e scrivi con cosa.
+- Durata e chilometri sono facoltativi. Senza chilometri vale la distanza in linea d'aria.
+- Sulla mappa la tratta è a puntini, e conta nei totali e nelle statistiche.
+- Funziona anche per tornare a casa, e per la tratta che resta vuota togliendo una tappa.
+
 ## 0.9.0 · 31 dicembre 2026
 
 Arrivano i traghetti.

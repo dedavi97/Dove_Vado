@@ -161,6 +161,8 @@ a { color: var(--testo); }
 .tessera-traghetto { align-items: flex-end; padding-bottom: 5px; background: rgb(177 140 255 / 0.24); clip-path: polygon(50% 0, 100% 96%, 0 96%); }
 .tessera-traghetto .icona { width: 15px; height: 15px; }
 
+.tessera-mano { border-radius: 10px; background: rgb(255 255 255 / 0.1); }
+
 .giro-totale { margin: 0; padding: 0 12px 10px 42px; color: var(--secondario); font-size: 13px; }
 
 /* Mappa */
@@ -205,6 +207,7 @@ a { color: var(--testo); }
 .icona-mappa-traghetto::before { position: absolute; inset: 4px 4px 2px; background: var(--sfondo); clip-path: polygon(50% 0, 100% 100%, 0 100%); content: ""; }
 .icona-mappa.icona-mappa-traghetto.icona-mappa-ritorno { background: var(--ritorno); }
 .icona-mappa-traghetto .icona { position: relative; width: 11px; height: 11px; }
+.icona-mappa-mano { border-radius: 8px; }
 .icona-mappa-ritorno { border-color: var(--ritorno); }
 .icona-mappa .icona { width: 14px; height: 14px; }
 
@@ -317,6 +320,18 @@ a { color: var(--testo); }
 .buco-scelte { display: flex; flex-wrap: wrap; gap: 6px; }
 .buco-scelte .azione { padding: 0 12px; font-size: 13px; }
 .buco-scelta { display: inline-flex; align-items: center; gap: 6px; }
+.mano { display: grid; gap: 6px; }
+.riepilogo-totale span:first-child { flex: none; }
+.mano label { font-size: 13px; font-weight: 600; }
+.mano input { width: 100%; min-width: 0; height: var(--tocco); padding: 0 12px; border: 1px solid var(--bordo); border-radius: 10px; background: var(--sfondo); color: var(--testo); font-size: 16px; font-weight: 400; }
+.mano input::placeholder { color: var(--secondario); }
+.mano input:disabled { color: var(--secondario); }
+.mano .suggerimenti { margin: 0; }
+.mano-trovato { width: 100%; border: 0; background: none; color: var(--testo); font-size: 14px; text-align: left; }
+.mano-numeri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mano .mano-nota { margin: 0; color: var(--secondario); font-size: 12px; font-weight: 400; }
+.mano .mano-errore { margin: 0; color: var(--stagionale); font-size: 13px; }
+.mano-azioni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mezzi { display: flex; flex-wrap: wrap; flex: none; gap: 5px; padding: 0 12px 8px; }
 .mezzo {
   display: inline-flex;

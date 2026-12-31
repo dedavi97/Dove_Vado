@@ -8,7 +8,7 @@ In ordine di lavoro, deciso da Davide il 31 dicembre 2026.
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
-| 46 | 2026-12-31 | Sito | Funzione | Aperto, dopo gli autobus (28) | G | Spostamenti scritti a mano: noleggio, passaggio, autobus privato, bici, qualunque cosa. L'utente mette un nome e la tappa d'arrivo, il sito li disegna sulla mappa e li mette nell'itinerario. Da decidere: arrivo solo tra i luoghi già noti o anche un punto qualsiasi, durata e km facoltativi. Idea di Davide. |
+| 46 | 2026-12-31 | Sito | Funzione | Fatto nella 0.10.0, da pubblicare | G | Spostamenti scritti a mano: noleggio, passaggio, autobus privato, bici, qualunque cosa. Si arriva solo in un luogo già noto (aeroporto, città o porto); durata e km sono facoltativi. Da confermare con Davide: se serve anche un punto qualsiasi della mappa. Idea di Davide. |
 | 50 | 2026-12-31 | Sito | Funzione | Aperto | M | Salvare i viaggi nel browser, senza account, e riprenderli dopo aver chiuso la pagina. Oggi "Riprendi" ricorda solo l'ultimo tolto con Ricomincia, e solo finché la pagina resta aperta. Da decidere: quanti e per quanto tempo, se dare un nome, e cosa mostrare quando una tratta salvata non è più nei dati. Richiesta di Davide. |
 | 39 | 2026-12-29 | Sito | Funzione | Aperto | M | Export dell'itinerario. Richiesta di Davide. Da decidere il formato, per esempio testo da copiare, PDF o calendario. |
 | 54 | 2026-12-31 | Dati | Funzione | Aperto, prima della 1.0 | M | Aggiornamento automatico dei dati, senza avviare `Aggiorna_Dati.bat`. Da decidere dove gira e cosa fare quando i dati calano di colpo, visto che oggi conferma Davide. Richiesta di Davide. |

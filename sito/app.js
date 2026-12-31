@@ -4,7 +4,7 @@ import {
   testoDurata, testoGiorni, testoKm, testoStato, testoTotale, testoTratte, testoVicino,
 } from "./logica.js";
 import {
-  cercaLuoghi, controllaTerra, creaRete, gruppiRitorno, meteInsieme, modiDiretti, nomeFermata, nomeTappa, perCheNulla, portanoACasa, puntiDiPartenza, puntiTratta, riepilogoGiro, statisticheGiro, stessaCitta, TERRA, terraDa,
+  cercaLuoghi, controllaTerra, creaRete, gruppiRitorno, MANO, meteInsieme, modiDiretti, nomeFermata, nomeTappa, perCheNulla, portanoACasa, puntiDiPartenza, puntiTratta, riepilogoGiro, spostamentoAMano, statisticheGiro, stessaCitta, TERRA, terraDa,
   testoFrequenza, testoLuogo, togliTappa, trattaDaScegliere, veloceDaDire, VICINO_MASSIMO, VICINO_PASSO,
 } from "./rete.js";
 
@@ -61,6 +61,7 @@ const COLORI = {
 const PIEDI = "M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4"
   + "l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7";
 const FORME = {
+  mano: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
   casa: "M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",
   piedi: PIEDI,
   aereo: "M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z",
@@ -113,6 +114,16 @@ const pagina = {
   pannello: document.getElementById("pannello"),
   maniglia: document.getElementById("maniglia"),
   titolo: document.getElementById("titolo"),
+  apriMano: document.getElementById("apri-mano"),
+  mano: document.getElementById("mano"),
+  manoArrivo: document.getElementById("mano-arrivo"),
+  manoTrovati: document.getElementById("mano-trovati"),
+  manoNome: document.getElementById("mano-nome"),
+  manoOre: document.getElementById("mano-ore"),
+  manoMinuti: document.getElementById("mano-minuti"),
+  manoKm: document.getElementById("mano-km"),
+  manoErrore: document.getElementById("mano-errore"),
+  manoAnnulla: document.getElementById("mano-annulla"),
   buco: document.getElementById("buco"),
   bucoTesto: document.getElementById("buco-testo"),
   bucoScelte: document.getElementById("buco-scelte"),
@@ -154,6 +165,7 @@ const stato = {
   mezzo: "aereo", // con cosa si parte da casa: decide i punti sulla mappa. Poi i mezzi stanno insieme
   da: perMezzo(() => null), // da dove si riparte con ogni mezzo: l'ultima tappa, o un posto vicino
   punti: perMezzo(() => []), // tra cui scegliere
+  mano: null, // il modulo dello spostamento a mano, se aperto: { indice: la tratta da riempire o null, arrivo: id o null }
   filtriAperti: false,
   cercaAperta: false,
   precedente: null, // il viaggio tolto con Ricomincia, per chi l'ha toccato per sbaglio
@@ -477,15 +489,15 @@ function iconaTratta(punti, da, a, mezzo, classe = "") {
 
 // Il giro va disegnato per ultimo: bianco e spesso, sopra alle linee delle mete. In mezzo a ogni tratta c'e' l'icona del mezzo.
 function disegnaGiro() {
-  const linea = (punti, peso, opacita) => L.polyline(punti, {
-    renderer: disegno, interactive: false, color: COLORI.giro, weight: peso, opacity: opacita,
+  const linea = (punti, peso, opacita, tratteggio = null) => L.polyline(punti, {
+    renderer: disegno, interactive: false, color: COLORI.giro, weight: peso, opacity: opacita, dashArray: tratteggio,
   }).addTo(livelloArchi);
   stato.tappe.slice(1).forEach((tappa, i) => {
     if (!tappa.mezzo) return; // da scegliere: nessuna linea
     const [prima, da, a] = [stato.tappe[i].id, tappa.da, tappa.id].map(luogo);
     if (prima !== da) linea(puntiTratta(prima, da, "treno"), 1, 0.7); // lo spostamento per conto proprio
     const punti = puntiTratta(da, a, tappa.mezzo);
-    linea(punti, 3, 1);
+    linea(punti, 3, 1, tappa.mezzo === MANO ? "2 7" : null);
     iconaTratta(punti, da, a, tappa.mezzo);
   });
   const visti = new Set();
@@ -588,7 +600,7 @@ function disegnaTestata() {
   const intero = trattaDaScegliere(tappe) < 0;
   pagina.azioniTesta.hidden = !tappe.length;
   pagina.ricomincia.textContent = tappe.length < 2 ? "Cambia partenza" : "↻ Ricomincia";
-  pagina.chiudiGiro.hidden = fase !== "tappe" || tappe.length < 2 || !intero;
+  pagina.chiudiGiro.hidden = Boolean(stato.mano) || fase !== "tappe" || tappe.length < 2 || !intero;
   pagina.annullaTesta.hidden = fase !== "ritorno";
   pagina.cambiaRitorno.hidden = fase !== "chiuso";
   pagina.giroTotale.hidden = tappe.length < 2 || fase === "chiuso"; // a viaggio completo i totali sono nel riepilogo
@@ -768,9 +780,12 @@ function disegnaAvviso() {
   pagina.avviso.textContent = frasi.join(" ");
 }
 
+const perContoMio = { nome: "Ci vado per conto mio", azione: () => apriMano() };
+
 function mostraNessunaPartenza() {
   const azioni = stato.raggioVicino < VICINO_MASSIMO
     ? [{ nome: `Cerca entro ${stato.raggioVicino + VICINO_PASSO} km`, azione: cercaPiuLontano }] : [];
+  azioni.push(perContoMio);
   mostraVuoto(stato.rete.mezzi.filter((m) => m !== "traghetto").map((m) => perCheNulla(stato.rete, ultimaTappa(), m, stato.raggioVicino)).join(" "), azioni);
 }
 
@@ -845,7 +860,7 @@ function disegnaLista() {
   if (!siRiparte()) mostraNessunaPartenza();
   else if (visibili.length) mostraVuoto("");
   else if (versoCasa && !stato.filtri.testo && !stato.filtri.paese) mostraVuoto("Nessuna di queste mete ha poi un diretto verso casa: prova ad allargare il raggio.");
-  else mostraVuoto(stato.mete.length ? "Nessuna meta con questa ricerca o questi filtri." : "Da qui nessuna meta diretta.");
+  else mostraVuoto(stato.mete.length ? "Nessuna meta con questa ricerca o questi filtri." : "Da qui nessuna meta diretta.", [perContoMio]);
 }
 
 let ritorniCalcolati = { chiave: null };
@@ -964,6 +979,16 @@ function dettaglioPoiCasa(meta, ritorno) {
 }
 
 // In fondo a "Torna a casa": chi vuole passare ancora da un posto torna alla lista delle mete, con il filtro acceso.
+function voceAMano(casa) {
+  const voce = titoloGruppo("Torni per conto tuo?", 0, `Noleggio, passaggio, bici: scrivi tu come arrivi a ${casa}.`);
+  voce.className = "gruppo";
+  const bottone = crea("button", "azione azione-neutra", "Aggiungi uno spostamento tuo");
+  bottone.type = "button";
+  bottone.addEventListener("click", () => apriMano());
+  voce.append(bottone);
+  return voce;
+}
+
 function voceUltimaTappa(casa) {
   const quante = meteVisibili({ ...stato.filtri, testo: "", paese: "", versoCasa: true }).length;
   const voce = titoloGruppo("Prima ancora una tappa?", 0, quante
@@ -1006,6 +1031,7 @@ function disegnaListaRitorni() {
   pagina.lista.replaceChildren(
     ...gruppi.filter(([, mete]) => mete.length).flatMap(([nome, mete]) => [titoloGruppo(nome, mete.length), ...mete.map((meta) => rigaMeta(meta, casa))]),
     voceUltimaTappa(casa),
+    voceAMano(casa),
     ...gruppi.filter(([, mete]) => !mete.length).map(([nome, , motivo]) => titoloGruppo(nome, 0, motivo)),
   );
   mostraVuoto("");
@@ -1059,18 +1085,22 @@ function voceTratta({ da, a, mezzo, meta }) {
   blocco.open = stato.fase === "chiuso";
   const circa = viaTerra ? "circa " : "";
   const durata = testoDurata(meta.durata);
+  const aMano = mezzo === MANO;
   const sommario = crea("summary");
   sommario.append(
     tessera(mezzo),
-    crea("span", "nascosto", `in ${mezzo}`),
-    crea("span", "tratta-tempi", `${durata ? circa + durata : "durata non nota"} · ${meta.km ? circa + testoKm(meta.km) : "km non noti"}`),
+    crea("span", "nascosto", aMano ? "per conto tuo" : `in ${mezzo}`),
+    crea("span", "tratta-tempi", aMano
+      ? [meta.compagnie[0].nome, durata, `${meta.kmStimati ? "circa " : ""}${testoKm(meta.km)}`].filter(Boolean).join(" · ")
+      : `${durata ? circa + durata : "durata non nota"} · ${meta.km ? circa + testoKm(meta.km) : "km non noti"}`),
   );
   const avvertenze = testoStato(meta);
   if (avvertenze) sommario.append(crea("span", "meta-avvertenza", avvertenze)); // si vede sempre
   const veloce = veloceDaDire(meta);
   const testo = crea("div", "tratta-resto");
   testo.append(crea("span", "tratta-dettagli", [
-    viaTerra ? `${nomeFermata(stato.rete, da.id)} > ${nomeFermata(stato.rete, a.id)}` : `${da.id} > ${a.id}`, testoCompagnie(meta), testoFrequenza(meta),
+    viaTerra ? `${nomeFermata(stato.rete, da.id)} > ${nomeFermata(stato.rete, a.id)}` : `${da.id} > ${a.id}`, aMano ? "scritto da te" : testoCompagnie(meta), testoFrequenza(meta),
+    aMano && meta.kmStimati ? "distanza in linea d'aria" : "", aMano && !durata ? "durata non indicata" : "",
     veloce ? `il più veloce ${testoDurata(veloce)}` : "",
   ].filter(Boolean).join(" · ")));
   if (meta.giorni) testo.append(pallini(meta.giorni));
@@ -1114,7 +1144,7 @@ function disegnaStatistiche() {
   };
   const percorso = ({ da, a }) => `${nomeTappa(da)} > ${nomeTappa(a)}`;
   const voci = s.perMezzo.length < 2 ? [] : s.perMezzo.map((m) => voce( // con un mezzo solo sarebbero i totali ripetuti
-    { aereo: "Aereo", treno: "Treno", autobus: "Autobus", traghetto: "Traghetto" }[m.mezzo], `${testoTratte(m.tratte)} · ${testoTotale(m)}`, tessera(m.mezzo),
+    { aereo: "Aereo", treno: "Treno", autobus: "Autobus", traghetto: "Traghetto", mano: "Per conto tuo" }[m.mezzo], `${testoTratte(m.tratte)} · ${testoTotale(m)}`, tessera(m.mezzo),
   ));
   voci.push(voce(s.paesi.length === 1 ? "1 paese" : `${s.paesi.length} paesi`, s.paesi.map(nomePaese).join(", ")));
   if (s.citta.length) voci.push(voce(s.citta.length === 1 ? "1 città" : `${s.citta.length} città`, `${s.citta.join(", ")}, oltre alla partenza`));
@@ -1150,6 +1180,12 @@ function disegnaPannello() {
   disegnaItinerario();
   disegnaLegenda();
   disegnaBuco();
+  pagina.mano.hidden = !stato.mano;
+  if (stato.mano) {
+    pagina.titolo.textContent = `Come prosegui da ${nomeTappa(luogo(partenzaAMano()))}?`;
+    for (const parte of [pagina.buco, pagina.domanda, pagina.ritorno]) parte.hidden = true;
+    return;
+  }
   if (!chiede) return;
   disegnaAvviso();
   if (fase === "ritorno") {
@@ -1192,7 +1228,100 @@ function disegnaBuco() {
     if (stato.fase !== "tappe") stato.fase = faseDiChiusura();
     aggiornaGiro();
   });
-  pagina.bucoScelte.replaceChildren(...scelte, taglia);
+  const mano = crea("button", "azione azione-neutra buco-scelta");
+  mano.type = "button";
+  mano.append(icona(MANO), "Per conto mio");
+  mano.addEventListener("click", () => apriMano(indice));
+  pagina.bucoScelte.replaceChildren(...scelte, mano, taglia);
+}
+
+// ---------------------------------------------------------------- spostamento a mano
+
+const partenzaAMano = () => (stato.mano.indice === null ? ultimaTappa() : stato.tappe[stato.mano.indice - 1].id);
+
+// Lo spostamento lo scrive chi viaggia: arrivo e nome, il resto se lo sa. `indice` c'e' se riempie una tratta rimasta vuota.
+function apriMano(indice = null) {
+  const arrivo = indice !== null ? stato.tappe[indice].id : stato.fase === "ritorno" ? partenza() : null;
+  stato.mano = { indice, arrivo };
+  stato.selezionata = null;
+  for (const campo of [pagina.manoNome, pagina.manoOre, pagina.manoMinuti, pagina.manoKm]) campo.value = "";
+  pagina.manoArrivo.value = arrivo ? testoLuogo(luogo(arrivo)) : "";
+  pagina.manoArrivo.disabled = indice !== null;
+  pagina.manoErrore.hidden = true;
+  pagina.manoTrovati.hidden = true;
+  disegnaTestata();
+  disegnaPannello();
+  pagina.scorrimento.scrollTop = inizioPannello();
+  disegnaMostraViaggio();
+  disegnaRotte(false);
+}
+
+function chiudiMano() {
+  stato.mano = null;
+  if (!schermoLargo()) vaiAFermata(1);
+  disegnaTestata();
+  disegnaPannello();
+  pagina.scorrimento.scrollTop = inizioPannello();
+  disegnaMostraViaggio();
+  disegnaRotte(false);
+}
+
+function scegliArrivoAMano(id) {
+  if (stato.mano.indice !== null || id === partenzaAMano()) return;
+  stato.mano.arrivo = id;
+  pagina.manoArrivo.value = testoLuogo(luogo(id));
+  pagina.manoTrovati.hidden = true;
+  pagina.manoErrore.hidden = true;
+}
+
+function cercaArrivoAMano() {
+  stato.mano.arrivo = null;
+  pagina.manoErrore.hidden = true;
+  const testo = pagina.manoArrivo.value.trim();
+  const trovati = testo ? cercaLuoghi(stato.rete, testo, 6, true).filter(({ id }) => id !== partenzaAMano()).slice(0, 5) : [];
+  pagina.manoTrovati.hidden = !testo;
+  pagina.manoTrovati.replaceChildren(...trovati.map(({ id, tipo, nome, paese }) => {
+    const bottone = crea("button", "suggerimento mano-trovato");
+    bottone.type = "button";
+    const segno = crea("span", "codice", tipo === "aeroporto" ? id : undefined);
+    if (tipo !== "aeroporto") segno.append(icona(terraDa(stato.rete, id)[0] || "casa"));
+    const scritta = crea("span", null, nome);
+    scritta.append(crea("small", null, `${tipo === "aeroporto" ? "Aeroporto" : id.startsWith("p-") ? "Porto" : "Città"} · ${nomePaese(paese)}`));
+    bottone.append(segno, scritta);
+    bottone.addEventListener("click", () => {
+      scegliArrivoAMano(id);
+      pagina.manoNome.focus();
+    });
+    const voce = crea("li");
+    voce.append(bottone);
+    return voce;
+  }));
+  if (testo && !trovati.length) pagina.manoTrovati.append(crea("li", "suggerimento-vuoto", "Nessun posto trovato: prova con la città più vicina."));
+}
+
+function confermaMano(evento) {
+  evento.preventDefault();
+  const { indice, arrivo } = stato.mano;
+  if (!arrivo) {
+    pagina.manoErrore.hidden = false;
+    pagina.manoArrivo.focus();
+    return;
+  }
+  const durata = Number(pagina.manoOre.value) * 60 + Number(pagina.manoMinuti.value);
+  const tappa = spostamentoAMano(partenzaAMano(), arrivo, { nome: pagina.manoNome.value, durata, km: Number(pagina.manoKm.value) });
+  document.activeElement?.blur();
+  if (!schermoLargo()) vaiAFermata(1);
+  if (indice !== null) {
+    stato.tappe = stato.tappe.map((t, i) => (i === indice ? tappa : t));
+    aggiornaGiro();
+    return;
+  }
+  stato.tappe = [...stato.tappe, tappa];
+  if (stato.fase === "ritorno") {
+    stato.fase = "chiuso";
+    stato.ritornoAggiunto = true;
+  }
+  aggiornaGiro(stato.fase === "chiuso");
 }
 
 function disegnaFiltroPaese() {
@@ -1304,6 +1433,7 @@ function aggiornaPartenza(preferiti = {}) {
 // Ridisegna tutto dopo un cambio del giro: le mete sono sempre quelle dell'ultima tappa.
 // Aggiungendo una tappa lo zoom resta quello scelto da chi guarda (`inquadraTutto` false).
 function aggiornaGiro(inquadraTutto = true) {
+  stato.mano = null;
   stato.raggioVicino = impostazioni.vicino;
   stato.filtriAperti = false;
   stato.cercaAperta = false;
@@ -1323,7 +1453,7 @@ function aggiornaGiro(inquadraTutto = true) {
 // Da telefono si parte dalle mete, e l'itinerario e' subito sopra. Su uno schermo alto, se ci stanno, si vedono tutti e due.
 function inizioPannello() {
   if (stato.fase === "chiuso") return 0;
-  const { offsetTop } = pagina.buco.hidden ? pagina.domanda : pagina.buco;
+  const { offsetTop } = [pagina.mano, pagina.buco].find((parte) => !parte.hidden) || pagina.domanda;
   return schermoLargo() && offsetTop < pagina.scorrimento.clientHeight * 0.45 ? 0 : offsetTop;
 }
 
@@ -1367,6 +1497,10 @@ function accoda(meta) {
 }
 
 function aggiungiTappa(meta) {
+  if (stato.mano) { // col modulo aperto, toccare la mappa sceglie dove si arriva
+    scegliArrivoAMano(meta.id);
+    return;
+  }
   accoda(meta);
   aggiornaGiro(false);
 }
@@ -1396,6 +1530,10 @@ function chiudiGiro() {
 }
 
 function scegliRitorno(meta) {
+  if (stato.mano) {
+    scegliArrivoAMano(meta.id);
+    return;
+  }
   accoda(meta);
   stato.fase = "chiuso";
   stato.ritornoAggiunto = true;
@@ -1453,7 +1591,7 @@ function mostraInvito() {
     bottone.setAttribute("aria-pressed", String(bottone.dataset.parti === stato.mezzo));
   });
   pagina.ricerca.hidden = false;
-  for (const parte of [pagina.buco, pagina.itinerario, pagina.domanda, pagina.mostraViaggio]) parte.hidden = true;
+  for (const parte of [pagina.mano, pagina.buco, pagina.itinerario, pagina.domanda, pagina.mostraViaggio]) parte.hidden = true;
   pagina.filtri.hidden = true;
   pagina.avviso.hidden = true;
   pagina.ritorno.hidden = true;
@@ -1477,6 +1615,7 @@ function ricomincia() {
   const { tappe, fase, ritornoAggiunto, raggio } = stato;
   stato.precedente = tappe.length > 1 ? { tappe, fase, ritornoAggiunto, raggio } : null;
   stato.tappe = [];
+  stato.mano = null;
   stato.fase = "tappe";
   stato.ritornoAggiunto = false;
   stato.raggio = impostazioni.raggio;
@@ -1571,6 +1710,14 @@ for (const [mezzo, campo] of Object.entries(pagina.punto)) {
     ridisegna();
   });
 }
+pagina.apriMano.addEventListener("click", () => apriMano());
+pagina.mano.addEventListener("submit", confermaMano);
+pagina.manoAnnulla.addEventListener("click", chiudiMano);
+pagina.manoArrivo.addEventListener("input", cercaArrivoAMano);
+// Da telefono la tastiera copre meta' schermo: il pannello sale. Non riscende da solo, o il modulo ballerebbe tra un campo e l'altro.
+pagina.mano.addEventListener("focusin", ({ target }) => {
+  if (target.matches("input") && !schermoLargo() && fermata !== 2) vaiAFermata(2);
+});
 pagina.ricomincia.addEventListener("click", ricomincia);
 pagina.chiudiGiro.addEventListener("click", chiudiGiro);
 pagina.annullaRientro.addEventListener("click", annullaRientro);

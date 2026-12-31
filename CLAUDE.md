@@ -343,6 +343,15 @@ Fatti sul ramo `feature/traghetti`, uniti in `main` con la 0.9.0 il 31 dicembre 
 - **Sito:** viola a triangolo, in lista "Nave". Il mezzo si aggiunge in `TERRA` di `sito/rete.js`. Il gruppo "Traghetto diretto" nel ritorno c'è solo se la partenza ha un porto. Nessuna soglia sugli abitanti.
 - **Trappole:** Hurtigruten e Havila pubblicano solo il verso nord (`solo_andata`, il ritorno si aggiunge senza durata né giorni); Åland ha codice AX e va trattata come FI; Corsica Ferries a dicembre non ha orari; Baleària esclusa, file scaduto a marzo 2025.
 
+## Spostamenti a mano
+
+Dalla 0.10.0, ramo `feature/spostamenti`. Non ancora uniti in `main`: serve l'ok di Davide.
+
+- La tappa è `{ id, mezzo: "mano", da, nome, durata, km }` (`MANO` e `spostamentoAMano` in `sito/rete.js`). `durata` e `km` possono essere null: senza km vale la linea d'aria, senza durata il totale dice "almeno".
+- Il modulo è `#mano`, aperto se c'è `stato.mano`: allora il pannello mostra solo quello e toccare una meta in mappa sceglie l'arrivo. Si apre dalla matita, dal ritorno, da una tratta vuota e quando non c'è nessuna meta.
+- **Arrivo solo tra i luoghi noti**, scelta nostra da confermare con Davide.
+- Neutro e a puntini: nessun colore nuovo.
+
 ## Trappole
 
 - **Nessuna giornata di omaxim è completa.** Sommandole, nel test 426 aeroporti dell'area su 582 hanno tutti e 7 i giorni. Per gli altri i numeri sono bassi: è il motivo di `settimana_completa`.

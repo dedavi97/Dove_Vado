@@ -424,6 +424,45 @@ const SCENARI = {
     await p.foto("genova");
   },
 
+  async mano(p, ok) {
+    await p.vai();
+    await p.conTreni();
+    await p.parti("TRN");
+    await p.aggiungi("aereo OTP");
+    await p.foto("pulsante");
+    await p.tocca(p.id("apri-mano"));
+    ok((await p.titolo()) === "Come prosegui da Bucarest?" && !(await p.visibile("domanda")) && !(await p.visibile("chiudi-giro")), "si apre il modulo e c'e' solo quello");
+    await p.foto("modulo");
+    await p.tocca(`document.querySelector("#mano [type=submit]")`);
+    ok(await p.visibile("mano-errore") && (await p.tappe()).length === 2, "senza arrivo non si aggiunge nulla");
+    await p.scrivi("mano-arrivo", "Brasov");
+    await p.foto("ricerca");
+    await p.tocca(`document.querySelector(".mano-trovato")`);
+    await p.scrivi("mano-nome", "Noleggio auto");
+    await p.scrivi("mano-ore", "2");
+    await p.scrivi("mano-minuti", "30");
+    await p.foto("pieno");
+    await p.tocca(`document.querySelector("#mano [type=submit]")`);
+    ok((await p.tappe()).length === 3 && /^Dove vai da /.test(await p.titolo()), "la tappa c'e' e si prosegue da li'");
+    ok(/Noleggio auto · 2 h 30 min · circa \d+ km/.test(await p.js(`${p.id("itinerario")}.textContent`)), "nell'itinerario ci sono nome, durata e km");
+    await p.foto("aggiunta");
+    await p.tocca(p.id("chiudi-giro"));
+    await p.tocca(`[...document.querySelectorAll("#lista .azione")].find((b) => /spostamento tuo/.test(b.textContent))`);
+    ok(/Torino/.test(await p.js(`${p.id("mano-arrivo")}.value`)), "tornando a casa l'arrivo e' gia' scritto");
+    await p.tocca(p.id("mano-annulla"));
+    ok((await p.titolo()) === "Come torni a Torino?", "Annulla torna dov'eri");
+    await p.tocca(`[...document.querySelectorAll("#lista .azione")].find((b) => /spostamento tuo/.test(b.textContent))`);
+    await p.tocca(`document.querySelector("#mano [type=submit]")`);
+    ok((await p.titolo()) === "Il tuo viaggio, completo", "e il viaggio si chiude");
+    ok(/Per conto tuo/.test(await p.js(`${p.id("statistiche")}.innerText`)) && /almeno/.test(await p.js(`${p.id("riepilogo-totale")}.innerText`)), "i totali contano anche gli spostamenti a mano");
+    await p.foto("completo");
+    await p.tocca(`document.querySelectorAll(".tappa-togli")[1]`);
+    await p.tocca(`[...document.querySelectorAll("#buco-scelte .azione")].find((b) => /Per conto mio/.test(b.textContent))`);
+    ok(await p.js(`${p.id("mano-arrivo")}.disabled`), "per una tratta vuota l'arrivo e' quello della tappa dopo");
+    await p.tocca(`document.querySelector("#mano [type=submit]")`);
+    ok(!(await p.visibile("buco")) && (await p.tappe()).length === 3, "la tratta vuota e' riempita");
+  },
+
   async senza_autobus(p, ok) {
     await p.cmd("Network.setBlockedURLs", { urls: ["*autobus.json*"] });
     await p.vai();

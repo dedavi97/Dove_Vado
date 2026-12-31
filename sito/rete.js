@@ -2,6 +2,7 @@
 //
 // Un luogo e' un aeroporto (codice IATA) una citta' con treni, autobus o traghetti (stesso codice in tutti i file) o un porto. Una tappa del giro e'
 //   { id: dove arrivo, mezzo: "aereo" | "treno" | "autobus" | "traghetto" | null, da: da dove parto per arrivarci }
+// oppure, scritta da chi viaggia, { id, mezzo: "mano", da, nome, durata, km }: durata (minuti) e km possono essere null.
 // La partenza ha mezzo null. Se ce l'ha una tappa successiva, la tratta e' da scegliere: il sito non la inventa mai.
 // `da` puo' essere diverso dalla tappa prima: atterro a Malpensa e prendo il treno a Milano. In mezzo c'e' uno spostamento.
 import { cercaAeroporti, contaPartenze, distanzaKm, meteDa, NOMI_ITALIANI, nomeCitta, nomePaese, normalizza, puntiArco } from "./logica.js";
@@ -12,6 +13,7 @@ export const TERRA = {
   autobus: { tipo: "dove_volo_autobus", tanti: "autobus", uno: "l'autobus", dei: "degli autobus" },
   traghetto: { tipo: "dove_volo_traghetti", tanti: "traghetti", uno: "il traghetto", dei: "dei traghetti" },
 };
+export const MANO = "mano"; // il mezzo degli spostamenti scritti da chi viaggia: non sta in nessun file
 const VERSIONE_TERRA = 1;
 export const VICINO_KM = 50; // quanto lontano cercare stazioni e aeroporti
 export const VICINO_PASSO = 50;
@@ -242,6 +244,22 @@ function trattaNelGiro(rete, da, a, mezzo) {
   return meteViaTerra(rete, da, mezzo, rete.terra[mezzo].file.mete[rete.codiceDi[da]] || []).find((m) => m.id === a) || null;
 }
 
+// Uno spostamento scritto a mano: noleggio, passaggio, bici. Senza km vale la distanza in linea d'aria; la durata, se manca, resta vuota.
+export function spostamentoAMano(da, a, { nome, durata = null, km = null }) {
+  const pulito = String(nome || "").trim().replace(/\s+/g, " ").slice(0, 40);
+  const positivo = (n) => (Number.isFinite(n) && n > 0 ? Math.round(n) : null);
+  return { id: a, mezzo: MANO, da, nome: pulito || "Per conto mio", durata: positivo(durata), km: positivo(km) };
+}
+
+function metaAMano(rete, { id, da, nome, durata, km }) {
+  const luogo = rete.luoghi[id];
+  return {
+    id, mezzo: MANO, citta: luogo.nome, paese: luogo.paese, lat: luogo.lat, lon: luogo.lon, stato: "attiva",
+    km: km || distanzaKm(rete.luoghi[da], luogo), kmStimati: !km, durata, veloce: null, compagnie: [{ nome }],
+    voliSett: null, giorni: null, periodo: null, stagionaleWiki: false, giorniSu28: null,
+  };
+}
+
 // Tutti i modi diretti per andare da un posto a un altro, anche partendo da un aeroporto o una stazione vicini.
 // `vicino`: si parte proprio da li' o dalla sua citta' (Milano per Malpensa), e va proposto per primo.
 // `a` puo' essere un altro punto della stessa citta': a Zurigo si va in treno in centro, ma il volo arriva a ZRH.
@@ -376,7 +394,7 @@ export function riepilogoGiro(rete, tappe) {
     if (!tappa.mezzo) return { da: prima, a: rete.luoghi[tappa.id], mezzo: null, meta: null, spostamento: null };
     const da = rete.luoghi[tappa.da];
     return {
-      da, a: rete.luoghi[tappa.id], mezzo: tappa.mezzo, meta: trattaNelGiro(rete, tappa.da, tappa.id, tappa.mezzo),
+      da, a: rete.luoghi[tappa.id], mezzo: tappa.mezzo, meta: tappa.mezzo === MANO ? metaAMano(rete, tappa) : trattaNelGiro(rete, tappa.da, tappa.id, tappa.mezzo),
       spostamento: prima.id === da.id ? null : { da: prima, a: da, km: distanzaKm(prima, da), interno: stessaCitta(prima, da) },
     };
   });
@@ -401,7 +419,7 @@ function giorniASettimana(meta) {
 export function statisticheGiro(rete, tappe, ancheInterni = false) {
   const { tratte } = riepilogoGiro(rete, tappe);
   const note = tratte.filter((t) => t.meta);
-  const perMezzo = ["aereo", ...Object.keys(TERRA)].map((mezzo) => {
+  const perMezzo = ["aereo", ...Object.keys(TERRA), MANO].map((mezzo) => {
     const sue = tratte.filter((t) => t.mezzo === mezzo);
     return {
       mezzo, tratte: sue.length, viaTerra: mezzo !== "aereo",
@@ -426,7 +444,7 @@ export function statisticheGiro(rete, tappe, ancheInterni = false) {
     menoFrequente,
     // Se all'aeroporto mancano dei giorni nei dati, i voli possono essere piu' di quelli contati.
     frequenzaParziale: menoFrequente?.mezzo === "aereo" && rete.dati.aeroporti[menoFrequente.da.id]?.settimana_completa === false,
-    senzaFrequenza: note.filter((t) => giorniASettimana(t.meta) === null).length,
+    senzaFrequenza: note.filter((t) => t.mezzo !== MANO && giorniASettimana(t.meta) === null).length,
     spostamenti: { quanti: spostamenti.length, km: spostamenti.reduce((n, s) => n + s.km, 0) },
   };
 }
@@ -468,7 +486,7 @@ export function testoSpostamento({ da, a, km }, mezzo, prima = false) {
 export function puntiTratta(da, a, mezzo) {
   if (mezzo === "autobus") return puntiArco(da, a, 12, -0.06);
   if (mezzo === "traghetto") return puntiArco(da, a, 12, 0.07);
-  return mezzo === "treno" ? [[da.lat, da.lon], [a.lat, a.lon]] : puntiArco(da, a);
+  return mezzo === "treno" || mezzo === MANO ? [[da.lat, da.lon], [a.lat, a.lon]] : puntiArco(da, a);
 }
 
 // Quanto spesso passa: "34 voli/sett" o "3 giorni/sett". Gli altri si contano a giorni. Vuoto se non si sa, mai zero.

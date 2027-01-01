@@ -148,5 +148,3 @@ In ogni scenario: nessun errore nella pagina, niente che scorra di lato, pulsant
 ## Cosa i test automatici non coprono
 
 Un telefono vero: la prova nel browser ne imita solo la misura e i tocchi. Trascinare il pannello, ingrandire con due dita e la tastiera vanno provati a mano.
-
-Il test delle fonti in `tools/test_fonti/` è uno strumento della Tappa 1, non un test automatico.

@@ -3,11 +3,8 @@ HANDOFF_Dove_Volo_v1.md
 docs/REPORT_FONTI.md
 docs/REPORT_FONTI_TRENI.md
 docs/REPORT_FONTI_AUTOBUS.md
-tools/test_fonti/note_report.md
-tools/test_fonti_treni/note_report_treni.md
-
-# Dati scaricati dal test delle fonti: pesanti e riscaricabili
-tools/test_fonti/dati_scaricati/
+docs/note_report.md
+docs/note_report_treni.md
 
 # Python
 __pycache__/

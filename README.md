@@ -41,10 +41,6 @@ Per i test automatici avvia `Esegui_Test.bat`. I test del sito richiedono Node; 
 
 Per provare il sito da solo in un Chrome invisibile, a misura di telefono e di computer, avvia `Prova_Sito.bat`: dice cosa non va e apre la cartella con le schermate.
 
-## Provare il test delle fonti
-
-Serve Python 3, senza installare altro. Avvia `tools/test_fonti/Test_Fonti.bat`: scarica i file e scrive i risultati in `docs/REPORT_FONTI.md`, che resta sul tuo PC e non viene caricato nel repo.
-
 ## Documenti
 
 - [STATUS_REPORT.md](STATUS_REPORT.md): a che punto siamo

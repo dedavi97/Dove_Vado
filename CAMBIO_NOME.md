@@ -1,6 +1,6 @@
 # Da "Dove Volo" a "Dove Vado"
 
-Nome scelto da Davide. Passi da 1 a 5 fatti il 1° gennaio 2027. **Si riparte dal passo 6.**
+Nome scelto da Davide. Passi da 1 a 7 fatti il 1° gennaio 2027. **Resta il passo 8, il PC di lavoro**, poi questo documento si può cancellare. Lo script è già stato tolto.
 
 ## Cosa cambia e cosa si perde
 
@@ -35,7 +35,3 @@ Tra il passo 4 e il 5 passano pochi minuti in cui il sito può non aprirsi: è n
 ## Per tornare indietro
 
 Fino al passo 3 basta annullare il commit. Dopo, si rinomina il repo su GitHub con il nome di prima e si annulla il commit: il vecchio indirizzo torna a funzionare.
-
-## Lo script
-
-`tools\Cambia_Nome.bat` da solo elenca i punti in cui compare il nome e non tocca nulla. Lascia stare `HANDOFF_Dove_Volo_v1.md`: il suo nome è in `.gitignore`, e cambiandolo lì il file finirebbe nel repo. Finita la 1.0, script e questo documento si possono cancellare.

@@ -26,7 +26,7 @@ Aggiornato il 1° gennaio 2027.
 
 **In corso:** aggiornamento automatico (#54), sul ramo `feature/aggiornamento-automatico`: acceso con la 1.0.0. La prova del 1° gennaio è riuscita per tutti e quattro i mezzi; resta da vedere la prima pubblicazione vera.
 
-**Prossimi, nell'ordine:** rinominare le cartelle sui due PC (#25), dal passo 6 di [CAMBIO_NOME.md](CAMBIO_NOME.md).
+**Prossimi, nell'ordine:** rinominare la cartella sul PC di lavoro (#25), passo 8 di [CAMBIO_NOME.md](CAMBIO_NOME.md).
 
 **Cosa serve da Davide:** leggere l'email di GitHub se un aggiornamento del lunedì viene fermato.
 

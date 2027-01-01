@@ -2,7 +2,7 @@
 
 Ponte tra il PC di casa e quello di lavoro: qui c'è tutto ciò che serve per lavorare al progetto.
 
-**File solo sul PC di casa, mai nel repo (scelta di Davide):** `HANDOFF_Dove_Volo_v1.md`, `docs/REPORT_FONTI.md`, `tools/test_fonti/note_report.md`, `docs/REPORT_FONTI_TRENI.md`, `tools/test_fonti_treni/note_report_treni.md`, `docs/REPORT_FONTI_AUTOBUS.md`. Sono in `.gitignore`: non caricarli. Dove l'handoff non coincide con questo file, vale questo file.
+**File solo sul PC di casa, mai nel repo (scelta di Davide):** `HANDOFF_Dove_Volo_v1.md`, `docs/REPORT_FONTI.md`, `docs/note_report.md`, `docs/REPORT_FONTI_TRENI.md`, `docs/note_report_treni.md`, `docs/REPORT_FONTI_AUTOBUS.md`. Sono in `.gitignore`: non caricarli. Dove l'handoff non coincide con questo file, vale questo file.
 
 ## Regole di lavoro
 
@@ -71,7 +71,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `scanner/traghetti/` | Traghetti: `fonti.json`, `porti.json` (porto > città), `linee_note.json` (linee di OpenStreetMap scelte a mano) e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
 | `scanner/compagnie.py` | Nomi delle compagnie scritti a mano e sigle doppie da unire |
 | `scanner/fonti.py` | Download e cache |
-| `CAMBIO_NOME.md`, `tools/cambia_nome.py` | Il cambio di nome del progetto, eseguito con la 1.0.0. Lo script si può cancellare |
+| `CAMBIO_NOME.md` | I passi del cambio di nome. Si cancella quando anche il PC di lavoro è a posto |
 | `scanner/area.py` | Aeroporti dell'area, eliporti, alias `MLH` |
 | `scanner/settimana.py` | Ricostruzione della settimana |
 | `scanner/costruisci.py` | Storico, stati e contenuto del file |
@@ -82,11 +82,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `scanner/pubblica.py` | Commit e push dei soli file dati |
 | `scanner/__main__.py` | Il flusso completo |
 | `cache/` | File scaricati dallo scanner, ignorati da git |
-| `tools/test_fonti/` | Test delle fonti della Tappa 1: `test_fonti.py`, `Test_Fonti.bat` |
-| `tools/test_fonti/dati_scaricati/` | File scaricati (156 MB), ignorati da git, riscaricabili |
-| `tools/test_fonti_treni/` | Treni, Tappa 1: `citta.py` e `test_fonti_treni.py`. Il resto lo prende da `scanner/treni/`; i file scaricati (1,7 GB) sono in `cache/treni/`, ignorati da git |
-| `tools/test_fonti_autobus/` | Autobus, Tappa 1: `fonti.json` e `test_fonti_autobus.py`. Usa il lettore di `scanner/treni/`; i file scaricati (400 MB) sono in `cache/autobus/` |
-| `tools/test_github/` | Controlla se le fonti rispondono dal computer su cui gira. |
+| `cache/treni/`, `cache/autobus/`, `cache/traghetti/` | Gli orari scaricati, 4 GB. Sono anche la riserva se Transitous si ferma: non cancellarli |
 | `tests/` | Test del progetto, vedi `tests/README.md` |
 | `tests/prova_browser.mjs` | Prova del sito in un Chrome invisibile, telefono e PC. Le schermate vanno in `tests/schermate/`, ignorate da git |
 
@@ -99,10 +95,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 - Rifare i gruppi di aeroporti dopo una modifica alle correzioni: `Rifai_Citta.bat`. Non scarica le rotte e non pubblica.
 - Test automatici: `Esegui_Test.bat`. Scanner e test Python usano solo la libreria standard; i test del sito richiedono Node e vengono saltati se manca.
 - Prova del sito in Chrome: `Prova_Sito.bat`, circa 30 secondi. A ogni versione che tocca il sito va eseguita e le schermate vanno guardate. Opzioni: `tel`, `pc`, `--solo ritorno`.
-- Test delle fonti dei treni: `tools\test_fonti_treni\Test_Fonti_Treni.bat`, circa un minuto a file già scaricati. `--aggiorna` riscarica tutto. Le parole del report stanno in `note_report_treni.md`.
-- Test delle fonti degli autobus: `tools\test_fonti_autobus\Test_Fonti_Autobus.bat`, circa un minuto a file già scaricati.
-- Test delle fonti: `tools\test_fonti\Test_Fonti.bat`. Aggiungi `--aggiorna` per riscaricare tutto. Usa solo la libreria standard di Python.
-- Per la parte a parole del report si cambia `note_report.md`, non `docs/REPORT_FONTI.md`, che viene riscritto a ogni esecuzione. Senza `note_report.md` (PC di lavoro) lo script scrive solo le tabelle.
+- Gli strumenti che hanno scelto le fonti (`tools/test_fonti*`, `tools/test_github`) sono stati tolti il 1° gennaio 2027, con l'ok di Davide. Se servono ancora: `git show v1.0.1:tools/...`.
 
 ## Decisioni del 1° novembre 2026
 

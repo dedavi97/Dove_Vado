@@ -10,7 +10,7 @@ In ordine di lavoro, deciso da Davide il 31 dicembre 2026.
 |---|---|---|---|---|---|---|
 | 39 | 2026-12-29 | Sito | Funzione | Fatto nella 0.14.0, da provare sul telefono | M | Export dell'itinerario: un'immagine con mappa, itinerario e totali, oppure solo mappa, lista, statistiche o testo. Le liste lunghe si dividono in più immagini. Richiesta di Davide. |
 | 54 | 2026-12-31 | Dati | Funzione | Acceso con la 1.0.0, da vedere la prima pubblicazione vera | M | Aggiornamento automatico dei dati ogni settimana su GitHub. Se un mezzo cala di colpo resta com'era e arriva un avviso. Richiesta di Davide. |
-| 25 | 2026-12-29 | Progetto | Decisione | Pubblicato con la 1.0.0, restano le cartelle sui due PC | M | Il progetto si chiamerà **Dove Vado** (scelto da Davide). Passi, chi fa cosa e cosa si perde sono in [CAMBIO_NOME.md](CAMBIO_NOME.md). |
+| 25 | 2026-12-29 | Progetto | Decisione | Pubblicato con la 1.0.0, resta il PC di lavoro | M | Il progetto si chiamerà **Dove Vado** (scelto da Davide). Passi, chi fa cosa e cosa si perde sono in [CAMBIO_NOME.md](CAMBIO_NOME.md). |
 
 ## Da parte
 

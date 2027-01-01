@@ -59,7 +59,7 @@ def main():
     with ProcessPoolExecutor(5) as gruppo:
         avvisi += filter(None, gruppo.map(estrai, [(f["id"], inizio) for f in grandi]))
 
-    voli = json.loads((RADICE / "dati" / "dove_volo.json").read_text(encoding="utf-8"))
+    voli = json.loads((RADICE / "dati" / "dove_vado.json").read_text(encoding="utf-8"))
     treni = json.loads((RADICE / "dati" / "treni.json").read_text(encoding="utf-8"))
     luoghi = Luoghi(Scaricatore(RADICE / "cache", "locale").geonames(avvisi), voli)
     in_treno = {(da, r[0]) for da, mete in treni["mete"].items() for r in mete if r[6] >= MINIMO_GIORNI}

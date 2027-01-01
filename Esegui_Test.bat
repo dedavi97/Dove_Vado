@@ -1,5 +1,5 @@
 @echo off
-rem Dove_Volo - esegue tutti i test automatici: scanner (Python) e sito (Node, se c'e').
+rem Dove_Vado - esegue tutti i test automatici: scanner (Python) e sito (Node, se c'e').
 cd /d "%~dp0"
 set ERRORI=0
 python -X utf8 -m unittest discover -s tests -t .

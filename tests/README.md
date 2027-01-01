@@ -1,4 +1,4 @@
-# Test · Dove_Volo
+# Test · Dove_Vado
 
 Per eseguirli tutti avvia `Esegui_Test.bat`. Nessuno di questi test usa la rete. La prova nel browser è a parte: `Prova_Sito.bat`.
 
@@ -115,7 +115,7 @@ Serve Node: `node --test "tests/*.test.mjs"`. Prova `sito/logica.js`, `sito/rete
 - viaggi salvati: riletti uguali, memoria assente o rovinata, luoghi e tratte spariti dai dati, nome proposto;
 - spostamenti a mano: dati puliti, totali, durata mancante mai zero, tappe tolte;
 - changelog letto dal file vero, con frase e voci separate, impostazioni salvate, rovinate o senza memoria;
-- il vero `dati/dove_volo.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.
+- il vero `dati/dove_vado.json`: lettura, ricerche con le parole di una persona (Bergamo, Malpensa, Londra), l'esempio Torino > Bucarest > Tbilisi che si chiude, nessun nome doppio, e i treni vicini agli aeroporti principali nel vero `dati/treni.json`.
 
 ## Prova nel browser: `prova_browser.mjs`
 

@@ -1,5 +1,5 @@
 @echo off
-rem Dove_Volo - scarica i dati, mostra le differenze e chiede se pubblicarli.
+rem Dove_Vado - scarica i dati, mostra le differenze e chiede se pubblicarli.
 rem Solo i treni: Aggiorna_Dati.bat --solo-treni   Solo gli autobus: --solo-autobus   Solo i traghetti: --solo-traghetti
 cd /d "%~dp0"
 python -X utf8 -m scanner %*

@@ -1,6 +1,14 @@
-# Changelog · Dove_Volo
+# Changelog · Dove_Vado
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
+
+## 1.0.0 · 1 gennaio 2027
+
+Dove Volo diventa Dove Vado: ormai non si va solo in aereo.
+
+- Nome e indirizzo nuovi: dedavi97.github.io/Dove_Vado. Quello vecchio non funziona più.
+- I viaggi salvati e le opzioni ripartono da zero, per l'ultima volta: da questa versione si conservano.
+- In Info il link al codice su GitHub non si apriva. Corretto.
 
 ## 0.16.1 · 31 dicembre 2026
 

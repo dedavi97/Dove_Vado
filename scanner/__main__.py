@@ -33,7 +33,7 @@ from .treni.differenze import riepilogo as riepilogo_treni
 from .treni.scarica import date_scaricamento, scarica_tutto
 from .wikipedia import Wikipedia, carica_con_cache
 
-FILE_DATI = RADICE / "dati" / "dove_volo.json"
+FILE_DATI = RADICE / "dati" / "dove_vado.json"
 FILE_TRENI = RADICE / "dati" / "treni.json"
 FILE_AUTOBUS = RADICE / "dati" / "autobus.json"
 FILE_TRAGHETTI = RADICE / "dati" / "traghetti.json"
@@ -228,7 +228,7 @@ def _chiedi_e_pubblica(da_scrivere, oggi):
 
 def main(argv=None):
     sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(prog="scanner", description="Aggiorna i dati di Dove_Volo")
+    parser = argparse.ArgumentParser(prog="scanner", description="Aggiorna i dati di Dove_Vado")
     parser.add_argument("--prova", type=Path, help="scrive qui il risultato, senza pubblicare")
     parser.add_argument("--automatico", action="store_true", help="aggiorna tutto senza domande")
     parser.add_argument("--senza-omaxim", action="store_true", help="produce un file senza frequenze")
@@ -239,7 +239,7 @@ def main(argv=None):
     parser.add_argument("--solo-citta", action="store_true", help="rifa' solo i gruppi di aeroporti")
     args = parser.parse_args(argv)
 
-    print(f"Dove_Volo {versione()}: aggiornamento dati")
+    print(f"Dove_Vado {versione()}: aggiornamento dati")
     try:
         correzioni = leggi_correzioni(FILE_CORREZIONI)
     except ValueError as errore:

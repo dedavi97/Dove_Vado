@@ -1,5 +1,5 @@
 {
-  "tipo": "dove_volo_correzioni_citta",
+  "tipo": "dove_vado_correzioni_citta",
   "versione_formato": 1,
   "come_funziona": "Per ogni aeroporto, le citta' per cui vale. Un elenco vuoto vuol dire che fa citta' da solo. Lo scanner legge questo file e non lo scrive mai. Dopo una modifica avvia Rifai_Citta.bat.",
   "aeroporti": {

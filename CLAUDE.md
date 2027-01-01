@@ -1,4 +1,4 @@
-# CLAUDE.md · Dove_Volo
+# CLAUDE.md · Dove_Vado
 
 Ponte tra il PC di casa e quello di lavoro: qui c'è tutto ciò che serve per lavorare al progetto.
 
@@ -11,7 +11,7 @@ Ponte tra il PC di casa e quello di lavoro: qui c'è tutto ciò che serve per la
 - **Push solo dopo conferma esplicita di Davide.**
 - Se qualcosa non torna o manca, chiedi a Davide prima di inventare. Le decisioni qui sotto non si riaprono.
 - SemVer: PATCH per fix e piccole modifiche, MINOR per una nuova funzione. Il numero sale a ogni commit che tocca codice eseguito, mai per sola documentazione. Prima versione di codice: `0.1.0`. Tag `vX.Y.Z` per ogni versione.
-- **Fino alla 1.0 è una versione di prova:** non serve conservare opzioni o altri dati salvati nei browser. Dalla 1.0 sì (Davide, 31 dicembre 2026).
+- **Dalla 1.0 i viaggi salvati e le opzioni nei browser si conservano** (Davide): se cambia il loro formato, quello vecchio va letto e convertito.
 - Versione in un solo punto del codice e sempre visibile nel sito.
 - A ogni versione aggiorna README, STATUS_REPORT, BACKLOG, CHANGELOG, `tests/README.md` e questo file.
 - Mai `git add -A` alla cieca: controlla `git status` e committa solo i file del progetto. Niente credenziali in file o in chat.
@@ -37,9 +37,9 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 
 ## Dove sta
 
-- Sito: https://dedavi97.github.io/Dove_Volo/ (GitHub Pages, ramo `main`, cartella radice). Si aggiorna da solo dopo ogni push.
-- Repo: https://github.com/dedavi97/Dove_Volo
-- Il progetto si chiamerà **Dove Vado** (Davide): per ultimo, con la 1.0. Passi in `CAMBIO_NOME.md`, script in `tools/cambia_nome.py`. Non eseguirlo senza il suo ok.
+- Sito: https://dedavi97.github.io/Dove_Vado/ (GitHub Pages, ramo `main`, cartella radice). Si aggiorna da solo dopo ogni push.
+- Repo: https://github.com/dedavi97/Dove_Vado
+- Fino alla 0.16.1 si chiamava Dove_Volo. Nel codice il nome è cambiato con la 1.0.0; i passi fuori dal codice (repo, cartelle) sono in `CAMBIO_NOME.md`. Mai creare un nuovo repo `Dove_Volo`: GitHub smetterebbe di rimandare al nuovo.
 - Dove_Arrivo è un prodotto diverso: nessuna integrazione, al massimo un aspetto simile (Davide).
 
 ## Struttura
@@ -60,18 +60,18 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `sito/nomi.js` | Quali nomi mostrare e dove, senza sovrapporli. Testato |
 | `sito/vendor/leaflet/` | Leaflet 1.9.4, salvato nel sito con la sua licenza |
 | `tools/sito_locale.py` | Il server per provare il sito, usato da `Apri_Sito.bat` |
-| `dati/dove_volo.json` | Il file dati, creato alla prima pubblicazione. Il lato Python lo legge e scrive solo da `scanner/dati_file.py` |
+| `dati/dove_vado.json` | Il file dati, creato alla prima pubblicazione. Il lato Python lo legge e scrive solo da `scanner/dati_file.py` |
 | `dati/correzioni_citta.json` | Scelte a mano sui gruppi di aeroporti. Lo scanner lo legge e non lo scrive mai |
 | `scanner/citta.py` | Raggruppa gli aeroporti per città |
 | `dati/treni.json` | I collegamenti diretti in treno. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py` |
 | `scanner/treni/` | Treni: `fonti.json` (elenco e licenze), `scarica.py`, `leggi_gtfs.py`, `luoghi.py` (stazione > città), `analisi.py` (coppie e treni spezzati), `frequenza.py` (ogni quanto passa), `costruisci.py`, `differenze.py` |
-| `dati/autobus.json` | I collegamenti diretti in autobus. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py`, con tipo `dove_volo_autobus` |
+| `dati/autobus.json` | I collegamenti diretti in autobus. Il lato Python lo legge e scrive solo da `scanner/treni/file_treni.py`, con tipo `dove_vado_autobus` |
 | `scanner/autobus/` | Autobus: `fonti.json`, `linee_note.json` (linee scritte a mano, con fonte e data) e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
-| `dati/traghetti.json` | I collegamenti diretti in traghetto. Lato Python solo da `scanner/treni/file_treni.py`, con tipo `dove_volo_traghetti` |
+| `dati/traghetti.json` | I collegamenti diretti in traghetto. Lato Python solo da `scanner/treni/file_treni.py`, con tipo `dove_vado_traghetti` |
 | `scanner/traghetti/` | Traghetti: `fonti.json`, `porti.json` (porto > città), `linee_note.json` (linee di OpenStreetMap scelte a mano) e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
 | `scanner/compagnie.py` | Nomi delle compagnie scritti a mano e sigle doppie da unire |
 | `scanner/fonti.py` | Download e cache |
-| `CAMBIO_NOME.md`, `tools/cambia_nome.py` | Il cambio di nome del progetto, preparato e non eseguito |
+| `CAMBIO_NOME.md`, `tools/cambia_nome.py` | Il cambio di nome del progetto, eseguito con la 1.0.0. Lo script si può cancellare |
 | `scanner/area.py` | Aeroporti dell'area, eliporti, alias `MLH` |
 | `scanner/settimana.py` | Ricostruzione della settimana |
 | `scanner/costruisci.py` | Storico, stati e contenuto del file |
@@ -165,7 +165,7 @@ Regola generale: `giorni` = 7 caratteri da lunedì a domenica, `1` = vola. Esemp
 
 ```json
 {
-  "tipo": "dove_volo_dati",
+  "tipo": "dove_vado_dati",
   "versione_formato": 1,
   "aggiornato": "2026-11-08",
   "fonti": [{"nome": "...", "url": "...", "licenza": "...", "data": "..."}],
@@ -211,7 +211,7 @@ Tema scuro, mobile first, font Inter (codici IATA in JetBrains Mono), touch targ
 - verde `#3DD68C` = ritorni dentro il raggio; grigio = possibili ma fuori raggio (niente linee: punto chiaro spento)
 
 Il disegno di partenza, tre momenti nella stessa pagina. Dalla 0.7.0 la schermata è un'altra: vale "Schermata" e "Tutto nel pannello" più sotto.
-1. **Partenza:** header "Dove_Volo" + versione; campo "Partenza" con ricerca per città o codice; mappa con archi dall'aeroporto scelto; legenda; pannello in basso trascinabile con "N mete dirette", filtri a pillola (Attive, Stagionali, Paese) e lista: codice, città, voli/sett, compagnie, pallini dei 7 giorni, pulsante "+". Toccare un punto sulla mappa equivale al "+".
+1. **Partenza:** header "Dove_Vado" + versione; campo "Partenza" con ricerca per città o codice; mappa con archi dall'aeroporto scelto; legenda; pannello in basso trascinabile con "N mete dirette", filtri a pillola (Attive, Stagionali, Paese) e lista: codice, città, voli/sett, compagnie, pallini dei 7 giorni, pulsante "+". Toccare un punto sulla mappa equivale al "+".
 2. **Tappe successive:** in alto la catena a pillole (TRN > OTP > "scegli tappa 3") e "Ricomincia"; mappa con il giro in bianco e gli archi dall'ultima tappa; stessa lista.
 3. **Chiudi il giro:** cursore "Ritorno entro X km da [partenza]" (0-400, passo 10) con cerchio verde sulla mappa; lista dei ritorni nel raggio con distanza dalla partenza; card riepilogo con ogni tratta, compagnia e giorni. Deve essere possibile togliere una tappa.
 
@@ -226,7 +226,7 @@ Come è stato realizzato, oltre il disegno:
 - Scegliere un aeroporto dal campo Partenza inizia un giro nuovo. Ricomincia e la ✕ del campo azzerano tutto, senza chiedere conferma; "Riprendi" rimette l'ultimo viaggio tolto.
 - **Annulla il rientro** torna ad aggiungere tappe, da entrambe le fasi. Toglie il ritorno solo se era stato scelto con "Scegli" (`stato.ritornoAggiunto`); una tappa aggiunta col "+" resta. "Cambia il ritorno" invece torna alla scelta.
 - **Casetta in alto (0.12.2, chiesta da Davide):** prima schermata da ovunque, come Ricomincia. Se si è già lì non azzera, o si perderebbe "Riprendi".
-- Nel sito il nome si scrive "Dove Volo". Repo, indirizzo, cartella e tipi dei file restano `Dove_Volo` fino alla 1.0 (BACKLOG #25).
+- Nel sito il nome si scrive "Dove Vado", con lo spazio. Repo, indirizzo e cartella sono `Dove_Vado`: nei link lo spazio non funziona, lo controlla un test.
 - Con il dito niente pulsanti + e − sulla mappa: si ingrandisce con due dita.
 - **Fasi del giro** (`stato.fase` in `sito/app.js`): `tappe` si aggiungono tappe, `ritorno` si sceglie come tornare, `chiuso` c'è il riepilogo. Il ritorno è l'ultima voce di `stato.tappe`.
 - "Torna a casa" (`chiudiGiro`) compare da due tappe in su. Se l'ultima tappa è già la partenza (TRN > OTP > TRN) si passa subito al riepilogo.
@@ -257,11 +257,11 @@ Fatti sul ramo `feature/treni`, versioni da `0.7.0-treni.1` a `0.7.0-treni.18`, 
 - File dati dei treni separato: se manca o è rotto, il sito funziona solo con gli aerei.
 
 **Città (dalla 0.7.0-treni.1):**
-- La sezione `citta` di `dati/dove_volo.json` ha per ogni città `nome`, `paese`, `lat`, `lon`, `aeroporti`. Il codice è `g` + numero GeoNames, oppure `a` + IATA per gli aeroporti senza una città da 15.000 abitanti con lo stesso nome. Nel sito serve solo a sapere con quale città è venduto un aeroporto, e può mancare.
+- La sezione `citta` di `dati/dove_vado.json` ha per ogni città `nome`, `paese`, `lat`, `lon`, `aeroporti`. Il codice è `g` + numero GeoNames, oppure `a` + IATA per gli aeroporti senza una città da 15.000 abitanti con lo stesso nome. Nel sito serve solo a sapere con quale città è venduto un aeroporto, e può mancare.
 - Si raggruppa per **nome** (`citta` di omaxim), mai per vicinanza: il centro più vicino a Kalymnos è in Turchia, quello più vicino all'Elba è Piombino.
 - **Un aeroporto può valere per due città.** Regola nata dal dubbio di Davide su Bergamo: se accanto all'aeroporto c'è una città vera vale per tutte e due (BGY, TSF, BVA, CRL, LTN, LBC, RDO, VST); Orly è solo Parigi. Le scelte stanno in `dati/correzioni_citta.json`.
 - **Se accanto non c'è una città vera** vale solo per quella che serve (0.16.1): Hahn è Francoforte, Shannon è Limerick, OGU è Ordu e Giresun. Il nome leggibile va aggiunto a `NOMI_AEROPORTI`. Ercan è rimasto da solo: con Nicosia di mezzo c'è la linea verde.
-- Se `dati/dove_volo.json` arriva senza la sezione `citta`, si rifà con `Rifai_Citta.bat`.
+- Se `dati/dove_vado.json` arriva senza la sezione `citta`, si rifà con `Rifai_Citta.bat`.
 
 **Sito con i treni (dalla 0.7.0-treni.3):**
 - Una tappa è `{ id, mezzo, da }`: dove arrivo, con cosa, da dove parto. `da` può essere diverso dalla tappa prima (atterro a MXP, il treno parte da Milano): in mezzo c'è uno spostamento, che non si conta nei totali e si mostra solo tra città diverse.
@@ -371,7 +371,7 @@ Dalla 0.10.0, uniti in `main` con la 0.10.1 il 31 dicembre 2026.
 
 Dalla 0.12.0, in `main` dalla 0.12.3. Quanti se ne vuole, senza scadenza, con nome modificabile.
 
-- In `localStorage`, chiave `dove_volo_viaggi`: da ricordare quando cambia il nome del progetto (BACKLOG #25).
+- In `localStorage`, chiave `dove_vado_viaggi`.
 - Con il viaggio si salvano i suoi luoghi. Se i dati non li hanno più, `aggiungiLuoghi` li rimette nella rete (`salvato: true`): si disegnano, ma non si trovano nella ricerca. Va richiamata a ogni `creaRete`, quindi si passa sempre da `rifaiRete`.
 - `tratteSparite` non conta i mezzi il cui file non è stato letto: non sappiamo se la tratta c'è.
 - Il segnalibro è pieno solo se il viaggio è salvato così com'è (`stato.salvato`). Niente salvataggio automatico delle modifiche: si sceglie tra "Aggiorna" e "Salva come nuovo".
@@ -396,7 +396,7 @@ Dalla 0.13.0, in `main` dalla 0.14.0. Davide ha chiesto l'immagine della lista e
 - **Liste lunghe (0.14.0):** oltre `ALTO_MASSIMO` si divide in più immagini (`dividiRighe`), sempre su una tappa, che si ripete in cima a quella dopo. Una sola altissima verrebbe rimpicciolita dalle app di messaggi. Da `TAPPE_FITTE` in su la mappa scrive solo nomi e icone che non si coprono.
 - Negli appunti sta un'immagine sola: se sono di più, dal PC si copiano una alla volta.
 - Le statistiche del pannello e dell'immagine vengono dalla stessa `righeStatistiche`.
-- `INDIRIZZO` in `sito/condividi.js` è scritto a mano: va cambiato con il nome del progetto (BACKLOG #25).
+- `INDIRIZZO` in `sito/condividi.js` è scritto a mano.
 - Il telefono lascia condividere solo nell'istante del tocco: per questo l'immagine si prepara all'apertura del foglio, non al tocco su "Condividi".
 
 ## Aggiornamento automatico
@@ -432,5 +432,5 @@ Dalla 0.15.0. **Ancora spento:** in `aggiorna-dati.yml` le righe `schedule` sono
 - **Provare i tocchi con Chrome via CDP:** `Input.synthesizeTapGesture` non genera il clic, nemmeno su un link. Si usa `Input.dispatchTouchEvent`, con `touchStart` e `touchEnd`. Prima di toccare va aspettata la fine delle animazioni: scrivendo nel campo Partenza il pannello sale, e il tocco finiva sul posto vecchio.
 - **Altezza della mappa:** la catena e i suoi messaggi la cambiano senza che scatti `resize`. Prima di inquadrare va chiamato `aggiornaMisureMappa()`, altrimenti da telefono le tappe finiscono sotto il pannello.
 - **Nomi nei dati:** `citta` è in inglese. La traduzione è in `NOMI_ITALIANI` di `sito/logica.js`, con chiave il nome esatto nei dati (es. `Basel, Switzerland/Mulhouse`). `NOMI_AEROPORTI` dà il nome completo alle città con più aeroporti (Milano Malpensa, Londra Heathrow) e distingue due Brest. Se ne aggiungi uno nuovo con lo stesso nome, un test sui dati veri fallisce. BGY è "Milan" nei dati e l'aeroporto "Il Caravaggio": la parola Bergamo non ci sarebbe mai. Le ricerche vanno provate sui dati veri, non solo su dati finti.
-- **`dati/dove_volo.json` nel repo:** il primo l'ho creato con `--prova` e committato a parte. Dalla volta dopo lo aggiorna `Aggiorna_Dati.bat`.
+- **`dati/dove_vado.json` nel repo:** il primo l'ho creato con `--prova` e committato a parte. Dalla volta dopo lo aggiorna `Aggiorna_Dati.bat`.
 - **Cronologia git:** un file già committato resta nella cronologia anche se lo cancelli dopo. Prima di ogni commit controlla che i file solo locali non ci siano.

@@ -14,7 +14,7 @@ import { controllaNomi, scegliNomi } from "./nomi.js";
 import { aggiungiLuoghi, leggiViaggi, nomeProposto, pulisciNome, percorsoIntero, rimettiViaggio, salvaViaggio, stessoViaggio, togliViaggio, tratteSparite } from "./viaggi.js";
 
 const L = window.L;
-const FILE_DATI = "dati/dove_volo.json";
+const FILE_DATI = "dati/dove_vado.json";
 const FILE_TERRA = { treno: "dati/treni.json", autobus: "dati/autobus.json", traghetto: "dati/traghetti.json" };
 const MEZZI = ["aereo", ...Object.keys(TERRA)];
 const FILE_MAPPA = "sito/mondo.json";

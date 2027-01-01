@@ -37,7 +37,7 @@ def crea_server():
 def main():
     server = crea_server()
     indirizzo = f"http://127.0.0.1:{server.server_address[1]}/"
-    print(f"Dove_Volo e' aperto su {indirizzo}")
+    print(f"Dove_Vado e' aperto su {indirizzo}")
     print("Per chiudere premi Ctrl+C o chiudi questa finestra.")
     webbrowser.open(indirizzo)
     try:

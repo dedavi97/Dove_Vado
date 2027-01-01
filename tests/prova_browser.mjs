@@ -581,7 +581,7 @@ const SCENARI = {
 
     // Un viaggio lunghissimo: venti voli veri, messi tra quelli salvati.
     await p.js(`(async () => {
-      const dati = await (await fetch("dati/dove_volo.json")).json();
+      const dati = await (await fetch("dati/dove_vado.json")).json();
       const voli = dati.rotte.filter((r) => r.stato === "attiva");
       const verso = new Set(voli.filter((r) => r.a === "TRN").map((r) => r.da));
       const giro = ["TRN"];
@@ -592,7 +592,7 @@ const SCENARI = {
       giro.push("TRN");
       const luoghi = Object.fromEntries(giro.map((c) => [c, { tipo: "aeroporto", nome: c, citta: c, paese: "IT", lat: 45, lon: 9 }]));
       const tappe = giro.map((id, i) => (i ? { id, mezzo: "aereo", da: giro[i - 1] } : { id, mezzo: null, da: null }));
-      localStorage.setItem("dove_volo_viaggi", JSON.stringify({ versione: 1, viaggi: [{ id: "lungo", nome: "Torino > … > Torino", fase: "chiuso", ritornoAggiunto: true, raggio: 150, tappe, luoghi }] }));
+      localStorage.setItem("dove_vado_viaggi", JSON.stringify({ versione: 1, viaggi: [{ id: "lungo", nome: "Torino > … > Torino", fase: "chiuso", ritornoAggiunto: true, raggio: 150, tappe, luoghi }] }));
     })()`);
     await p.vai();
     await p.conTreni();
@@ -618,7 +618,7 @@ const SCENARI = {
   async home(p, ok) {
     await p.vai();
     await p.conTreni();
-    ok(await p.js(`!document.body.innerText.includes("Dove_Volo") && document.title === "Dove Volo"`), "il nome e' senza trattino basso");
+    ok(await p.js(`!document.body.innerText.includes("Dove_Vado") && document.title === "Dove Vado"`), "il nome e' senza trattino basso");
     await p.parti("TRN");
     await p.aggiungi("aereo OTP");
     await p.tocca(p.id("scheda-aiuto"));
@@ -668,10 +668,10 @@ const SCENARI = {
     ok((await nomi())[0] === "Verso il Caucaso", "e si rimette al suo posto");
     // Una rotta e un luogo che i dati non hanno piu'
     await p.js(`(() => {
-      const s = JSON.parse(localStorage.getItem("dove_volo_viaggi")), v = s.viaggi[0];
+      const s = JSON.parse(localStorage.getItem("dove_vado_viaggi")), v = s.viaggi[0];
       v.luoghi.ZZZ = { ...v.luoghi.TBS, nome: "Citta' sparita", citta: "Citta' sparita" };
       v.tappe[2].id = "ZZZ"; v.fase = "chiuso";
-      localStorage.setItem("dove_volo_viaggi", JSON.stringify(s));
+      localStorage.setItem("dove_vado_viaggi", JSON.stringify(s));
     })()`);
     await p.vai();
     await p.conTreni();

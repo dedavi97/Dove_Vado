@@ -387,7 +387,7 @@ function piede(penna, { nota, colori }, y, { pezzo, ultima }) {
     if (pezzo !== "mappa") y += scrivi(penna, AVVISO, MARGINE, y, UTILE, { carattere: font(500, 13), colore: colori.giro, passo: 19 }) + 3;
     y += scrivi(penna, nota, MARGINE, y, UTILE, { carattere: font(400, 12), colore: colori.nomeCitta, passo: 17 }) + 8;
   }
-  return y + scrivi(penna, `Dove Volo · ${INDIRIZZO}`, MARGINE, y, UTILE, { carattere: font(600, 14), colore: colori.giro, passo: 20 });
+  return y + scrivi(penna, `Dove Vado · ${INDIRIZZO}`, MARGINE, y, UTILE, { carattere: font(600, 14), colore: colori.giro, passo: 20 });
 }
 
 // Disegna un'immagine e dice quanto e' alta. Con `soloMisura` salta la mappa, che e' lenta e ha un'altezza fissa.

@@ -1,6 +1,6 @@
 # Da "Dove Volo" a "Dove Vado"
 
-Preparato il 31 dicembre 2026, **non ancora eseguito**. Si fa per ultimo, insieme alla 1.0. Nome scelto da Davide.
+Nome scelto da Davide. Passi 1 e 2 fatti il 1° gennaio 2027, sul ramo `feature/dove-vado`. **Si riparte dal passo 3.**
 
 ## Cosa cambia e cosa si perde
 

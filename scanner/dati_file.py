@@ -2,7 +2,7 @@
 import json
 import os
 
-TIPO = "dove_volo_dati"
+TIPO = "dove_vado_dati"
 VERSIONE_FORMATO = 1
 STATI = {"attiva", "stagionale", "annunciata", "nascosta"}
 
@@ -10,7 +10,7 @@ STATI = {"attiva", "stagionale", "annunciata", "nascosta"}
 def valida(dati):
     """Solleva ValueError se il contenuto non rispetta il formato."""
     if dati.get("tipo") != TIPO:
-        raise ValueError(f"Non e' un file di Dove_Volo: tipo {dati.get('tipo')!r}")
+        raise ValueError(f"Non e' un file di Dove_Vado: tipo {dati.get('tipo')!r}")
     if dati.get("versione_formato") != VERSIONE_FORMATO:
         raise ValueError(f"Versione del formato non gestita: {dati.get('versione_formato')!r}")
     for sezione in ("aggiornato", "fonti", "compagnie", "aeroporti", "rotte"):

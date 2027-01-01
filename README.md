@@ -1,10 +1,10 @@
-# Dove_Volo
+# Dove_Vado
 
 Un sito per costruire viaggi in più tappe con **voli, treni, autobus e traghetti diretti in Europa**: parti da A, voli a B, poi a C, poi torni ad A o a un aeroporto vicino. È il fratello di [Dove_Arrivo](https://github.com/dedavi97/Dove_Arrivo), che fa lo stesso con i treni regionali italiani.
 
-**Il sito:** [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/)
+**Il sito:** [dedavi97.github.io/Dove_Vado](https://dedavi97.github.io/Dove_Vado/)
 
-**Stato:** versione 0.16.1. Si sceglie una partenza, si aggiungono tappe in aereo, treno, autobus o traghetto diretto, o per conto proprio, e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. I viaggi si salvano nel browser, senza account, e si condividono come immagine o testo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
+**Stato:** versione 1.0.0. Si sceglie una partenza, si aggiungono tappe in aereo, treno, autobus o traghetto diretto, o per conto proprio, e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. I viaggi si salvano nel browser, senza account, e si condividono come immagine o testo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
 
 ## Come funziona
 
@@ -27,7 +27,7 @@ Serve Python 3, senza installare altro. Avvia `Apri_Sito.bat`: il sito si apre n
 | Sfondo della mappa | [Natural Earth](https://www.naturalearthdata.com/), disegnato con [Leaflet](https://leafletjs.com/) | Pubblico dominio; Leaflet BSD-2 |
 | Rotte stagionali e annunciate | Pagine degli aeroporti su [Wikipedia](https://en.wikipedia.org/) | CC BY-SA |
 
-Dove_Volo è un progetto personale, aperto e gratuito. Scarica solo file pubblici e usa l'API ufficiale di Wikipedia.
+Dove_Vado è un progetto personale, aperto e gratuito. Scarica solo file pubblici e usa l'API ufficiale di Wikipedia.
 
 ## Aggiornare i dati
 

@@ -59,7 +59,7 @@ class ConGeonames(unittest.TestCase):
 
     def correzioni(self, aeroporti, **altro):
         percorso = self.cartella / "correzioni_citta.json"
-        percorso.write_text(json.dumps({"tipo": "dove_volo_correzioni_citta", "versione_formato": 1,
+        percorso.write_text(json.dumps({"tipo": "dove_vado_correzioni_citta", "versione_formato": 1,
                                         "aeroporti": aeroporti, **altro}), encoding="utf-8")
         return percorso
 
@@ -111,7 +111,7 @@ class TestCorrezioni(ConGeonames):
 
 class TestAggiornamento(ConGeonames):
     def dati(self, aeroporti=AEROPORTI):
-        return {"tipo": "dove_volo_dati", "versione_formato": 1, "aggiornato": "2026-11-01", "compagnie": {}, "rotte": [],
+        return {"tipo": "dove_vado_dati", "versione_formato": 1, "aggiornato": "2026-11-01", "compagnie": {}, "rotte": [],
                 "fonti": [{"nome": "OurAirports"}], "aeroporti": dict(aeroporti)}
 
     def test_le_correzioni_sopravvivono_a_un_aggiornamento(self):

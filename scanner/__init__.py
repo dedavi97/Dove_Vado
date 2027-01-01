@@ -1,4 +1,4 @@
-"""Scanner di Dove_Volo: raccoglie i dati e produce il file JSON del sito."""
+"""Scanner di Dove_Vado: raccoglie i dati e produce il file JSON del sito."""
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent

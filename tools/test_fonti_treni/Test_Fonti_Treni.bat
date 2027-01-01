@@ -1,5 +1,5 @@
 @echo off
-rem Dove_Volo - test delle fonti dei treni. Scrive docs\REPORT_FONTI_TRENI.md.
+rem Dove_Vado - test delle fonti dei treni. Scrive docs\REPORT_FONTI_TRENI.md.
 rem Per riscaricare tutto (circa 1,6 GB): Test_Fonti_Treni.bat --aggiorna
 cd /d "%~dp0"
 python -I -X utf8 test_fonti_treni.py %*

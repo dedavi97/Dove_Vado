@@ -3,7 +3,7 @@
 // Con ogni viaggio si salvano anche i suoi luoghi (nome, paese, coordinate): se un aggiornamento dei dati ne toglie uno, il viaggio si apre lo stesso.
 import { MANO, riepilogoGiro, TERRA } from "./rete.js";
 
-const CHIAVE = "dove_volo_viaggi";
+const CHIAVE = "dove_vado_viaggi";
 const VERSIONE = 1;
 const MEZZI = ["aereo", ...Object.keys(TERRA), MANO];
 const FASI = ["tappe", "ritorno", "chiuso"];

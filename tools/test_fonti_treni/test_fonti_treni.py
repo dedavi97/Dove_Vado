@@ -1,9 +1,9 @@
-"""Dove_Volo - treni, Tappa 1: test delle fonti. Scrive docs/REPORT_FONTI_TRENI.md.
+"""Dove_Vado - treni, Tappa 1: test delle fonti. Scrive docs/REPORT_FONTI_TRENI.md.
 
     python test_fonti_treni.py             usa i file già scaricati, se ci sono
     python test_fonti_treni.py --aggiorna  riscarica tutto (circa 1,6 GB)
 
-Solo libreria standard. Non tocca né il sito né dati/dove_volo.json.
+Solo libreria standard. Non tocca né il sito né dati/dove_vado.json.
 Le parti a parole stanno in note_report_treni.md: dove c'è {{nome}} lo script mette la tabella.
 """
 import gzip
@@ -132,7 +132,7 @@ def principale():
             if esito:
                 passo(esito)
 
-    citta = Citta(RADICE / "cache" / "cities15000.zip", RADICE / "dati" / "dove_volo.json", RADICE / "sito" / "logica.js")
+    citta = Citta(RADICE / "cache" / "cities15000.zip", RADICE / "dati" / "dove_vado.json", RADICE / "sito" / "logica.js")
     estratti = {f["id"]: json.loads((ESTRATTI / f"{f['id']}.json").read_text(encoding="utf-8"))
                 for f in presenti if not f.get("confronto") and (ESTRATTI / f"{f['id']}.json").exists()}
     citta_di, centro_di = {}, {}

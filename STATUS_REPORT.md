@@ -24,9 +24,9 @@ Aggiornato il 1° gennaio 2027.
 
 **Da provare:** Condividi (#39), online: manca la prova di Davide da un telefono vero, soprattutto con più immagini insieme.
 
-**In corso:** aggiornamento automatico (#54), sul ramo `feature/aggiornamento-automatico`: acceso con la 1.0.0. La prova del 1° gennaio è riuscita per tutti e quattro i mezzi; resta da vedere la prima pubblicazione vera.
+**In corso:** aggiornamento automatico (#54), sul ramo `feature/aggiornamento-automatico`: acceso con la 1.0.0. La prova del 1° gennaio è riuscita per tutti e quattro i mezzi; la prima pubblicazione vera, avviata a mano lo stesso giorno, pure, ma senza Wikipedia: corretto con la 1.0.1. Resta da vedere il primo lunedì.
 
-**Prossimi, nell'ordine:** rinominare la cartella sul PC di lavoro (#25), passo 8 di [CAMBIO_NOME.md](CAMBIO_NOME.md).
+**Prossimi, nell'ordine:** controllare l'aggiornamento di lunedì 4 gennaio (#54), poi niente di deciso.
 
 **Cosa serve da Davide:** leggere l'email di GitHub se un aggiornamento del lunedì viene fermato.
 

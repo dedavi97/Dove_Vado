@@ -9,8 +9,7 @@ In ordine di lavoro, deciso da Davide il 31 dicembre 2026.
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
 | 39 | 2026-12-29 | Sito | Funzione | Fatto nella 0.14.0, da provare sul telefono | M | Export dell'itinerario: un'immagine con mappa, itinerario e totali, oppure solo mappa, lista, statistiche o testo. Le liste lunghe si dividono in più immagini. Richiesta di Davide. |
-| 54 | 2026-12-31 | Dati | Funzione | Acceso con la 1.0.0, da vedere la prima pubblicazione vera | M | Aggiornamento automatico dei dati ogni settimana su GitHub. Se un mezzo cala di colpo resta com'era e arriva un avviso. Richiesta di Davide. |
-| 25 | 2026-12-29 | Progetto | Decisione | Pubblicato con la 1.0.0, resta il PC di lavoro | M | Il progetto si chiamerà **Dove Vado** (scelto da Davide). Passi, chi fa cosa e cosa si perde sono in [CAMBIO_NOME.md](CAMBIO_NOME.md). |
+| 54 | 2026-12-31 | Dati | Funzione | Acceso con la 1.0.0, da vedere il primo lunedì | M | Aggiornamento automatico dei dati ogni settimana su GitHub. Se un mezzo cala di colpo resta com'era e arriva un avviso. Richiesta di Davide. |
 
 ## Da parte
 
@@ -28,6 +27,7 @@ Poco utili adesso, secondo Davide (31 dicembre 2026). Restano qui per non perder
 
 | N. | Data | Area | Tipo | Stato | Peso | Descrizione |
 |---|---|---|---|---|---|---|
+| 25 | 2026-12-29 | Progetto | Decisione | Chiuso in 1.0.0 | M | Il progetto si chiama **Dove Vado** (scelto da Davide): sito, repo, cartella e file dei dati. |
 | 58 | 2026-12-31 | Sito | Funzione | Chiuso in 0.16.0 | M | Arrivando in un aeroporto si ripartiva solo da quello: da Orly 126 mete, con Charles de Gaulle sarebbero 182. L'altro si sceglie già, ma dietro "Filtri". Le tappe sono città e non scali, quindi potrebbero contare tutti gli aeroporti della città. Attenzione: a Davide i doppioni in lista non piacciono, e 86 mete partono da tutti e due. Segnalato da Davide. |
 | 29 | 2026-12-29 | Dati | Verifica | Chiuso in 0.16.1 | P | Aeroporti che facevano città da soli ma servono una città vicina: 15 collegati, per esempio Hahn a Francoforte, Shannon a Limerick, East Midlands a Nottingham. Billund resta Billund: è un paese vero ed è il nome che si usa. |
 | 10 | 2026-11-01 | Dati | Miglioria | Chiuso in 0.16.1 | P | Compagnie senza nome: ora nessuna. I nomi scritti a mano stanno in `scanner/compagnie.py`, insieme alle due compagnie che omaxim scriveva con due sigle. |

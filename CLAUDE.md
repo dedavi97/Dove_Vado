@@ -1,8 +1,8 @@
 # CLAUDE.md · Dove_Vado
 
-Ponte tra il PC di casa e quello di lavoro: qui c'è tutto ciò che serve per lavorare al progetto.
+Qui c'è tutto ciò che serve per lavorare al progetto. Si lavora da un PC solo (Davide).
 
-**File solo sul PC di casa, mai nel repo (scelta di Davide):** `HANDOFF_Dove_Volo_v1.md`, `docs/REPORT_FONTI.md`, `docs/note_report.md`, `docs/REPORT_FONTI_TRENI.md`, `docs/note_report_treni.md`, `docs/REPORT_FONTI_AUTOBUS.md`. Sono in `.gitignore`: non caricarli. Dove l'handoff non coincide con questo file, vale questo file.
+**File solo sul PC, mai nel repo (scelta di Davide):** `HANDOFF_Dove_Volo_v1.md`, `docs/REPORT_FONTI.md`, `docs/note_report.md`, `docs/REPORT_FONTI_TRENI.md`, `docs/note_report_treni.md`, `docs/REPORT_FONTI_AUTOBUS.md`. Sono in `.gitignore`: non caricarli. Dove l'handoff non coincide con questo file, vale questo file.
 
 ## Regole di lavoro
 
@@ -39,7 +39,7 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 
 - Sito: https://dedavi97.github.io/Dove_Vado/ (GitHub Pages, ramo `main`, cartella radice). Si aggiorna da solo dopo ogni push.
 - Repo: https://github.com/dedavi97/Dove_Vado
-- Fino alla 0.16.1 si chiamava Dove_Volo. Nel codice il nome è cambiato con la 1.0.0; i passi fuori dal codice (repo, cartelle) sono in `CAMBIO_NOME.md`. Mai creare un nuovo repo `Dove_Volo`: GitHub smetterebbe di rimandare al nuovo.
+- Fino alla 0.16.1 si chiamava Dove_Volo. Nel codice il nome è cambiato con la 1.0.0. Mai creare un nuovo repo `Dove_Volo`: GitHub smetterebbe di rimandare al nuovo.
 - Dove_Arrivo è un prodotto diverso: nessuna integrazione, al massimo un aspetto simile (Davide).
 
 ## Struttura
@@ -71,7 +71,6 @@ I treni sono arrivati con la 0.7.0, vedi sotto. **Fuori:** prezzi ed elicotteri.
 | `scanner/traghetti/` | Traghetti: `fonti.json`, `porti.json` (porto > città), `linee_note.json` (linee di OpenStreetMap scelte a mano) e `costruisci.py`. Il resto lo prende da `scanner/treni/` |
 | `scanner/compagnie.py` | Nomi delle compagnie scritti a mano e sigle doppie da unire |
 | `scanner/fonti.py` | Download e cache |
-| `CAMBIO_NOME.md` | I passi del cambio di nome. Si cancella quando anche il PC di lavoro è a posto |
 | `scanner/area.py` | Aeroporti dell'area, eliporti, alias `MLH` |
 | `scanner/settimana.py` | Ricostruzione della settimana |
 | `scanner/costruisci.py` | Storico, stati e contenuto del file |

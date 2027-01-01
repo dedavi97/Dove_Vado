@@ -402,6 +402,12 @@ const SCENARI = {
       ok(await p.visibile(`vista-${nome}`), `la scheda ${nome} si apre`);
       await p.foto(nome);
     }
+    const fonti = await p.js(`[...document.querySelectorAll("#vista-informazioni details[id^=info-]")].map((d) => [d.id, d.open, d.hidden, d.querySelectorAll("li").length])`);
+    ok(fonti.length === 5 && fonti.every(([, aperta, nascosta, voci]) => !aperta && !nascosta && voci > 0), "le fonti di aerei, treni, autobus, traghetti e mappa sono tutte voci apribili");
+    await p.js(`document.getElementById("info-aereo").scrollIntoView()`);
+    await p.tocca(`document.querySelector("#info-aereo summary")`);
+    ok(await p.js(`document.getElementById("info-aereo").open && !/GeoNames/.test(document.getElementById("info-aereo").innerText)`), "quelle degli aerei si aprono, senza quelle delle citta'");
+    await p.foto("fonti");
     const novita = (cosa) => p.js(`[...document.querySelectorAll("#info-changelog details")].${cosa}`);
     ok((await novita("length")) > 1 && (await novita("findIndex((d) => d.open)")) === 0 && (await novita("filter((d) => d.open).length")) === 1, "nelle novita' e' aperta solo l'ultima versione");
     await p.js(`document.getElementById("info-changelog").scrollIntoView()`);

@@ -8,6 +8,7 @@ Dove Volo diventa Dove Vado: ormai non si va solo in aereo.
 
 - Nome e indirizzo nuovi: dedavi97.github.io/Dove_Vado. Quello vecchio non funziona più.
 - I viaggi salvati e le opzioni ripartono da zero, per l'ultima volta: da questa versione si conservano.
+- In Info le fonti degli aerei si aprono e si chiudono come quelle di treni, autobus e traghetti.
 - In Info il link al codice su GitHub non si apriva. Corretto.
 
 ## 0.16.1 · 31 dicembre 2026

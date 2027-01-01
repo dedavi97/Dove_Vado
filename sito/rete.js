@@ -9,9 +9,9 @@ import { cercaAeroporti, contaPartenze, distanzaKm, meteDa, NOMI_ITALIANI, nomeC
 
 // I mezzi di terra, traghetti compresi, hanno lo stesso formato e le stesse regole; cambiano il file e le parole.
 export const TERRA = {
-  treno: { tipo: "dove_volo_treni", tanti: "treni", uno: "il treno", dei: "dei treni" },
-  autobus: { tipo: "dove_volo_autobus", tanti: "autobus", uno: "l'autobus", dei: "degli autobus" },
-  traghetto: { tipo: "dove_volo_traghetti", tanti: "traghetti", uno: "il traghetto", dei: "dei traghetti" },
+  treno: { tipo: "dove_vado_treni", tanti: "treni", uno: "il treno", dei: "dei treni" },
+  autobus: { tipo: "dove_vado_autobus", tanti: "autobus", uno: "l'autobus", dei: "degli autobus" },
+  traghetto: { tipo: "dove_vado_traghetti", tanti: "traghetti", uno: "il traghetto", dei: "dei traghetti" },
 };
 export const MANO = "mano"; // il mezzo degli spostamenti scritti da chi viaggia: non sta in nessun file
 const VERSIONE_TERRA = 1;

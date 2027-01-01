@@ -83,7 +83,7 @@ def raccogli_nomi(paesi, citta):
 
 
 def scarica(url):
-    richiesta = urllib.request.Request(url, headers={"User-Agent": "Dove_Volo (https://github.com/dedavi97/Dove_Volo)"})
+    richiesta = urllib.request.Request(url, headers={"User-Agent": "Dove_Vado (https://github.com/dedavi97/Dove_Vado)"})
     with urllib.request.urlopen(richiesta, timeout=120) as risposta:
         return json.load(risposta)
 

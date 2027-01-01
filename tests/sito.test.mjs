@@ -12,7 +12,7 @@ import {
   aeroportiCitta, cercaLuoghi, controllaTerra, creaRete, elencoMezzi, gruppiRitorno, luoghiDiPartenza, portanoACasa, stessaCitta, meteDaLuogo, meteInsieme, nomeAzienda, nomeTappa, perCheNulla, puntiDiPartenza, puntiTratta, riepilogoGiro as riepilogoRete, statisticheGiro,
   modiDiretti, spostamentoAMano, testoFrequenza, testoLuogo, terraDa, testoSpostamento, togliTappa, trattaDaScegliere, trattaDiretta, trovaRitorni as ritorniRete, veloceDaDire,
 } from "../sito/rete.js";
-import { dividiRighe, nomeFile, righeStatistiche, righeViaggio, testoViaggio } from "../sito/condividi.js";
+import { dividiRighe, INDIRIZZO, nomeFile, righeStatistiche, righeViaggio, testoViaggio } from "../sito/condividi.js";
 import { inquadratura } from "../sito/immagine.js";
 import { controllaNomi, scegliNomi } from "../sito/nomi.js";
 import { aggiungiLuoghi, leggiViaggi, nomeProposto, rimettiViaggio, salvaViaggio, stessoViaggio, togliViaggio, tratteSparite } from "../sito/viaggi.js";
@@ -31,7 +31,7 @@ function rotta(da, a, stato, compagnie, extra = {}) {
 }
 
 const DATI = {
-  tipo: "dove_volo_dati",
+  tipo: "dove_vado_dati",
   versione_formato: 1,
   aggiornato: "2026-11-01",
   fonti: [],
@@ -352,6 +352,12 @@ test("il vero changelog si legge e la prima versione e' quella attuale", () => {
   assert.ok(prima.voci.length > 0);
 });
 
+test("i link della pagina non hanno spazi: con uno spazio non si aprono", () => {
+  const link = [...readFileSync(new URL("../index.html", import.meta.url), "utf8").matchAll(/(?:href|src)="([^"]*)"/g)].map((m) => m[1]);
+  assert.ok(link.includes(`https://github.com/dedavi97/${INDIRIZZO.split("/")[1]}`), "il codice su GitHub");
+  assert.deepEqual(link.filter((l) => !l.startsWith("data:") && /\s/.test(l)), []);
+});
+
 function memoriaFinta(iniziale = null) {
   let valore = iniziale;
   return { getItem: () => valore, setItem: (_, v) => { valore = v; } };
@@ -390,7 +396,7 @@ test("testi della chiusura", () => {
 });
 
 test("dati veri: l'esempio del progetto si chiude", () => {
-  const dati = JSON.parse(readFileSync(new URL("../dati/dove_volo.json", import.meta.url), "utf8"));
+  const dati = JSON.parse(readFileSync(new URL("../dati/dove_vado.json", import.meta.url), "utf8"));
   const { dentro } = trovaRitorni(dati, ["TRN", "OTP", "TBS"], 150);
   assert.ok(dentro.some((m) => m.id === "BGY" || m.id === "MXP"), dentro.map((m) => m.id).join());
   assert.ok(dentro.every((m) => m.distanza <= 150));
@@ -425,7 +431,7 @@ test("compagnie da Wikipedia: nome senza codice", () => {
 });
 
 test("dati veri: quattro fonti, stati validi, nessuna rotta ucraina attiva", () => {
-  const dati = JSON.parse(readFileSync(new URL("../dati/dove_volo.json", import.meta.url), "utf8"));
+  const dati = JSON.parse(readFileSync(new URL("../dati/dove_vado.json", import.meta.url), "utf8"));
   assert.deepEqual(dati.fonti.map((f) => f.nome), ["omaxim/airline-route-data", "Wikipedia", "OurAirports", "GeoNames"]);
   assert.ok(dati.rotte.some((r) => r.stato === "annunciata"));
   assert.ok(dati.rotte.some((r) => r.stato === "attiva" && r.stagionale_wiki));
@@ -437,13 +443,13 @@ test("dati veri: quattro fonti, stati validi, nessuna rotta ucraina attiva", () 
 
 test("controllo dei dati: file sbagliati rifiutati", () => {
   assert.equal(controllaDati(DATI), DATI);
-  assert.throws(() => controllaDati(null), /Dove Volo/);
-  assert.throws(() => controllaDati({ tipo: "altro" }), /Dove Volo/);
-  assert.throws(() => controllaDati({ tipo: "dove_volo_dati", versione_formato: 2 }), /non gestito/);
+  assert.throws(() => controllaDati(null), /Dove Vado/);
+  assert.throws(() => controllaDati({ tipo: "altro" }), /Dove Vado/);
+  assert.throws(() => controllaDati({ tipo: "dove_vado_dati", versione_formato: 2 }), /non gestito/);
 });
 
 test("il vero file dati si legge e Torino ha mete", () => {
-  const dati = controllaDati(JSON.parse(readFileSync(new URL("../dati/dove_volo.json", import.meta.url), "utf8")));
+  const dati = controllaDati(JSON.parse(readFileSync(new URL("../dati/dove_vado.json", import.meta.url), "utf8")));
   const partenze = contaPartenze(dati);
   assert.equal(cercaAeroporti(dati, "Torino", partenze)[0].codice, "TRN");
   assert.ok(meteDa(dati, "TRN").length > 20);
@@ -451,7 +457,7 @@ test("il vero file dati si legge e Torino ha mete", () => {
 });
 
 test("dati veri: si trovano con le parole che usa una persona", () => {
-  const dati = JSON.parse(readFileSync(new URL("../dati/dove_volo.json", import.meta.url), "utf8"));
+  const dati = JSON.parse(readFileSync(new URL("../dati/dove_vado.json", import.meta.url), "utf8"));
   const partenze = contaPartenze(dati);
   const primo = (testo) => cercaAeroporti(dati, testo, partenze)[0]?.codice;
   const tutti = (testo) => codici(cercaAeroporti(dati, testo, partenze));
@@ -471,7 +477,7 @@ test("dati veri: si trovano con le parole che usa una persona", () => {
 });
 
 test("citta' con piu' aeroporti: si vede quale", () => {
-  const dati = JSON.parse(readFileSync(new URL("../dati/dove_volo.json", import.meta.url), "utf8"));
+  const dati = JSON.parse(readFileSync(new URL("../dati/dove_vado.json", import.meta.url), "utf8"));
   const nome = (codice) => nomeCitta(dati.aeroporti[codice], codice);
   assert.equal(nome("MXP"), "Milano Malpensa");
   assert.equal(nome("LIN"), "Milano Linate");
@@ -482,7 +488,7 @@ test("citta' con piu' aeroporti: si vede quale", () => {
 });
 
 test("dati veri: nessun nome doppio tra aeroporti con voli in partenza", () => {
-  const dati = JSON.parse(readFileSync(new URL("../dati/dove_volo.json", import.meta.url), "utf8"));
+  const dati = JSON.parse(readFileSync(new URL("../dati/dove_vado.json", import.meta.url), "utf8"));
   const partenze = contaPartenze(dati);
   const visti = new Map();
   const doppi = [];
@@ -498,7 +504,7 @@ test("dati veri: nessun nome doppio tra aeroporti con voli in partenza", () => {
 // ---------------------------------------------------------------- aerei e treni insieme
 
 const TRENI = {
-  tipo: "dove_volo_treni", versione_formato: 1, aggiornato: "2026-12-29", fonti: [], aziende: ["TRENITALIA", "DB Regio AG Nord"],
+  tipo: "dove_vado_treni", versione_formato: 1, aggiornato: "2026-12-29", fonti: [], aziende: ["TRENITALIA", "DB Regio AG Nord"],
   copertura: { IT: "buona", RO: "parziale", ES: "assente", IS: "senza ferrovie" },
   citta: {
     g1: { nome: "Milan", paese: "IT", lat: 45.46, lon: 9.19, abitanti: 1300000 },
@@ -616,7 +622,7 @@ test("giro misto: tolta una tappa il treno e' da scegliere, e si vedono tutti i 
 
 test("dati veri: da Bucarest a Zurigo citta' si trova il volo per l'aeroporto di Zurigo", () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}`, import.meta.url), "utf-8"));
-  const rete = creaRete(leggi("dove_volo.json"), { treno: leggi("treni.json") });
+  const rete = creaRete(leggi("dove_vado.json"), { treno: leggi("treni.json") });
   const zurigo = Object.values(rete.luoghi).find((l) => l.tipo === "citta" && l.nome === "Zurigo");
   const volo = modiDiretti(rete, "OTP", zurigo.id).find((m) => m.mezzo === "aereo" && m.da.id === "OTP");
   assert.equal(volo.a.id, "ZRH");
@@ -688,7 +694,7 @@ test("linee: gli aerei curvano, i treni no", () => {
 
 test("dati veri: treni collegati agli aeroporti", () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}.json`, import.meta.url), "utf8"));
-  const rete = creaRete(leggi("dove_volo"), { treno: leggi("treni") });
+  const rete = creaRete(leggi("dove_vado"), { treno: leggi("treni") });
   const proposta = (id) => rete.luoghi[puntiDiPartenza(rete, id, "treno").scelto?.luogo.id]?.nome;
   for (const [id, atteso] of [["MXP", "Milano"], ["BGY", "Milano"], ["BVA", "Parigi"], ["CDG", "Parigi"], ["TRN", "Torino"], ["LHR", "Londra"], ["OTP", "Bucarest"], ["FCO", "Roma"], ["HHN", "Francoforte"], ["SNN", "Limerick"], ["EMA", "Nottingham"], ["CDT", "Castellón"]]) {
     assert.equal(proposta(id), atteso, id);
@@ -760,7 +766,7 @@ test("nomi sulla mappa: il file vero si legge, e' in italiano e segue i nomi del
 
 test("opzioni, dati veri: Udine e' a 32 km dall'aeroporto di Trieste, con 30 km non compare", () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}`, import.meta.url), "utf-8"));
-  const rete = creaRete(leggi("dove_volo.json"), { treno: leggi("treni.json") });
+  const rete = creaRete(leggi("dove_vado.json"), { treno: leggi("treni.json") });
   const nomi = (raggio) => puntiDiPartenza(rete, "TRS", "treno", raggio).punti.map((p) => p.luogo.nome);
   assert.ok(nomi(50).includes("Udine"));
   assert.ok(!nomi(30).includes("Udine"));
@@ -831,7 +837,7 @@ test("statistiche: una tratta da scegliere non le rompe", () => {
 
 const reteVera = () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}`, import.meta.url), "utf-8"));
-  return creaRete(leggi("dove_volo.json"), { treno: leggi("treni.json") });
+  return creaRete(leggi("dove_vado.json"), { treno: leggi("treni.json") });
 };
 function ritorniDa(rete, ultima, partenza, opzioni = {}) {
   const da = Object.fromEntries(["aereo", "treno"].map((m) => [m, puntiDiPartenza(rete, ultima, m).scelto?.luogo.id || null]));
@@ -898,7 +904,7 @@ test("torna a casa: senza treni e senza ritorni non si rompe", () => {
 
 // Gli stessi codici dei treni, piu' Alba: un paese piccolo, raggiunto solo in autobus.
 const AUTOBUS = {
-  ...TRENI, tipo: "dove_volo_autobus", aziende: ["FlixBus", "КОВШИК ВАСИЛЬ ОЛЕКСАНДРОВИЧ"], copertura: { IT: "parziale", ES: "assente" },
+  ...TRENI, tipo: "dove_vado_autobus", aziende: ["FlixBus", "КОВШИК ВАСИЛЬ ОЛЕКСАНДРОВИЧ"], copertura: { IT: "parziale", ES: "assente" },
   citta: { g1: TRENI.citta.g1, g3: TRENI.citta.g3, g4: TRENI.citta.g4, g7: { nome: "Alba", paese: "IT", lat: 44.7, lon: 8.03, abitanti: 30000 } },
   mete: {
     g1: [["g4", 240, 250, 280, [0], [0], 28], ["g7", 120, 120, 150, [1], [0], 20], ["g3", null, null, 140, [0], [0], null]],
@@ -978,7 +984,7 @@ test("autobus: testi e linea", () => {
 test("autobus, dati veri: luoghi uniti ai treni, Tallinn-Riga, e la soglia dimezza la lista di Milano", () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}.json`, import.meta.url), "utf8"));
   const file = { treno: controllaTerra(leggi("treni"), "treno"), autobus: controllaTerra(leggi("autobus"), "autobus") };
-  const rete = creaRete(leggi("dove_volo"), file, 4, 50000);
+  const rete = creaRete(leggi("dove_vado"), file, 4, 50000);
   assert.deepEqual(rete.mezzi, ["aereo", "treno", "autobus"]);
   const citta = (nome) => cercaLuoghi(rete, nome, 8, "treno").find((l) => l.tipo === "citta").id;
   assert.ok(trattaDiretta(rete, citta("Tallinn"), citta("Riga"), "autobus"));
@@ -998,7 +1004,7 @@ test("autobus, dati veri: luoghi uniti ai treni, Tallinn-Riga, e la soglia dimez
 
 // Da Zurigo per finta: un porto suo (p-porto) senza abitanti, una linea estiva e una senza giorni.
 const TRAGHETTI = {
-  ...TRENI, tipo: "dove_volo_traghetti", aziende: ["Moby"], copertura: { IT: "parziale", ES: "assente" },
+  ...TRENI, tipo: "dove_vado_traghetti", aziende: ["Moby"], copertura: { IT: "parziale", ES: "assente" },
   citta: { g1: TRENI.citta.g1, g4: TRENI.citta.g4, "p-porto": { nome: "Porto finto", paese: "IT", lat: 44.7, lon: 8.03, abitanti: null } },
   mete: {
     g1: [["g4", 600, 600, 280, [0], [0], null, 1], ["p-porto", 120, 120, 150, [0], [0], null, 0]],
@@ -1044,7 +1050,7 @@ test("traghetti: lontano dal mare lo dice, e la linea non copre l'aereo", () => 
 test("traghetti, dati veri: Helsinki-Tallinn, le stesse citta' degli altri mezzi, e Malpensa senza porti", () => {
   const leggi = (nome) => JSON.parse(readFileSync(new URL(`../dati/${nome}.json`, import.meta.url), "utf8"));
   const file = Object.fromEntries([["treno", "treni"], ["autobus", "autobus"], ["traghetto", "traghetti"]].map(([m, n]) => [m, controllaTerra(leggi(n), m)]));
-  const rete = creaRete(leggi("dove_volo"), file, 4, 50000);
+  const rete = creaRete(leggi("dove_vado"), file, 4, 50000);
   const citta = (nome) => cercaLuoghi(rete, nome, 8, "treno").find((l) => l.tipo === "citta" && l.nome === nome).id;
   assert.ok(trattaDiretta(rete, citta("Helsinki"), citta("Tallinn"), "traghetto"));
   assert.deepEqual(terraDa(rete, citta("Tallinn")), ["treno", "autobus", "traghetto"]);
@@ -1214,9 +1220,9 @@ test("condividi: le statistiche a righe, con il segno del mezzo", () => {
 });
 
 test("condividi: nome del file pulito", () => {
-  assert.equal(nomeFile("Torino", "lista-1-di-3"), "dove-volo-torino-lista-1-di-3.png");
-  assert.equal(nomeFile("Torino > Città di Castello: 2/3"), "dove-volo-torino-citta-di-castello-2-3.png");
-  assert.equal(nomeFile("???"), "dove-volo-viaggio.png");
+  assert.equal(nomeFile("Torino", "lista-1-di-3"), "dove-vado-torino-lista-1-di-3.png");
+  assert.equal(nomeFile("Torino > Città di Castello: 2/3"), "dove-vado-torino-citta-di-castello-2-3.png");
+  assert.equal(nomeFile("???"), "dove-vado-viaggio.png");
 });
 
 test("condividi: la mappa contiene tutti i punti, anche se sono vicinissimi", () => {

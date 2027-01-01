@@ -8,9 +8,9 @@ Le aziende e le fonti sono posizioni negli elenchi in cima al file. Durate e km 
 import json
 import os
 
-TIPO = "dove_volo_treni"
-TIPO_AUTOBUS = "dove_volo_autobus"  # stesso formato, ma i giorni possono mancare
-TIPO_TRAGHETTI = "dove_volo_traghetti"  # come gli autobus, con un'ottava voce: 1 se la linea c'e' solo d'estate
+TIPO = "dove_vado_treni"
+TIPO_AUTOBUS = "dove_vado_autobus"  # stesso formato, ma i giorni possono mancare
+TIPO_TRAGHETTI = "dove_vado_traghetti"  # come gli autobus, con un'ottava voce: 1 se la linea c'e' solo d'estate
 VERSIONE_FORMATO = 1
 COPERTURE = {"buona", "parziale", "assente", "senza ferrovie"}
 

@@ -1,10 +1,10 @@
-# Dove_Volo
+# Dove_Vado
 
 Un sito per costruire viaggi in più tappe con **voli, treni, autobus e traghetti diretti in Europa**: parti da A, voli a B, poi a C, poi torni ad A o a un aeroporto vicino. È il fratello di [Dove_Arrivo](https://github.com/dedavi97/Dove_Arrivo), che fa lo stesso con i treni regionali italiani.
 
-**Il sito:** [dedavi97.github.io/Dove_Volo](https://dedavi97.github.io/Dove_Volo/)
+**Il sito:** [dedavi97.github.io/Dove_Vado](https://dedavi97.github.io/Dove_Vado/)
 
-**Stato:** versione 0.16.1. Si sceglie una partenza, si aggiungono tappe in aereo, treno, autobus o traghetto diretto, o per conto proprio, e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. I viaggi si salvano nel browser, senza account, e si condividono come immagine o testo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
+**Stato:** versione 1.0.0. Si sceglie una partenza, si aggiungono tappe in aereo, treno, autobus o traghetto diretto, o per conto proprio, e si torna a casa o lì vicino, con chilometri, tempi e qualche numero sul viaggio. I viaggi si salvano nel browser, senza account, e si condividono come immagine o testo. Vedi [STATUS_REPORT.md](STATUS_REPORT.md).
 
 ## Come funziona
 
@@ -27,11 +27,11 @@ Serve Python 3, senza installare altro. Avvia `Apri_Sito.bat`: il sito si apre n
 | Sfondo della mappa | [Natural Earth](https://www.naturalearthdata.com/), disegnato con [Leaflet](https://leafletjs.com/) | Pubblico dominio; Leaflet BSD-2 |
 | Rotte stagionali e annunciate | Pagine degli aeroporti su [Wikipedia](https://en.wikipedia.org/) | CC BY-SA |
 
-Dove_Volo è un progetto personale, aperto e gratuito. Scarica solo file pubblici e usa l'API ufficiale di Wikipedia.
+Dove_Vado è un progetto personale, aperto e gratuito. Scarica solo file pubblici e usa l'API ufficiale di Wikipedia.
 
 ## Aggiornare i dati
 
-L'aggiornamento automatico su GitHub è pronto ma ancora spento: è in prova.
+I dati si aggiornano da soli ogni lunedì mattina, su GitHub. Se un mezzo perde di colpo troppi collegamenti restano quelli di prima. `Aggiorna_Dati.bat` serve solo per farlo a mano.
 
 Per aggiornare i dati serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Prima chiede anche se aggiornare treni, autobus e traghetti: la prima volta scarica quasi 2 GB, poi solo i file cambiati. Se rispondi `S` pubblica solo i file dati che hai aggiornato, nella cartella `dati`; con qualsiasi altra risposta non cambia nulla.
 

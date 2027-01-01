@@ -1,6 +1,6 @@
 # Da "Dove Volo" a "Dove Vado"
 
-Preparato il 31 dicembre 2026, **non ancora eseguito**. Si fa per ultimo, insieme alla 1.0. Nome scelto da Davide.
+Nome scelto da Davide. Passi da 1 a 5 fatti il 1° gennaio 2027. **Si riparte dal passo 6.**
 
 ## Cosa cambia e cosa si perde
 

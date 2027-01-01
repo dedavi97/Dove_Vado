@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 import zipfile
 
-UA = "Dove_Volo/{} (progetto personale, non commerciale; https://github.com/dedavi97/Dove_Volo)"
+UA = "Dove_Vado/{} (progetto personale, non commerciale; https://github.com/dedavi97/Dove_Vado)"
 URL_AEROPORTI = "https://davidmegginson.github.io/ourairports-data/airports.csv"
 URL_ELENCO_GIORNI = "https://api.github.com/repos/omaxim/airline-route-data/contents/days"
 URL_GEONAMES = "https://download.geonames.org/export/dump/cities15000.zip"

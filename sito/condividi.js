@@ -3,7 +3,7 @@ import { nomePaese, normalizza, testoDurata, testoGiorni, testoKm, testoStato, t
 import { MANO, nomeFermata, nomeTappa, testoFrequenza, veloceDaDire } from "./rete.js";
 
 // Cambia quando cambia il nome del progetto. E' fisso: dal PC, con Apri_Sito.bat, l'indirizzo della pagina non servirebbe a nessuno.
-export const INDIRIZZO = "dedavi97.github.io/Dove_Volo";
+export const INDIRIZZO = "dedavi97.github.io/Dove_Vado";
 
 export function testoCompagnie(meta) {
   if (!meta.compagnie.length) return "Compagnia non indicata";
@@ -122,11 +122,11 @@ export function testoViaggio({ titolo, righe, totale, fine, indirizzo = INDIRIZZ
     }
     prima = riga.citta;
   }
-  return [...testo, "", totale, fine, "", AVVISO, `Dove Volo · https://${indirizzo}/`].join("\n");
+  return [...testo, "", totale, fine, "", AVVISO, `Dove Vado · https://${indirizzo}/`].join("\n");
 }
 
-// "dove-volo-torino-bucarest-torino.png"; con la coda "dove-volo-torino-bucarest-torino-lista-1-di-3.png"
+// "dove-vado-torino-bucarest-torino.png"; con la coda "dove-vado-torino-bucarest-torino-lista-1-di-3.png"
 export function nomeFile(titolo, coda = "") {
   const pulito = normalizza(titolo).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60).replace(/-$/, "");
-  return `dove-volo-${pulito || "viaggio"}${coda && `-${coda}`}.png`;
+  return `dove-vado-${pulito || "viaggio"}${coda && `-${coda}`}.png`;
 }

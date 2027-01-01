@@ -1,5 +1,5 @@
 @echo off
-rem Dove_Volo - test delle fonti. Scrive REPORT_FONTI.md in questa cartella.
+rem Dove_Vado - test delle fonti. Scrive REPORT_FONTI.md in questa cartella.
 rem Per riscaricare tutto: Test_Fonti.bat --aggiorna
 cd /d "%~dp0"
 python -I -X utf8 test_fonti.py %*

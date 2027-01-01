@@ -213,7 +213,7 @@ class TestFileVero(unittest.TestCase):
         self.assertIsNone(self.meta("Madrid", "Lisbon"))
 
     def test_le_citta_sono_quelle_dei_voli(self):
-        voli = leggi_voli(RADICE / "dati" / "dove_volo.json")["citta"]
+        voli = leggi_voli(RADICE / "dati" / "dove_vado.json")["citta"]
         comuni = voli.keys() & self.dati["citta"].keys()
         self.assertGreater(len(comuni), 250)
         self.assertTrue(all(voli[c]["nome"] == self.dati["citta"][c]["nome"] for c in comuni))

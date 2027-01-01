@@ -64,7 +64,7 @@ class TestAutomatico(unittest.TestCase):
     def test_tutto_bene(self):
         buoni = {n: terra(IT=1000) for n in ("Treni", "Autobus", "Traghetti")}
         esito, scritti, pubblica, _ = self.esegui(voli(), buoni)
-        self.assertEqual((esito, scritti), (0, ["dove_volo.json", "Treni", "Autobus", "Traghetti"]))
+        self.assertEqual((esito, scritti), (0, ["dove_vado.json", "Treni", "Autobus", "Traghetti"]))
         pubblica.assert_called_once()
         esito, _, pubblica, _ = self.esegui(voli(), buoni, Path("prova"))
         self.assertEqual(esito, 0)
@@ -72,7 +72,7 @@ class TestAutomatico(unittest.TestCase):
 
     def test_chi_cala_resta_e_gli_altri_si_aggiornano(self):
         esito, scritti, _, testo = self.esegui(voli(), {"Treni": terra(IT=100), "Autobus": terra(IT=1000), "Traghetti": None})
-        self.assertEqual((esito, scritti), (2, ["dove_volo.json", "Autobus"]))
+        self.assertEqual((esito, scritti), (2, ["dove_vado.json", "Autobus"]))
         self.assertIn("Treni: NON aggiornati", testo)
 
     def test_se_non_va_niente_non_pubblica(self):

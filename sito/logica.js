@@ -1,6 +1,6 @@
 // Logica del sito senza mappa e senza pagina: si puo' provare con i test automatici.
 
-export const TIPO_DATI = "dove_volo_dati";
+export const TIPO_DATI = "dove_vado_dati";
 export const VERSIONE_FORMATO = 1;
 
 // I dati dicono "Turin" e "Milan": in italiano si mostra e si cerca "Torino" e "Milano".
@@ -87,7 +87,7 @@ export function nomeCitta(aeroporto, codice) {
 }
 
 export function controllaDati(dati) {
-  if (!dati || dati.tipo !== TIPO_DATI) throw new Error("Il file dei dati non è di Dove Volo.");
+  if (!dati || dati.tipo !== TIPO_DATI) throw new Error("Il file dei dati non è di Dove Vado.");
   if (dati.versione_formato !== VERSIONE_FORMATO) {
     throw new Error(`Formato dei dati non gestito: ${dati.versione_formato}.`);
   }
@@ -268,7 +268,7 @@ const SCELTE = {
   nomi: ["nessuno", "pochi", "normali", "tanti"],
   spostamentiCitta: [true, false], // anche quelli dentro la stessa citta'
 };
-const CHIAVE_IMPOSTAZIONI = "dove_volo_impostazioni";
+const CHIAVE_IMPOSTAZIONI = "dove_vado_impostazioni";
 
 function valoreValido(chiave, valore) {
   const iniziale = IMPOSTAZIONI_INIZIALI[chiave];

@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 from .area import PAESI_AREA
 from .costruisci import km_tra
 
-TIPO_CORREZIONI = "dove_volo_correzioni_citta"
+TIPO_CORREZIONI = "dove_vado_correzioni_citta"
 VERSIONE_CORREZIONI = 1
 FONTE_GEONAMES = {"nome": "GeoNames", "url": "https://www.geonames.org/", "licenza": "CC BY 4.0"}
 MASSIMO_KM = 120  # oltre, una citta' con lo stesso nome e' un'altra

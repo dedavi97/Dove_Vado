@@ -1,4 +1,4 @@
-"""Dove_Volo - Tappa 1: test delle fonti dati.
+"""Dove_Vado - Tappa 1: test delle fonti dati.
 
 Scarica i file pubblici, li misura e scrive REPORT_FONTI.md.
 Solo libreria standard di Python: non serve installare nulla.
@@ -28,7 +28,7 @@ NOTE = BASE / "note_report.md"
 REPORT = BASE.parent.parent / "docs" / "REPORT_FONTI.md"
 SEGNAPOSTO = "<!--DATI-->"
 
-UA = "Dove_Volo-test-fonti/0.0 (progetto personale, non commerciale; https://github.com/dedavi97)"
+UA = "Dove_Vado-test-fonti/0.0 (progetto personale, non commerciale; https://github.com/dedavi97)"
 PAUSA_WIKI = 1.0  # secondi tra una richiesta e l'altra verso Wikipedia e Wikidata
 OGGI = date.today()
 
@@ -575,7 +575,7 @@ def stima_file_finale(analisi, ricostruzione, aeroporti, area, fonti):
             voce["compagnie"] = [{"iata": c["iata"]} for c in o.get("carriers", [])]
         rotte.append(voce)
     codici = {c for k in rotte for c in (k["da"], k["a"])}
-    dati = {"tipo": "dove_volo_dati", "versione_formato": 1, "aggiornato": "2026-11-08",
+    dati = {"tipo": "dove_vado_dati", "versione_formato": 1, "aggiornato": "2026-11-08",
             "compagnie": {k: nomi.get(k) for k in usate},
             "aeroporti": {c: {"nome": aeroporti[c]["name"] if c in aeroporti else "?",
                               "citta": nome_citta(c, aeroporti, fonti["omaxim"]),
@@ -883,7 +883,7 @@ def main():
         note = NOTE.read_text(encoding="utf-8")
         testo = note.replace(SEGNAPOSTO, testo_dati) if SEGNAPOSTO in note else note + "\n\n" + testo_dati
     else:
-        testo = "# Report fonti Dove_Volo\n\n" + testo_dati
+        testo = "# Report fonti Dove_Vado\n\n" + testo_dati
     REPORT.parent.mkdir(exist_ok=True)
     REPORT.write_text(testo + "\n", encoding="utf-8")
     print(f"Fatto: {REPORT}")

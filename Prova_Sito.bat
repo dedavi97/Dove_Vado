@@ -1,5 +1,5 @@
 @echo off
-rem Dove_Volo - prova il sito in un Chrome invisibile, a misura di telefono e di computer.
+rem Dove_Vado - prova il sito in un Chrome invisibile, a misura di telefono e di computer.
 rem Opzioni: tel oppure pc per un formato solo, --solo PAROLA per una parte.
 cd /d "%~dp0"
 where node >nul 2>nul

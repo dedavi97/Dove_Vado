@@ -14,7 +14,7 @@ import { controllaNomi, scegliNomi } from "./nomi.js";
 import { aggiungiLuoghi, leggiViaggi, nomeProposto, pulisciNome, percorsoIntero, rimettiViaggio, salvaViaggio, stessoViaggio, togliViaggio, tratteSparite } from "./viaggi.js";
 
 const L = window.L;
-const FILE_DATI = "dati/dove_volo.json";
+const FILE_DATI = "dati/dove_vado.json";
 const FILE_TERRA = { treno: "dati/treni.json", autobus: "dati/autobus.json", traghetto: "dati/traghetti.json" };
 const MEZZI = ["aereo", ...Object.keys(TERRA)];
 const FILE_MAPPA = "sito/mondo.json";
@@ -172,7 +172,8 @@ const pagina = {
   opzioneRaggioTesto: document.getElementById("opzione-raggio-testo"),
   opzioniStato: document.getElementById("opzioni-stato"),
   infoStato: document.getElementById("info-stato"),
-  infoFonti: document.getElementById("info-fonti"),
+  infoFontiAereo: document.getElementById("info-fonti-aereo"),
+  infoFontiMappa: document.getElementById("info-fonti-mappa"),
   infoChangelog: document.getElementById("info-changelog"),
 };
 
@@ -1629,8 +1630,11 @@ function disegnaInformazioni() {
     OurAirports: "nomi, coordinate e paesi degli aeroporti",
     GeoNames: "nomi, posizione e abitanti delle città",
   };
-  pagina.infoFonti.replaceChildren(
-    ...dati.fonti.map((fonte) => voce(fonte, spiegazioni[fonte.nome] || "dati del sito")),
+  const delleCitta = (fonte) => fonte.nome === "GeoNames"; // serve a tutti i mezzi, non solo agli aerei
+  const voci = (fonti) => fonti.map((fonte) => voce(fonte, spiegazioni[fonte.nome] || "dati del sito"));
+  pagina.infoFontiAereo.replaceChildren(...voci(dati.fonti.filter((fonte) => !delleCitta(fonte))));
+  pagina.infoFontiMappa.replaceChildren(
+    ...voci(dati.fonti.filter(delleCitta)),
     ...CREDITI_MAPPA.map((credito) => voce(credito, credito.ruolo)),
   );
   for (const mezzo of Object.keys(TERRA)) {

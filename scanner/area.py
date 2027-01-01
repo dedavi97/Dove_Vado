@@ -1,4 +1,4 @@
-"""Quali aeroporti fanno parte di Dove_Volo: Europa larga, senza eliporti."""
+"""Quali aeroporti fanno parte di Dove_Vado: Europa larga, senza eliporti."""
 
 UE27 = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split()
 PAESI_AREA = set(UE27) | set(

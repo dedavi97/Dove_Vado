@@ -1,6 +1,6 @@
 # Da "Dove Volo" a "Dove Vado"
 
-Nome scelto da Davide. Passi 1 e 2 fatti il 1° gennaio 2027, sul ramo `feature/dove-vado`. **Si riparte dal passo 3.**
+Nome scelto da Davide. Passi da 1 a 5 fatti il 1° gennaio 2027. **Si riparte dal passo 6.**
 
 ## Cosa cambia e cosa si perde
 

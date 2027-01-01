@@ -401,7 +401,7 @@ Dalla 0.13.0, in `main` dalla 0.14.0. Davide ha chiesto l'immagine della lista e
 
 ## Aggiornamento automatico
 
-Dalla 0.15.0. **Ancora spento:** in `aggiorna-dati.yml` le righe `schedule` sono commentate finché Davide non dà l'ok; le prove si fanno sul ramo `feature/aggiornamento-automatico`. Acceso, gira su GitHub Actions ogni lunedì e pubblica su `main`. `Aggiorna_Dati.bat` resta per farlo a mano.
+Dalla 0.15.0. Acceso con la 1.0.0, con l'ok di Davide: gira su GitHub Actions ogni lunedì e pubblica su `main`. Le prove si fanno sul ramo `feature/aggiornamento-automatico`. `Aggiorna_Dati.bat` resta per farlo a mano.
 
 - **Al posto della domanda, tre soglie** in `scanner/automatico.py`: un mezzo che perde più del 10% dei collegamenti, un paese che ne perde metà (se ne aveva almeno 100) o gli aeroporti completi che calano di oltre il 30%. Quel mezzo resta com'era, gli altri si aggiornano. I cambi veri, finora, non hanno superato il 7%.
 - Se qualcosa resta com'era l'esecuzione risulta fallita apposta: così GitHub manda l'email. Il motivo è in cima alla pagina dell'esecuzione.

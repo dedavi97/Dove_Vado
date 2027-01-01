@@ -31,7 +31,7 @@ Dove_Vado è un progetto personale, aperto e gratuito. Scarica solo file pubblic
 
 ## Aggiornare i dati
 
-L'aggiornamento automatico su GitHub è pronto ma ancora spento: è in prova.
+I dati si aggiornano da soli ogni lunedì mattina, su GitHub. Se un mezzo perde di colpo troppi collegamenti restano quelli di prima. `Aggiorna_Dati.bat` serve solo per farlo a mano.
 
 Per aggiornare i dati serve Python 3, senza installare altro. Avvia `Aggiorna_Dati.bat`: scarica i dati, mostra cosa cambia e chiede "Pubblico? S/N". Prima chiede anche se aggiornare treni, autobus e traghetti: la prima volta scarica quasi 2 GB, poi solo i file cambiati. Se rispondi `S` pubblica solo i file dati che hai aggiornato, nella cartella `dati`; con qualsiasi altra risposta non cambia nulla.
 

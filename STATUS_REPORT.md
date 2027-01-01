@@ -2,7 +2,7 @@
 
 Aggiornato il 1° gennaio 2027.
 
-**Versione:** 1.0.0, pronta e non ancora pubblicata. Il sito sarà online su [dedavi97.github.io/Dove_Vado](https://dedavi97.github.io/Dove_Vado/). Si costruisce un viaggio in più tappe con voli, treni, autobus e traghetti diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
+**Versione:** 1.0.0. Il sito è online su [dedavi97.github.io/Dove_Vado](https://dedavi97.github.io/Dove_Vado/). Si costruisce un viaggio in più tappe con voli, treni, autobus e traghetti diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
 
 | Tappa | Stato |
 |---|---|
@@ -24,10 +24,10 @@ Aggiornato il 1° gennaio 2027.
 
 **Da provare:** Condividi (#39), online: manca la prova di Davide da un telefono vero, soprattutto con più immagini insieme.
 
-**In corso:** aggiornamento automatico (#54), sul ramo `feature/aggiornamento-automatico`: scritto e in prova su GitHub. L'avvio del lunedì è spento finché Davide non dà l'ok.
+**In corso:** aggiornamento automatico (#54), sul ramo `feature/aggiornamento-automatico`: acceso con la 1.0.0. La prova del 1° gennaio è riuscita per tutti e quattro i mezzi; resta da vedere la prima pubblicazione vera.
 
-**Prossimi, nell'ordine:** pubblicare la 1.0 "Dove Vado" (#25), dal passo 3 di [CAMBIO_NOME.md](CAMBIO_NOME.md).
+**Prossimi, nell'ordine:** rinominare le cartelle sui due PC (#25), dal passo 6 di [CAMBIO_NOME.md](CAMBIO_NOME.md).
 
-**Cosa serve da Davide:** aggiornare i dati quando serve con `Aggiorna_Dati.bat`: non si aggiornano da soli.
+**Cosa serve da Davide:** leggere l'email di GitHub se un aggiornamento del lunedì viene fermato.
 
 **Rischi principali:** i dati di omaxim possono fermarsi all'improvviso; scanner e sito reggono già il caso senza frequenze. Molti orari dei treni passano da Transitous e hanno una scadenza: vanno aggiornati ogni tanto. Se il file dei treni manca, il sito funziona con i soli aerei.

@@ -4,13 +4,14 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
-from urllib.error import URLError
+from unittest import mock
+from urllib.error import HTTPError, URLError
 
 from scanner.area import leggi_aeroporti
 from scanner.costruisci import costruisci
 from scanner.dati_file import valida
 from scanner.differenze import confronta
-from scanner.wikipedia import (Wikipedia, carica_con_cache, leggi_data, leggi_pagina, riassumi_rotta, rotte_da_pagine)
+from scanner.wikipedia import (Wikipedia, carica_con_cache, data_lettura, leggi_data, leggi_pagina, riassumi_rotta, rotte_da_pagine)
 
 OGGI = date(2026, 11, 2)
 
@@ -368,6 +369,12 @@ class TestSenzaWikipedia(unittest.TestCase):
         self.assertEqual(rotta_di(secondo, "TRN", "MAD")["stato"], "stagionale")
         self.assertTrue(rotta_di(secondo, "TRN", "MAD")["stagionale_wiki"])
 
+    def test_la_fonte_resta_citata(self):
+        primo, _ = crea(giornate_piene(), rotte_wiki={("TRN", "MAD"): wiki(stagionale=True)})
+        fonte = next(f for f in primo["fonti"] if f["nome"] == "Wikipedia")
+        secondo, _ = crea(giornate_piene(), primo, None, date(2026, 11, 9))
+        self.assertIn(fonte, secondo["fonti"])  # con la data di quando si e' letta davvero
+
     def test_annuncio_scaduto_non_resta_annunciato(self):
         primo, _ = crea(giornate_piene(), rotte_wiki={("TRN", "BGY"): wiki(annunciata=True, periodo={"dal": "2027-03-28", "al": None})})
         secondo, _ = crea(giornate_piene(), primo, None, date(2027, 4, 15))
@@ -417,6 +424,38 @@ class TestRichieste(unittest.TestCase):
             avvisi = []
             self.assertIsNone(carica_con_cache(Wikipedia(guasto, pausa=0), AREA, OGGI, Path(cartella), avvisi))
             self.assertIn("Wikipedia non disponibile", avvisi[0])
+
+    def test_troppe_richieste_si_aspetta_e_si_riprova(self):
+        finta, attese = RispostaFinta({"Turin Airport": self.TESTO}), []
+        errori = [HTTPError("u", 429, "troppe", {"Retry-After": "7"}, None), HTTPError("u", 503, "guasto", {}, None)]
+
+        def leggi(url):
+            if errori:
+                raise errori.pop(0)
+            return finta(url)
+        with mock.patch("scanner.wikipedia.time.sleep", attese.append):
+            rotte, _ = Wikipedia(leggi).rotte(AREA, OGGI)
+        self.assertIn(("TRN", "OTP"), rotte)
+        self.assertEqual(attese[:2], [7, 20])
+
+        def rifiuta(url):
+            raise HTTPError(url, 403, "no", {}, None)
+        with self.assertRaises(HTTPError):  # un rifiuto non si insiste
+            Wikipedia(rifiuta, pausa=0).rotte(AREA, OGGI)
+
+    def test_senza_risposta_si_usa_la_copia_recente(self):
+        def guasto(url):
+            raise URLError("rete assente")
+        annuncio = {("TRN", "OTP"): wiki(annunciata=True, periodo={"dal": "2026-11-05", "al": None})}
+        with tempfile.TemporaryDirectory() as c:
+            salvate = {"statistiche": {}, "rotte": {"TRN>OTP": annuncio["TRN", "OTP"]}}
+            (Path(c) / "wikipedia_2026-11-02.json").write_text(json.dumps(salvate), encoding="utf-8")
+            avvisi = []
+            rotte = carica_con_cache(Wikipedia(guasto, pausa=0), AREA, date(2026, 11, 9), Path(c), avvisi)
+            self.assertTrue(rotte["TRN", "OTP"]["normale"])  # nel frattempo e' partita
+            self.assertIn("copia del 2026-11-02", avvisi[0])
+            self.assertEqual(data_lettura(Path(c)), date(2026, 11, 2))
+            self.assertIsNone(carica_con_cache(Wikipedia(guasto, pausa=0), AREA, date(2026, 12, 20), Path(c), []))
 
     def test_risposta_di_errore_non_ferma_lo_scanner(self):
         with tempfile.TemporaryDirectory() as cartella:

@@ -407,6 +407,7 @@ Dalla 0.15.0. Acceso con la 1.0.0, con l'ok di Davide: gira su GitHub Actions og
 - Se qualcosa resta com'era l'esecuzione risulta fallita apposta: così GitHub manda l'email. Il motivo è in cima alla pagina dell'esecuzione.
 - Un calo vero e forte resta bloccato finché Davide non aggiorna a mano.
 - **Copia dei file:** sta nella cache di GitHub, che si cancella dopo 7 giorni senza uso. Per questo c'è il giro del giovedì. Se una fonte è ferma si usa la copia.
+- **Wikipedia da GitHub (1.0.1):** alla prima pubblicazione vera non ha risposto, e nessuno se n'è accorto. Ora si riprova rispettando `Retry-After`, poi vale la copia in `cache/wikipedia_<data>.json` fino a 30 giorni, con un avviso in cima alla pagina dell'esecuzione. Senza copia l'esecuzione risulta fallita, così arriva l'email. Un 403 è un rifiuto: non si insiste.
 - **Il sito va rifatto a richiesta** (`pages/builds`): per i commit fatti da un'azione GitHub Pages non riparte da solo.
 - `Aggiorna_Dati.bat` prende da solo i dati nuovi da GitHub, se c'è solo quello.
 

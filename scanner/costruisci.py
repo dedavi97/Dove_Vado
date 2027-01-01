@@ -142,13 +142,14 @@ def nascondi_solo_andata(rotte):
     return len(dubbie)
 
 
-def costruisci(area, conosciuti, giornate, precedente, storico, oggi, rotte_wiki=None):
+def costruisci(area, conosciuti, giornate, precedente, storico, oggi, rotte_wiki=None, data_wiki=None):
     """Produce il contenuto del file dati.
 
     giornate:   file giornalieri di omaxim, o None se omaxim non e' disponibile
     precedente: il file dati precedente, o None alla prima esecuzione
     storico:    risultato di importa_storico, usato solo se non c'e' un file precedente
     rotte_wiki: riassunti da Wikipedia per rotta, o None se Wikipedia non e' disponibile
+    data_wiki:  il giorno a cui risalgono, se non e' oggi
     Restituisce (dati, avvisi).
     """
     avvisi = []
@@ -229,7 +230,9 @@ def costruisci(area, conosciuti, giornate, precedente, storico, oggi, rotte_wiki
     sigle = sorted({c["iata"] for r in rotte for c in r["compagnie"] if c["iata"]})
     fonti = [{**FONTE_OURAIRPORTS, "data": oggi.isoformat()}]
     if wiki_disponibile:
-        fonti.insert(0, {**FONTE_WIKIPEDIA, "data": oggi.isoformat()})
+        fonti.insert(0, {**FONTE_WIKIPEDIA, "data": (data_wiki or oggi).isoformat()})
+    elif precedente:  # le stagionali di prima restano, quindi resta anche chi le ha scritte
+        fonti[:0] = [f for f in precedente["fonti"] if f["nome"] == FONTE_WIKIPEDIA["nome"]]
     if settimana:
         fonti.insert(0, {**FONTE_OMAXIM, "data": settimana["ultima"]})
 

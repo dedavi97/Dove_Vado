@@ -31,7 +31,7 @@ from .treni import costruisci as treni
 from .treni import file_treni
 from .treni.differenze import riepilogo as riepilogo_treni
 from .treni.scarica import date_scaricamento, scarica_tutto
-from .wikipedia import Wikipedia, carica_con_cache
+from .wikipedia import Wikipedia, carica_con_cache, data_lettura
 
 FILE_DATI = RADICE / "dati" / "dove_vado.json"
 FILE_TRENI = RADICE / "dati" / "treni.json"
@@ -61,7 +61,8 @@ def prepara(scaricatore, precedente, oggi, senza_omaxim=False, senza_wikipedia=F
     rotte_wiki = None
     if not senza_wikipedia:
         rotte_wiki = carica_con_cache(Wikipedia(scaricatore.leggi), area, oggi, scaricatore.cache, avvisi)
-    dati, altri = costruisci(area, conosciuti, giornate, precedente, storico, oggi, rotte_wiki)
+    dati, altri = costruisci(area, conosciuti, giornate, precedente, storico, oggi, rotte_wiki,
+                             data_lettura(scaricatore.cache) if rotte_wiki is not None else None)
     aggiungi_citta(dati, scaricatore.geonames(avvisi), correzioni or {}, (precedente or {}).get("citta"), oggi, avvisi)
     return dati, avvisi + altri
 
@@ -185,7 +186,7 @@ TERRA = {  # nome: (file, tipo, funzione che scrive)
 
 def automatico(precedente, scaricatore, oggi, correzioni, prova=None):
     """Aggiorna tutto senza domande. Restituisce 0 se va tutto bene, 2 se qualcosa e' rimasto com'era, 1 se la pubblicazione non riesce."""
-    esiti, da_scrivere, dati = {}, {}, precedente
+    esiti, da_scrivere, dati, avvisi = {}, {}, precedente, []
     try:
         nuovi, avvisi = prepara(scaricatore, precedente, oggi, correzioni=correzioni)
         print(riepilogo(precedente, nuovi, avvisi), flush=True)
@@ -200,8 +201,10 @@ def automatico(precedente, scaricatore, oggi, correzioni, prova=None):
         esiti[nome] = motivi_terra(file_treni.leggi(percorso, tipo), nuovi) if nuovi else ["nessun orario leggibile"]
         if not esiti[nome]:
             da_scrivere[percorso] = (scrive, nuovi)
-    print("\n".join(racconta(esiti)))
-    avvisa_github(esiti)
+    # Il dettaglio di GitHub non lo apre nessuno: se Wikipedia manca va detto in cima, e senza nemmeno una copia serve l'email.
+    di_wikipedia = [a for a in avvisi if a.startswith(("Wikipedia non risponde", "Wikipedia non disponibile"))]
+    print("\n".join(racconta(esiti) + di_wikipedia))
+    avvisa_github(esiti, di_wikipedia)
     for percorso, (scrive, contenuto) in da_scrivere.items():
         scrive(contenuto, prova / percorso.name if prova else percorso)
     if prova:
@@ -211,7 +214,7 @@ def automatico(precedente, scaricatore, oggi, correzioni, prova=None):
         print(messaggio)
         if not riuscito:
             return 1
-    return 2 if any(esiti.values()) else 0
+    return 2 if any(esiti.values()) or any("non disponibile" in a for a in di_wikipedia) else 0
 
 
 def _chiedi_e_pubblica(da_scrivere, oggi):

@@ -2,6 +2,13 @@
 
 Cosa cambia a ogni versione, in parole semplici. Le versioni di prova di treni, autobus e traghetti sono riassunte nella 0.7.0, nella 0.8.0 e nella 0.9.0.
 
+## 1.0.1 · 1 gennaio 2027
+
+Aggiornamento automatico più robusto.
+
+- Se Wikipedia non risponde si riprova, poi si usa l'ultima copia: rotte stagionali e annunci restano freschi.
+- Wikipedia resta sempre citata tra le fonti degli aerei.
+
 ## 1.0.0 · 1 gennaio 2027
 
 Dove Volo diventa Dove Vado: ormai non si va solo in aereo.

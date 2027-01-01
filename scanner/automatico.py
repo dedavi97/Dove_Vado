@@ -57,12 +57,14 @@ def racconta(esiti):
     return righe
 
 
-def avvisa_github(esiti):
+def avvisa_github(esiti, avvisi=()):
     """Su GitHub scrive il risultato in cima alla pagina dell'esecuzione. Altrove non fa niente."""
     if not os.environ.get("GITHUB_ACTIONS"):
         return
     for (mezzo, motivi), riga in zip(esiti.items(), racconta(esiti)):
         print(f"::{'error' if motivi else 'notice'} title={mezzo}::{riga}")
+    for avviso in avvisi:
+        print(f"::warning title=Wikipedia::{avviso}")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-            f.write("## Aggiornamento dei dati\n\n" + "".join(f"- {r}\n" for r in racconta(esiti)))
+            f.write("## Aggiornamento dei dati\n\n" + "".join(f"- {r}\n" for r in [*racconta(esiti), *avvisi]))

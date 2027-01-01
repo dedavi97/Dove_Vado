@@ -49,10 +49,10 @@ class TestSoglie(unittest.TestCase):
 
 
 class TestAutomatico(unittest.TestCase):
-    def esegui(self, nuovi_voli, nuovi_terra, prova=None):
+    def esegui(self, nuovi_voli, nuovi_terra, prova=None, avvisi=()):
         scritti, vecchi = [], terra(IT=1000)
         finti = {n: (Path(n), "tipo", lambda contenuto, p: scritti.append(p.name)) for n in ("Treni", "Autobus", "Traghetti")}
-        prepara = mock.Mock(side_effect=nuovi_voli) if isinstance(nuovi_voli, Exception) else mock.Mock(return_value=(nuovi_voli, []))
+        prepara = mock.Mock(side_effect=nuovi_voli) if isinstance(nuovi_voli, Exception) else mock.Mock(return_value=(nuovi_voli, list(avvisi)))
         with mock.patch.multiple(principale, TERRA=finti, prepara=prepara, riepilogo=lambda *a: "", scrivi=lambda c, p: scritti.append(p.name),
                                  aggiorna_treni=lambda d, s, o, nome: copy.deepcopy(nuovi_terra[nome]), pubblica=mock.DEFAULT) as m, \
                 mock.patch.object(principale.file_treni, "leggi", return_value=vecchi), mock.patch.dict("os.environ", {"GITHUB_ACTIONS": ""}), \
@@ -74,6 +74,13 @@ class TestAutomatico(unittest.TestCase):
         esito, scritti, _, testo = self.esegui(voli(), {"Treni": terra(IT=100), "Autobus": terra(IT=1000), "Traghetti": None})
         self.assertEqual((esito, scritti), (2, ["dove_vado.json", "Autobus"]))
         self.assertIn("Treni: NON aggiornati", testo)
+
+    def test_se_manca_wikipedia_si_dice(self):
+        buoni = {n: terra(IT=1000) for n in ("Treni", "Autobus", "Traghetti")}
+        for avviso, atteso in (("Wikipedia non risponde (429): uso la copia del 2026-12-28.", 0), ("Wikipedia non disponibile (429): ...", 2)):
+            esito, scritti, _, testo = self.esegui(voli(), buoni, avvisi=[avviso])
+            self.assertEqual((esito, len(scritti)), (atteso, 4))
+            self.assertIn(avviso, testo)
 
     def test_se_non_va_niente_non_pubblica(self):
         esito, scritti, pubblica, _ = self.esegui(OSError("rete"), {"Treni": None, "Autobus": None, "Traghetti": None})

@@ -2,7 +2,7 @@
 
 Aggiornato il 1° gennaio 2027.
 
-**Versione:** 1.0.0. Il sito è online su [dedavi97.github.io/Dove_Vado](https://dedavi97.github.io/Dove_Vado/). Si costruisce un viaggio in più tappe con voli, treni, autobus e traghetti diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
+**Versione:** 1.0.1. Il sito è online su [dedavi97.github.io/Dove_Vado](https://dedavi97.github.io/Dove_Vado/). Si costruisce un viaggio in più tappe con voli, treni, autobus e traghetti diretti e lo si chiude a casa o lì vicino, con chilometri, tempi e statistiche.
 
 | Tappa | Stato |
 |---|---|

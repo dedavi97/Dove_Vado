@@ -19,7 +19,7 @@ Serve solo Python: `python -m unittest discover -s tests -t .`
 
 ## Aggiornamento automatico: `test_automatico.py`
 
-Le soglie (un cambio normale passa, un calo forte o un paese che sparisce si ferma), chi cala resta com'era e gli altri si aggiornano, niente pubblicazione se non va niente, server fermo dopo tre errori.
+Le soglie (un cambio normale passa, un calo forte o un paese che sparisce si ferma), chi cala resta com'era e gli altri si aggiornano, niente pubblicazione se non va niente, server fermo dopo tre errori, avviso quando manca Wikipedia.
 
 ## Wikipedia: `test_wikipedia.py`
 

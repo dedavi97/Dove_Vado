@@ -3,6 +3,7 @@ import json
 import re
 import time
 import urllib.parse
+from urllib.error import HTTPError
 from datetime import date, datetime
 
 from .area import codice_unico
@@ -15,6 +16,9 @@ QUERY_CODICI = """SELECT ?iata ?titolo WHERE {
   ?pagina schema:about ?aeroporto ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?titolo .
 }"""
 PAUSA = 1.0  # secondi tra una richiesta e l'altra
+RIPROVA = (429, 500, 502, 503, 504)  # "troppe richieste" o guasti passeggeri: si aspetta quanto chiede il server
+ATTESA_MASSIMA = 120
+GIORNI_COPIA = 30  # stagionali e annunci cambiano piano: una copia recente e' meglio di niente
 TITOLI_PER_RICHIESTA = 50
 PAGINE_PER_RICHIESTA = 20  # le pagine degli aeroporti sono lunghe
 
@@ -205,7 +209,17 @@ class Wikipedia:
 
     def _json(self, url):
         for tentativo in range(5):
-            dati = json.loads(self.leggi(url))
+            try:
+                dati = json.loads(self.leggi(url))
+            except HTTPError as errore:
+                if errore.code not in RIPROVA or tentativo == 4:
+                    raise
+                chiesta = (errore.headers or {}).get("Retry-After") or ""
+                attesa = int(chiesta) if chiesta.isdigit() else 10 * (tentativo + 1)
+                if attesa > ATTESA_MASSIMA:
+                    raise
+                time.sleep(max(attesa, 1) if self.pausa else 0)
+                continue
             time.sleep(self.pausa)
             if not (isinstance(dati, dict) and dati.get("error", {}).get("code") == "maxlag"):
                 break
@@ -284,22 +298,51 @@ class Wikipedia:
                        "sospese": sorted(c for c, v in pagine.items() if not v)}
 
 
+def _rotte_salvate(percorso):
+    salvate = json.loads(percorso.read_text(encoding="utf-8"))
+    return {tuple(k.split(">")): v for k, v in salvate["rotte"].items()}, salvate["statistiche"]
+
+
+def _ultima_copia(cartella):
+    return max(cartella.glob("wikipedia_????-??-??.json"), default=None)
+
+
+def _data_copia(percorso):
+    return date.fromisoformat(percorso.stem.removeprefix("wikipedia_"))
+
+
+def data_lettura(cartella):
+    """Il giorno a cui risalgono le rotte di Wikipedia in uso, o None."""
+    copia = _ultima_copia(cartella)
+    return _data_copia(copia) if copia else None
+
+
+def _aggiorna_annunci(rotte, oggi):
+    """In una copia di giorni fa, una rotta annunciata puo' essere gia' partita: allora e' una rotta normale."""
+    for voce in rotte.values():
+        if voce["annunciata"] and voce["periodo"] and (voce["periodo"]["dal"] or "9999") <= oggi.isoformat():
+            voce.update(annunciata=False, normale=True)
+    return rotte
+
+
 def carica_con_cache(wikipedia, area, oggi, cartella, avvisi):
     """Le rotte di Wikipedia, salvate per la giornata: rilanciare lo scanner non ripete le richieste.
 
-    Restituisce None se Wikipedia non e' raggiungibile: lo scanner prosegue senza.
+    Se Wikipedia non risponde usa l'ultima copia, se e' recente. Senza copia restituisce None: lo scanner prosegue senza.
     """
     percorso = cartella / f"wikipedia_{oggi.isoformat()}.json"
     if percorso.exists():
-        salvate = json.loads(percorso.read_text(encoding="utf-8"))
-        rotte = {tuple(k.split(">")): v for k, v in salvate["rotte"].items()}
-        statistiche = salvate["statistiche"]
+        rotte, statistiche = _rotte_salvate(percorso)
     else:
         try:
             rotte, statistiche = wikipedia.rotte(area, oggi)
         except (OSError, ValueError, KeyError, TypeError) as errore:
-            avvisi.append(f"Wikipedia non disponibile ({errore}): stagionali solo dallo storico.")
-            return None
+            copia = _ultima_copia(cartella)
+            if not copia or (oggi - _data_copia(copia)).days > GIORNI_COPIA:
+                avvisi.append(f"Wikipedia non disponibile ({errore}): stagionali solo dallo storico.")
+                return None
+            avvisi.append(f"Wikipedia non risponde ({errore}): uso la copia del {_data_copia(copia)}.")
+            return _aggiorna_annunci(_rotte_salvate(copia)[0], oggi)
         for vecchio in cartella.glob("wikipedia_*.json"):
             vecchio.unlink()
         cartella.mkdir(parents=True, exist_ok=True)
